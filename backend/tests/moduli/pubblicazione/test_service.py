@@ -8,12 +8,22 @@ from sqlalchemy import select
 
 from app.adapters.archivio import ArchivioFinto, usa_archivio
 from app.adapters.social import SocialFinto, usa_social
+from app.core.errori import DatiNonValidi, NonTrovato, StatoNonValido
 from app.moduli.artigiani.models import ProfiloBottega
 from app.moduli.campagne import service as campagne
 from app.moduli.campagne.models import Foto
 from app.moduli.contenuti.models import VersionePostFoto
 from app.moduli.pubblicazione.models import Pubblicazione
-from app.moduli.pubblicazione.service import pubblica_dovuti
+from app.moduli.pubblicazione.service import (
+    avvia_chiamata,
+    chiama_social,
+    chiudi_campagne,
+    post_da_pubblicare_subito,
+    prepara_tentativi_subito,
+    pubblica_dovuti,
+    registra_esito,
+    ultimo_tentativo,
+)
 from tests.moduli.artigiani.fabbrica import account_social
 from tests.moduli.campagne.fabbrica import (
     campagna_attiva,
@@ -105,28 +115,142 @@ def test_ca37_post_da_approvare_non_viene_pubblicato(db, social, archivio):
     assert social.pubblicazioni == []
 
 
-def test_con_canali_pubblica_solo_quelli_e_lascia_gli_altri_approvati(
+def _pubblica_subito(db, campagna_id: int, canali: list[str], adesso: datetime):
+    """Le fasi del job ``pubblica_campagna``, in una sessione sola come ``pubblica_dovuti``."""
+    for tentativo_id in prepara_tentativi_subito(db, campagna_id, canali, adesso):
+        richiesta = avvia_chiamata(db, tentativo_id, adesso)
+        if richiesta is not None:
+            registra_esito(db, tentativo_id, chiama_social(richiesta), adesso)
+    chiudi_campagne(db, adesso)
+
+
+def test_subito_pubblica_i_post_futuri_solo_della_campagna_e_del_canale_scelti(
     db, social, archivio
 ):
-    """``pubblica-ora --canale facebook``: Instagram resta approvato per il suo turno."""
+    """La presentazione: Facebook esce ora; Instagram e l'altra campagna aspettano."""
     campagna = campagna_attiva(db)
     account_social(db, db.get(ProfiloBottega, campagna.profilo_id))
     su_facebook = post_approvato(
-        db, campagna_id=campagna.id, data_ora=PASSATO, canale="facebook"
+        db, campagna_id=campagna.id, data_ora=FUTURO, canale="facebook"
     )
     su_instagram = post_approvato(
-        db, campagna_id=campagna.id, data_ora=PASSATO, canale="instagram"
+        db, campagna_id=campagna.id, data_ora=FUTURO, canale="instagram"
+    )
+    altra = campagna_attiva(db)
+    dell_altra = post_approvato(
+        db, campagna_id=altra.id, data_ora=FUTURO, canale="facebook"
+    )
+    _archivia_foto(db, archivio, campagna.id)
+    _archivia_foto(db, archivio, altra.id)
+
+    _pubblica_subito(db, campagna.id, ["facebook"], ADESSO)
+
+    for post in (su_facebook, su_instagram, dell_altra):
+        db.refresh(post)
+    assert su_facebook.stato == "pubblicato"
+    assert su_instagram.stato == "approvato"
+    assert dell_altra.stato == "approvato"
+    # La data prevista resta quella del piano; il tentativo porta l'ora vera.
+    assert su_facebook.data_ora == FUTURO
+    [tentativo] = _pubblicazioni(db, su_facebook.id)
+    assert (tentativo.stato, tentativo.creata_il) == ("ok", ADESSO)
+    assert _pubblicazioni(db, su_instagram.id) == []
+    assert _pubblicazioni(db, dell_altra.id) == []
+    assert [p["canale"] for p in social.pubblicazioni] == ["facebook"]
+    db.refresh(campagna)
+    assert campagna.stato == "attiva"  # Instagram deve ancora uscire
+
+
+def test_subito_non_ripubblica_un_post_gia_uscito(db, social, archivio):
+    """Né un secondo comando né il tick alla sua data lo fanno uscire di nuovo."""
+    campagna = campagna_attiva(db)
+    account_social(db, db.get(ProfiloBottega, campagna.profilo_id))
+    post = post_approvato(
+        db, campagna_id=campagna.id, data_ora=FUTURO, canale="facebook"
+    )
+    # Un post più tardi tiene la campagna attiva dopo la prima uscita.
+    post_approvato(
+        db,
+        campagna_id=campagna.id,
+        data_ora=FUTURO + timedelta(days=2),
+        canale="instagram",
     )
     _archivia_foto(db, archivio, campagna.id)
 
-    pubblica_dovuti(db, ADESSO, ["facebook"])
+    _pubblica_subito(db, campagna.id, ["facebook"], ADESSO)
+    _pubblica_subito(db, campagna.id, ["facebook"], ADESSO)
+    pubblica_dovuti(db, FUTURO + timedelta(minutes=1))
 
-    db.refresh(su_facebook)
-    db.refresh(su_instagram)
-    assert su_facebook.stato == "pubblicato"
-    assert su_instagram.stato == "approvato"
-    assert _pubblicazioni(db, su_instagram.id) == []
     assert [p["canale"] for p in social.pubblicazioni] == ["facebook"]
+    assert [p.stato for p in _pubblicazioni(db, post.id)] == ["ok"]
+
+
+def test_subito_l_ultimo_post_conclude_la_campagna(db, social, archivio):
+    """Come col tick: chiusi tutti i post, la campagna è conclusa e non si ripubblica."""
+    campagna = campagna_attiva(db)
+    post = post_approvato(db, campagna_id=campagna.id, data_ora=FUTURO)
+    _archivia_foto(db, archivio, campagna.id)
+
+    _pubblica_subito(db, campagna.id, [post.canale], ADESSO)
+
+    db.refresh(campagna)
+    assert campagna.stato == "conclusa"
+    with pytest.raises(StatoNonValido):
+        prepara_tentativi_subito(db, campagna.id, [post.canale], ADESSO)
+    assert len(social.pubblicazioni) == 1
+
+
+def test_subito_ignora_i_post_non_approvati(db, social, archivio):
+    campagna = campagna_attiva(db)
+    da_approvare = post_da_approvare(db, campagna_id=campagna.id, data_ora=FUTURO)
+    _archivia_foto(db, archivio, campagna.id)
+
+    assert post_da_pubblicare_subito(db, campagna.id, [da_approvare.canale]) == []
+    assert (
+        prepara_tentativi_subito(db, campagna.id, [da_approvare.canale], ADESSO) == []
+    )
+    assert social.pubblicazioni == []
+
+
+def test_subito_vuole_una_campagna_attiva_e_non_tocca_niente(db, social, archivio):
+    from tests.moduli.campagne.fabbrica import campagna_in_revisione
+
+    campagna = campagna_in_revisione(db)
+    post = post_approvato(db, campagna_id=campagna.id, data_ora=FUTURO)
+
+    with pytest.raises(StatoNonValido):
+        prepara_tentativi_subito(db, campagna.id, [post.canale], ADESSO)
+
+    db.refresh(post)
+    assert post.stato == "approvato"
+    assert _pubblicazioni(db, post.id) == []
+
+
+def test_subito_campagna_inesistente_o_senza_canali(db):
+    campagna = campagna_attiva(db)
+    with pytest.raises(NonTrovato):
+        post_da_pubblicare_subito(db, 999_999, ["facebook"])
+    with pytest.raises(DatiNonValidi):
+        post_da_pubblicare_subito(db, campagna.id, [])
+
+
+def test_ultimo_tentativo_e_quello_con_il_numero_piu_alto(db):
+    post = post_approvato(db, data_ora=PASSATO)
+    assert ultimo_tentativo(db, post.id) is None
+    versione_id = post.versione_corrente.id
+    for numero, stato in ((1, "errore"), (2, "ok")):
+        db.add(
+            Pubblicazione(
+                post_id=post.id,
+                versione_id=versione_id,
+                n_tentativo=numero,
+                stato=stato,
+                creata_il=ADESSO,
+            )
+        )
+    db.flush()
+    ultimo = ultimo_tentativo(db, post.id)
+    assert (ultimo.n_tentativo, ultimo.stato) == (2, "ok")
 
 
 def test_ca37_post_approvato_non_ancora_dovuto(db, social, archivio):

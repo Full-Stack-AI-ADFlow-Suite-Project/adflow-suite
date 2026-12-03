@@ -125,8 +125,18 @@ def test_ogni_nome_accodabile_ha_il_suo_job():
     assert modulo_coda._NOMI_JOB == {
         "genera_campagna",
         "tick_pubblicazione",
+        "pubblica_campagna",
         "rigenera_post",
         "rigenera_immagine",
         "invia_notifica",
     }
     assert modulo_coda._NOMI_JOB <= set(app.tasks)
+
+
+def test_solo_pubblica_campagna_prende_il_lock_del_tick(coda):
+    """Accodato per nome, senza importare il worker: il lock lo mette ``accoda``."""
+    pubblica = accoda("pubblica_campagna", campagna_id=1, canali=["facebook"])
+    genera = accoda(GENERA_CAMPAGNA, campagna_id=1)
+
+    assert coda.jobs[pubblica]["lock"] == "tick_pubblicazione"
+    assert coda.jobs[genera]["lock"] is None

@@ -174,7 +174,7 @@ flowchart LR
 
 I moduli seguono quest'ordine e un modulo usa solo il service di quelli che lo precedono; un test automatico (`test_confini.py`) lo controlla. Lo stato di una campagna cambia solo nel modulo `campagne`, quello di un post solo in `contenuti`, e ogni passaggio è controllato contro le transizioni ammesse.
 
-`core/` offre a tutti configurazione, connessione al database, coda, errori, orologio iniettabile (per i test e per le prove "nel futuro"), sicurezza (CSRF same-origin, eventi JSON su stderr) e limiti delle richieste.
+`core/` offre a tutti configurazione, connessione al database, coda, errori, orologio iniettabile (per i test), sicurezza (CSRF same-origin, eventi JSON su stderr) e limiti delle richieste.
 
 **Frontend** (`frontend/src/`): React con TypeScript e Mantine (tema artigianale "Bottega calda"); un file di API per modulo, con i tipi che rispecchiano gli schemi del backend; pagine dell'artigiano (**Le mie campagne**, **Nuova campagna**, **Archivio foto**, **Profilo**) e dell'operatore (**In lavorazione**, **Vedi campagna**, **Nuovo artigiano**, **Storico AI**). Per lavorare senza backend ci sono dati di esempio con la stessa forma delle API.
 
