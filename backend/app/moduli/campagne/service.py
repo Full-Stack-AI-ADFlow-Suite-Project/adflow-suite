@@ -342,6 +342,16 @@ def aggiungi_foto(
     return record
 
 
+def prefisso_file(db: Session, campagna_id: int) -> str:
+    """Il nome della bottega della campagna, con cui si aprono i nomi dei file.
+
+    Usata da ``contenuti`` per salvare le immagini AI (plan §6). Vuota se la
+    bottega non si trova: il file prende allora un nome senza prefisso.
+    """
+    bottega = artigiani_service.profilo(db, campagna(db, campagna_id).profilo_id)
+    return bottega.nome if bottega else ""
+
+
 def post_chiesti(post_a_settimana: int, inizio: date, fine: date) -> int:
     """Post chiesti su un canale: post/settimana × giorni ÷ 7, per difetto (R-05).
 
@@ -1134,8 +1144,8 @@ def carica_foto(
     Verifiche di sicurezza e conformità:
     - Solo l'artigiano proprietario della bottega può caricare foto (CA-04).
     - La campagna deve essere nello stato 'bozza' (altrimenti StatoNonValido 409).
-    - Ispezione binaria e limiti dimensionali (R-13, CA-13): lato corto >= 1080 px,
-      max 8192x8192, max 36 MPixel, max 10 MB.
+    - Ispezione binaria e limiti dimensionali (R-13, CA-13): lato corto >= 480 px,
+      rapporto d'aspetto max 8:1, max 8192x8192, max 36 MPixel, max 10 MB.
     - La foto entra in un gruppo `caricate` già creato (plan §3): un gruppo
       `create_ai` solleva DatiNonValidi (CA-47).
     - Max 20 foto per gruppo (CA-13).
@@ -1187,9 +1197,12 @@ def _salva_foto_caricata(
     """
     info = analizza_e_valida_immagine(contenuto)
 
+    bottega = artigiani_service.profilo(db, campagna.profilo_id)
     archivio = ottieni_archivio()
     try:
-        nome_file = archivio.salva(contenuto, info.estensione)
+        nome_file = archivio.salva(
+            contenuto, info.estensione, bottega.nome if bottega else ""
+        )
     except OSError as errore:
         if errore.errno == errno.ENOSPC:
             raise ServizioNonDisponibile(

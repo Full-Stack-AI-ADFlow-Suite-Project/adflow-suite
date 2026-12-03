@@ -38,7 +38,7 @@ uv run python -m app.cli demo --foto CARTELLA_FOTO              # tutte le foto 
 uv run python -m app.cli demo --foto CARTELLA_FOTO --quante 3   # solo le prime 3: gli altri post avranno un'immagine AI
 ```
 
-Le foto passano gli stessi controlli del caricamento (JPEG, PNG o WebP; lato corto da 1080 px; al massimo 36 megapixel) e quelle scartate si stampano con il motivo. La cartella non è in git: finora si è usata una cartella di 13 foto di mosaici (`mosaico-01.jpg` … `mosaico-13.jpg`), di cui non sono scritti né l'autore né il posto (voce P-02 della corsia della presentazione in `docs/agenti/tasks.md`). Un `demo.json` nella cartella cambia i campi della bottega (quelli del profilo sono in plan §2):
+Le foto passano gli stessi controlli del caricamento (JPEG, PNG o WebP; lato corto da 480 px; al massimo 36 megapixel) e quelle scartate si stampano con il motivo. La cartella non è in git: finora si è usata una cartella di 13 foto di mosaici (`mosaico-01.jpg` … `mosaico-13.jpg`), di cui non sono scritti né l'autore né il posto (voce P-02 della corsia della presentazione in `docs/agenti/tasks.md`). Un `demo.json` nella cartella cambia i campi della bottega (quelli del profilo sono in plan §2):
 
 ```json
 {
@@ -72,6 +72,22 @@ Di default `SOCIAL_PROVIDER=finto`: nessuna chiamata di rete. Nell'MVP tutti gli
 5. In `backend/.env`, mai in git: `SOCIAL_PROVIDER=meta`, `META_PAGINA_ID`, `META_INSTAGRAM_ID`, `META_TOKEN_PAGINA`, `META_GRAPH_VERSIONE` e `FOTO_URL_PUBBLICO`, l'indirizzo del tunnel da cui Instagram scarica le foto (`GET /foto/{id}/pubblica`; in demo lo stampa `cloudflared tunnel --url http://localhost:8000`). Con `META_INSTAGRAM_ID` vuoto Facebook pubblica davvero e Instagram resta simulato.
 
 **Dal tick.** Con la campagna della demo approvata e `OROLOGIO_GIORNI_AVANTI` oltre la data del primo post ma non del secondo (di solito `4`), il worker pubblica al minuto dopo: in `pubblicazione` c'è la riga `ok` con `id_esterno` (`{pagina}_{post}` per Facebook, il post si apre da `https://www.facebook.com/{post}`; `finto-N` per Instagram simulato). `app.cli pubblica-ora` pubblica subito tutti i post approvati e serve solo alle prove a mano.
+
+**Dalla presentazione, senza orologio.** Dopo la generazione l'operatore approva la campagna (i post restano approvati, con la loro data). Da un altro terminale, con `avvia.py` acceso:
+
+```bash
+uv run python pubblica.py
+```
+
+`avvia.py` ferma API, worker e frontend, fa uscire subito sulla Pagina tutti i post di Facebook e lascia gli altri approvati, poi rilancia tutto: serve rifare l'accesso solo se la sessione è scaduta, il database non cambia. Le righe della pubblicazione compaiono nel suo terminale (`[pubblica]`) e `pubblica.py` riporta `Pubblicati N post su N.` con il codice di uscita (0 solo se è uscito tutto ed è ripartito tutto). Va lanciato a generazione finita: se il worker sta ancora generando, quel lavoro viene interrotto. Con `avvia.py --no-log` non c'è il file dei PID e `pubblica.py` lo tratta come spento.
+
+Se `avvia.py` non c'è, `pubblica.py` pubblica e basta. Il comando sotto è lo stesso passo, a mano e a worker fermo:
+
+```bash
+uv run python -m app.cli pubblica-ora --canale facebook
+```
+
+Senza `--canale` esce tutto, Instagram compreso; `--canale` si ripete.
 
 ## In produzione
 
