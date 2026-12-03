@@ -54,7 +54,7 @@ Errori: 401 non autenticato, 403 ruolo, 404 risorsa di un altro o inesistente, 4
 |---|---|---|
 | `genera_campagna` | da /invia e /riprova; 3 esecuzioni | a tappe, ognuna nella sua transazione e saltata se fatta (R-24): analisi, piano, immagini AI, testi con il validatore, `in_revisione` e notifica; errori secondo R-35 |
 | `tick_pubblicazione` (`worker.py`) | ogni minuto, uno alla volta | `revisione.scadenze()` (R-06, R-35), poi `pubblicazione.pubblica_dovuti()`: tentativo registrato prima della chiamata, al massimo una pubblicazione per post (ADR-121), campagne concluse (R-34) |
-| `pubblica_campagna` (`worker.py`) | da `app.cli pubblica-campagna`, per la presentazione; stesso lock del tick | `pubblicazione.prepara_tentativi_subito()` e le stesse fasi del tick: escono subito i post approvati di una campagna attiva sui canali scelti, con le date vere (ADR-126) |
+| `pubblica_campagna` (`worker.py`) | da `app.cli pubblica-campagna` e `pubblica-tutte` (uno per campagna), per la presentazione; stesso lock del tick | `pubblicazione.prepara_tentativi_subito()` e le stesse fasi del tick: escono subito i post approvati di una campagna attiva sui canali scelti, con le date vere (ADR-126) |
 | `rigenera_post` · `rigenera_immagine` | da revisione; 3 esecuzioni | nuovo testo o nuova immagine; non fanno nulla fuori da `in_revisione`; spengono l'intervento in corso (R-31, R-49) |
 | `invia_notifica` | congelato | email verso il catcher locale |
 
@@ -74,7 +74,7 @@ Un modulo legge i dati di un altro solo con le funzioni del `service.py` di quel
 | campagne | `campagna`, `campagna_bloccata`, `foto_della_campagna`, `campagne_in_stato`, `campagne_di`, `gruppi_della_campagna`, `cambia_stato`, `registra_decisione`, `ultima_nota`, `togli_canale`, `aggiorna_foto`, `aggiungi_foto`, `post_chiesti` (la formula di R-05, solo qui), `campagna_per_calendario`, `decisioni_canali_tolti`, `foto_di_archivio`, `segna_pubblicata`, `foto_per_id`, `sistema_foto`, `foto_sistemata`, `url_foto_pubblica`, `richiesta_di` |
 | contenuti | `post_della_campagna`, `ha_blocchi`, `approva_post`, `piano_corrente`, `uscite_della_campagna`, `ultimo_errore`, `costo_ai_campagna`, `scarta_post_*`, `scadi_post`, `annulla_post`, `accendi_intervento`, `puo_rigenerare`, `ferma_generazione`, `interventi_ammessi`, `modifica_post`, `riprogramma_post`, `sposta_post`, `annulla_un_post`, `foto_possibili`, `cambia_foto`, `post_dovuti`, `post_per_id`, `segna_esito`, `tutti_chiusi` |
 | revisione | `scadenze` (per il tick). È revisione a scrivere le righe `approvazione`, anche quelle delle versioni nate dopo l'approvazione: contenuti non conosce quella tabella |
-| pubblicazione | `pubblica_dovuti` e le sue fasi: `prepara_tentativi`, `avvia_chiamata`, `chiama_social`, `registra_esito`, `chiudi_campagne`; per la presentazione `post_da_pubblicare_subito`, `prepara_tentativi_subito`, `ultimo_tentativo` |
+| pubblicazione | `pubblica_dovuti` e le sue fasi: `prepara_tentativi`, `avvia_chiamata`, `chiama_social`, `registra_esito`, `chiudi_campagne`; per la presentazione `campagne_da_pubblicare_subito`, `post_da_pubblicare_subito`, `prepara_tentativi_subito`, `ultimo_tentativo` |
 
 Una firma si cambia nel task che ne ha bisogno, dicendolo nella PR.
 

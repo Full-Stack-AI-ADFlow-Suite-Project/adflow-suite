@@ -9,6 +9,7 @@ Da ``backend/``::
     python -m app.cli prova-prompt --da-campagna ID
     python -m app.cli demo --foto CARTELLA [--quante N]
     python -m app.cli pubblica-campagna --campagna ID --canale facebook
+    python -m app.cli pubblica-tutte --canale facebook
 
 La password si chiede a terminale: non passa dagli argomenti né finisce in git.
 
@@ -33,6 +34,9 @@ canali indicati, senza aspettare la loro data, con il provider social di
 in coda al worker, che non lo esegue mai insieme al tick, e ne aspetta l'esito: il
 worker deve essere acceso e non serve fermare niente. Le date registrate sono
 quelle vere; i post degli altri canali restano approvati per il loro turno.
+
+``pubblica-tutte`` fa lo stesso, senza id, per ogni campagna attiva che ha
+ancora post approvati su quei canali: un lavoro per campagna, uno alla volta.
 """
 
 import argparse
@@ -564,71 +568,139 @@ def esegui_pubblica_campagna(
     """
     canali = sorted(set(canali))
     with transazione() as db:
-        scelti = [
-            (post.id, post.canale, post.data_ora)
-            for post in pubblicazione.post_da_pubblicare_subito(db, campagna_id, canali)
-        ]
+        scelti = _post_scelti(db, campagna_id, canali)
     if not scelti:
         print(
             f"Nessun post approvato da pubblicare su {', '.join(canali)} "
             f"nella campagna {campagna_id}."
         )
         return 1
-    print(
-        f"Campagna {campagna_id}: {len(scelti)} post da pubblicare subito "
-        f"su {', '.join(canali)}."
-    )
-    for post_id, canale, data_ora in scelti:
-        print(
-            f"  post {post_id} ({canale}), previsto il {data_ora.astimezone(ROMA):%d/%m/%Y %H:%M}"
-        )
+    return _pubblica_e_riporta({campagna_id: scelti}, canali, attesa, pausa)
 
-    job_id = accoda(PUBBLICA_CAMPAGNA, campagna_id=campagna_id, canali=canali)
-    print(f"Lavoro {job_id} in coda: lo esegue il worker.")
-    stato = _attendi_job(job_id, attesa, pausa)
-    if stato == "todo":
-        if coda_app.job_manager.cancel_job_by_id(job_id):
-            print(
-                f"Il worker non ha preso il lavoro in {attesa:.0f} s: annullato, "
-                "nessun post è uscito. Accendi il worker e rilancia il comando.",
-                file=sys.stderr,
-            )
-            return 1
-        stato = _attendi_job(job_id, attesa, pausa)
-    if stato not in STATI_FINALI_DEL_JOB:
+
+def esegui_pubblica_tutte(
+    canali: Sequence[str],
+    attesa: float = ATTESA_PUBBLICAZIONE_SECONDI,
+    pausa: float = 1.0,
+) -> int:
+    """Come ``esegui_pubblica_campagna``, per ogni campagna attiva con post da pubblicare.
+
+    Prende tutte le campagne approvate (``attiva``) che hanno ancora post
+    ``approvato`` su quei canali; quelle già uscite del tutto non ci sono.
+    """
+    canali = sorted(set(canali))
+    with transazione() as db:
+        scelte = {
+            campagna_id: _post_scelti(db, campagna_id, canali)
+            for campagna_id in pubblicazione.campagne_da_pubblicare_subito(db, canali)
+        }
+    if not scelte:
         print(
-            f"Il worker sta ancora pubblicando dopo {attesa:.0f} s: guarda le righe "
-            "[worker] e la campagna in Vedi campagna.",
-            file=sys.stderr,
+            "Nessuna campagna attiva con post approvati da pubblicare su "
+            f"{', '.join(canali)}."
         )
         return 1
-    if stato != "succeeded":
+    totale = sum(len(post) for post in scelte.values())
+    print(f"{len(scelte)} campagne attive, {totale} post da pubblicare subito.")
+    return _pubblica_e_riporta(scelte, canali, attesa, pausa)
+
+
+def _post_scelti(
+    db: Session, campagna_id: int, canali: Sequence[str]
+) -> list[tuple[int, str, datetime]]:
+    return [
+        (post.id, post.canale, post.data_ora)
+        for post in pubblicazione.post_da_pubblicare_subito(db, campagna_id, canali)
+    ]
+
+
+def _pubblica_e_riporta(
+    scelte: dict[int, list[tuple[int, str, datetime]]],
+    canali: Sequence[str],
+    attesa: float,
+    pausa: float,
+) -> int:
+    """Un job per campagna, poi l'attesa e l'esito post per post.
+
+    Il worker li esegue uno alla volta. Se un lavoro non viene preso entro
+    ``attesa`` secondi il worker è spento: si annullano anche quelli dopo.
+    """
+    for campagna_id, scelti in scelte.items():
         print(
-            f"Il lavoro è finito con stato {stato}: guarda le righe [worker].",
-            file=sys.stderr,
+            f"Campagna {campagna_id}: {len(scelti)} post da pubblicare subito "
+            f"su {', '.join(canali)}."
         )
+        for post_id, canale, data_ora in scelti:
+            print(
+                f"  post {post_id} ({canale}), "
+                f"previsto il {data_ora.astimezone(ROMA):%d/%m/%Y %H:%M}"
+            )
+
+    lavori = {
+        campagna_id: accoda(PUBBLICA_CAMPAGNA, campagna_id=campagna_id, canali=canali)
+        for campagna_id in scelte
+    }
+    print(f"{len(lavori)} lavori in coda: li esegue il worker, uno alla volta.")
+
+    stati: dict[int, str] = {}
+    worker_spento = False
+    for campagna_id, job_id in lavori.items():
+        stato = "todo" if worker_spento else _attendi_job(job_id, attesa, pausa)
+        if stato == "todo":
+            if coda_app.job_manager.cancel_job_by_id(job_id):
+                if not worker_spento:
+                    print(
+                        f"Il worker non ha preso il lavoro in {attesa:.0f} s: "
+                        "annullato, nessun post è uscito. Accendi il worker e "
+                        "rilancia il comando.",
+                        file=sys.stderr,
+                    )
+                worker_spento = True
+                stati[campagna_id] = "annullato"
+                continue
+            stato = _attendi_job(job_id, attesa, pausa)
+        if stato not in STATI_FINALI_DEL_JOB:
+            print(
+                f"Campagna {campagna_id}: il worker sta ancora pubblicando dopo "
+                f"{attesa:.0f} s: guarda le righe [worker] e Vedi campagna.",
+                file=sys.stderr,
+            )
+        elif stato != "succeeded":
+            print(
+                f"Campagna {campagna_id}: il lavoro è finito con stato {stato}: "
+                "guarda le righe [worker].",
+                file=sys.stderr,
+            )
+        stati[campagna_id] = stato
 
     pubblicati = 0
+    totale = 0
     with transazione() as db:
-        for post_id, canale, _ in scelti:
-            post = post_per_id(db, post_id)
-            tentativo = pubblicazione.ultimo_tentativo(db, post_id)
-            if post.stato == "pubblicato":
-                pubblicati += 1
-                esterno = tentativo.id_esterno if tentativo is not None else "?"
-                print(f"  post {post_id} ({canale}): pubblicato, id {esterno}")
-            elif post.stato == "fallito":
-                motivo = tentativo.errore if tentativo is not None else None
-                print(
-                    f"  post {post_id} ({canale}): fallito: {motivo or 'motivo non registrato'}"
-                )
-            else:
-                print(
-                    f"  post {post_id} ({canale}): non uscito ({post.stato}); "
-                    "se è un errore temporaneo, rilancia il comando"
-                )
-    print(f"Pubblicati {pubblicati} post su {len(scelti)}.")
-    return 0 if stato == "succeeded" and pubblicati == len(scelti) else 1
+        for campagna_id, scelti in scelte.items():
+            if len(scelte) > 1:
+                print(f"Campagna {campagna_id}:")
+            for post_id, canale, _ in scelti:
+                totale += 1
+                post = post_per_id(db, post_id)
+                tentativo = pubblicazione.ultimo_tentativo(db, post_id)
+                if post.stato == "pubblicato":
+                    pubblicati += 1
+                    esterno = tentativo.id_esterno if tentativo is not None else "?"
+                    print(f"  post {post_id} ({canale}): pubblicato, id {esterno}")
+                elif post.stato == "fallito":
+                    motivo = tentativo.errore if tentativo is not None else None
+                    print(
+                        f"  post {post_id} ({canale}): fallito: "
+                        f"{motivo or 'motivo non registrato'}"
+                    )
+                else:
+                    print(
+                        f"  post {post_id} ({canale}): non uscito ({post.stato}); "
+                        "se è un errore temporaneo, rilancia il comando"
+                    )
+    print(f"Pubblicati {pubblicati} post su {totale}.")
+    tutti_finiti = all(stato == "succeeded" for stato in stati.values())
+    return 0 if tutti_finiti and pubblicati == totale else 1
 
 
 def _chiedi_password(etichetta: str) -> str:
@@ -694,6 +766,17 @@ def _parser() -> argparse.ArgumentParser:
         choices=CANALI,
         help="canale da pubblicare (obbligatorio, si ripete per averne più d'uno)",
     )
+    tutte = comandi.add_parser(
+        "pubblica-tutte",
+        help="pubblica subito i post approvati di tutte le campagne attive",
+    )
+    tutte.add_argument(
+        "--canale",
+        action="append",
+        required=True,
+        choices=CANALI,
+        help="canale da pubblicare (obbligatorio, si ripete per averne più d'uno)",
+    )
     return parser
 
 
@@ -735,6 +818,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0 if esito.errore is None else 1
         elif argomenti.comando == "pubblica-campagna":
             return esegui_pubblica_campagna(argomenti.campagna, argomenti.canale)
+        elif argomenti.comando == "pubblica-tutte":
+            return esegui_pubblica_tutte(argomenti.canale)
         elif argomenti.comando == "cambia-password":
             password = _chiedi_password("Nuova password")
             with transazione() as db:

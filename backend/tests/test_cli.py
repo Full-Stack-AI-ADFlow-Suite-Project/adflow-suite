@@ -461,9 +461,73 @@ def test_pubblica_campagna_non_attiva_si_ferma_prima_della_coda(
     assert coda.jobs == {}
 
 
+def test_pubblica_tutte_pubblica_ogni_campagna_attiva_da_pubblicare(
+    db: Session,
+    coda,
+    cli_sul_db_di_test: None,
+    worker_sul_db_di_test: None,
+    social,
+    archivio,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    prima, fb_prima, ig_prima = _campagna_con_due_canali(db, archivio)
+    seconda, fb_seconda, _ = _campagna_con_due_canali(db, archivio)
+    in_revisione = campagna_in_revisione(db)
+    fuori = post_approvato(
+        db, campagna_id=in_revisione.id, data_ora=FUTURO, canale="facebook"
+    )
+    db.commit()
+    _worker_acceso(monkeypatch)
+
+    codice = cli.main(["pubblica-tutte", "--canale", "facebook"])
+
+    uscita = capsys.readouterr().out
+    assert codice == 0
+    assert "2 campagne attive, 2 post da pubblicare subito." in uscita
+    assert f"post {fb_prima.id} (facebook): pubblicato" in uscita
+    assert f"post {fb_seconda.id} (facebook): pubblicato" in uscita
+    assert "Pubblicati 2 post su 2." in uscita
+    assert sorted(job["args"]["campagna_id"] for job in coda.jobs.values()) == [
+        prima.id,
+        seconda.id,
+    ]
+    assert {job["status"] for job in coda.jobs.values()} == {"succeeded"}
+    db.expire_all()
+    assert (fb_prima.stato, fb_seconda.stato) == ("pubblicato", "pubblicato")
+    assert (ig_prima.stato, fuori.stato) == ("approvato", "approvato")
+    assert [p["canale"] for p in social.pubblicazioni] == ["facebook", "facebook"]
+
+    # Rilanciato: è già uscito tutto, non c'è niente da accodare.
+    assert cli.main(["pubblica-tutte", "--canale", "facebook"]) == 1
+    assert "Nessuna campagna attiva con post approvati" in capsys.readouterr().out
+    assert len(coda.jobs) == 2
+
+
+def test_pubblica_tutte_a_worker_spento_annulla_tutti_i_lavori(
+    db: Session,
+    coda,
+    cli_sul_db_di_test: None,
+    social,
+    archivio,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _campagna_con_due_canali(db, archivio)
+    _campagna_con_due_canali(db, archivio)
+
+    assert cli.esegui_pubblica_tutte(["facebook"], attesa=0) == 1
+
+    assert [job["status"] for job in coda.jobs.values()] == ["cancelled"] * 2
+    errori = capsys.readouterr().err
+    assert errori.count("annullato, nessun post è uscito") == 1
+    assert social.pubblicazioni == []
+
+
 @pytest.mark.parametrize(
     "argomenti",
     [
+        ["pubblica-tutte"],
+        ["pubblica-tutte", "--canale", "tiktok"],
         ["pubblica-campagna", "--campagna", "1"],
         ["pubblica-campagna", "--campagna", "1", "--canale", "tiktok"],
         ["pubblica-campagna", "--canale", "facebook"],
