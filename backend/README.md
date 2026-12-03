@@ -81,6 +81,14 @@ uv run python -m app.cli pubblica-campagna --campagna ID --canale facebook
 
 Il comando elenca i post approvati di quella campagna su quel canale, mette in coda al worker il job `pubblica_campagna` e ne aspetta l'esito, poi stampa post per post `pubblicato` con l'id esterno, oppure `fallito` con il motivo, e `Pubblicati N post su N.`; torna 0 solo se sono usciti tutti. Non serve fermare niente: il job ha lo stesso lock del tick, quindi i due non girano mai insieme, e se il worker sta generando una campagna lo prende appena finisce. Se il worker non lo prende entro 10 minuti, il lavoro si annulla e non esce niente.
 
+Per tutte le campagne approvate insieme, senza id:
+
+```bash
+uv run python -m app.cli pubblica-tutte --canale facebook
+```
+
+Prende ogni campagna attiva che ha ancora post approvati su quel canale (quelle già uscite del tutto non ci sono), mette in coda un lavoro per ciascuna e riporta l'esito campagna per campagna, con il totale. Se il worker è spento, al primo lavoro non preso si annullano tutti.
+
 - Escono solo i post `approvato` di quella campagna, che deve essere attiva, e solo sui canali indicati; `--canale` è obbligatorio e si ripete (`--canale facebook --canale instagram`). Gli altri post restano approvati ed escono alla loro data.
 - Le date registrate (tentativo, foto pubblicata, notifiche) sono quelle vere; la data prevista del post resta quella del piano.
 - Con `SOCIAL_PROVIDER=meta` i post escono davvero sulla Pagina.

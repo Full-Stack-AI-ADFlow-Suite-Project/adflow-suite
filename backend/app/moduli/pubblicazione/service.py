@@ -98,6 +98,24 @@ def post_da_pubblicare_subito(
     ]
 
 
+def campagne_da_pubblicare_subito(db: Session, canali: Collection[str]) -> list[int]:
+    """Gli id delle campagne ``attiva`` con post ``approvato`` su quei canali.
+
+    Per ``app.cli pubblica-tutte``: le campagne già uscite del tutto (o con i
+    post solo su altri canali) non ci sono. In ordine di id.
+
+    Raises:
+        DatiNonValidi: nessun canale indicato.
+    """
+    if not canali:
+        raise DatiNonValidi("Indica almeno un canale.")
+    return sorted(
+        campagna.id
+        for campagna in campagne.campagne_in_stato(db, ["attiva"])
+        if post_da_pubblicare_subito(db, campagna.id, canali)
+    )
+
+
 def prepara_tentativi_subito(
     db: Session, campagna_id: int, canali: Collection[str], adesso: datetime
 ) -> list[int]:

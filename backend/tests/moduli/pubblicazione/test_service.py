@@ -17,6 +17,7 @@ from app.moduli.pubblicazione.models import Pubblicazione
 from app.moduli.pubblicazione.service import (
     avvia_chiamata,
     chiama_social,
+    campagne_da_pubblicare_subito,
     chiudi_campagne,
     post_da_pubblicare_subito,
     prepara_tentativi_subito,
@@ -224,6 +225,34 @@ def test_subito_vuole_una_campagna_attiva_e_non_tocca_niente(db, social, archivi
     db.refresh(post)
     assert post.stato == "approvato"
     assert _pubblicazioni(db, post.id) == []
+
+
+def test_campagne_da_pubblicare_sono_le_attive_con_post_approvati_sul_canale(db):
+    from tests.moduli.campagne.fabbrica import campagna_in_revisione
+
+    con_facebook = campagna_attiva(db)
+    post_approvato(db, campagna_id=con_facebook.id, data_ora=FUTURO, canale="facebook")
+    solo_instagram = campagna_attiva(db)
+    post_approvato(
+        db, campagna_id=solo_instagram.id, data_ora=FUTURO, canale="instagram"
+    )
+    gia_uscita = campagna_attiva(db)
+    post_approvato(
+        db,
+        campagna_id=gia_uscita.id,
+        data_ora=FUTURO,
+        canale="facebook",
+        stato="pubblicato",
+    )
+    in_revisione = campagna_in_revisione(db)
+    post_approvato(db, campagna_id=in_revisione.id, data_ora=FUTURO, canale="facebook")
+
+    assert campagne_da_pubblicare_subito(db, ["facebook"]) == [con_facebook.id]
+    assert campagne_da_pubblicare_subito(db, ["facebook", "instagram"]) == sorted(
+        [con_facebook.id, solo_instagram.id]
+    )
+    with pytest.raises(DatiNonValidi):
+        campagne_da_pubblicare_subito(db, [])
 
 
 def test_subito_campagna_inesistente_o_senza_canali(db):
