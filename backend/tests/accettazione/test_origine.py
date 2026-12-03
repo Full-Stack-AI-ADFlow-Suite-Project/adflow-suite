@@ -59,7 +59,6 @@ def test_in_produzione_l_origine_esterna_e_rifiutata(motore_test):
         SOCIAL_PROVIDER="finto",
         AMBIENTE="produzione",
         LOGIN_LIMITE_SEGRETO="segreto-di-prova-della-corsia-10-accettazione",
-        OROLOGIO_GIORNI_AVANTI="0",
         EMAIL_TEST_ENVIRONMENT="false",
     )
     codice = """

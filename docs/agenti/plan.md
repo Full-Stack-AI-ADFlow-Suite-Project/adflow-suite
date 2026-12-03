@@ -7,7 +7,7 @@ Versione corta (ADR-122): la mappa per orientarsi nel codice, che resta la fonte
 ## 1. Stack e configurazione
 Python 3.11+ · FastAPI · Pydantic · SQLAlchemy 2 + Alembic · PostgreSQL 16 (driver psycopg 3, `postgresql+psycopg://`) · Procrastinate (coda e job in PostgreSQL) · LiteLLM (AI; provider `finto` per sviluppo e test) · React + Vite + TypeScript + Mantine · pytest. Social `finto` o `meta`, su una pagina di prova; email verso Mailpit. Sessione con cookie httpOnly.
 
-Ogni variabile di `backend/.env` è un campo di `core/config.py` ed è in `.env.example` con un valore finto: database, archivio foto, AI (`AI_PROVIDER`, modelli, chiavi, prezzi), Meta (`SOCIAL_PROVIDER`, pagina, token, `FOTO_URL_PUBBLICO`), tempi (`ANTICIPO_MINIMO_GIORNI=3`, `MARGINE_SLOT_MINUTI=15`, `OROLOGIO_GIORNI_AVANTI=0`, durate delle sessioni), consorzio, sicurezza (`AMBIENTE`, limiti del login, `LOGIN_LIMITE_SEGRETO`, `COOKIE_SECURE`: `backend/README.md`, sezione In produzione).
+Ogni variabile di `backend/.env` è un campo di `core/config.py` ed è in `.env.example` con un valore finto: database, archivio foto, AI (`AI_PROVIDER`, modelli, chiavi, prezzi), Meta (`SOCIAL_PROVIDER`, pagina, token, `FOTO_URL_PUBBLICO`), tempi (`ANTICIPO_MINIMO_GIORNI=3`, `MARGINE_SLOT_MINUTI=15`, durate delle sessioni), consorzio, sicurezza (`AMBIENTE`, limiti del login, `LOGIN_LIMITE_SEGRETO`, `COOKIE_SECURE`: `backend/README.md`, sezione In produzione).
 
 ## 2. Modello dati
 | Modulo | Tabelle |
@@ -54,6 +54,7 @@ Errori: 401 non autenticato, 403 ruolo, 404 risorsa di un altro o inesistente, 4
 |---|---|---|
 | `genera_campagna` | da /invia e /riprova; 3 esecuzioni | a tappe, ognuna nella sua transazione e saltata se fatta (R-24): analisi, piano, immagini AI, testi con il validatore, `in_revisione` e notifica; errori secondo R-35 |
 | `tick_pubblicazione` (`worker.py`) | ogni minuto, uno alla volta | `revisione.scadenze()` (R-06, R-35), poi `pubblicazione.pubblica_dovuti()`: tentativo registrato prima della chiamata, al massimo una pubblicazione per post (ADR-121), campagne concluse (R-34) |
+| `pubblica_campagna` (`worker.py`) | da `app.cli pubblica-campagna`, per la presentazione; stesso lock del tick | `pubblicazione.prepara_tentativi_subito()` e le stesse fasi del tick: escono subito i post approvati di una campagna attiva sui canali scelti, con le date vere (ADR-126) |
 | `rigenera_post` · `rigenera_immagine` | da revisione; 3 esecuzioni | nuovo testo o nuova immagine; non fanno nulla fuori da `in_revisione`; spengono l'intervento in corso (R-31, R-49) |
 | `invia_notifica` | congelato | email verso il catcher locale |
 
@@ -73,7 +74,7 @@ Un modulo legge i dati di un altro solo con le funzioni del `service.py` di quel
 | campagne | `campagna`, `campagna_bloccata`, `foto_della_campagna`, `campagne_in_stato`, `campagne_di`, `gruppi_della_campagna`, `cambia_stato`, `registra_decisione`, `ultima_nota`, `togli_canale`, `aggiorna_foto`, `aggiungi_foto`, `post_chiesti` (la formula di R-05, solo qui), `campagna_per_calendario`, `decisioni_canali_tolti`, `foto_di_archivio`, `segna_pubblicata`, `foto_per_id`, `sistema_foto`, `foto_sistemata`, `url_foto_pubblica`, `richiesta_di` |
 | contenuti | `post_della_campagna`, `ha_blocchi`, `approva_post`, `piano_corrente`, `uscite_della_campagna`, `ultimo_errore`, `costo_ai_campagna`, `scarta_post_*`, `scadi_post`, `annulla_post`, `accendi_intervento`, `puo_rigenerare`, `ferma_generazione`, `interventi_ammessi`, `modifica_post`, `riprogramma_post`, `sposta_post`, `annulla_un_post`, `foto_possibili`, `cambia_foto`, `post_dovuti`, `post_per_id`, `segna_esito`, `tutti_chiusi` |
 | revisione | `scadenze` (per il tick). È revisione a scrivere le righe `approvazione`, anche quelle delle versioni nate dopo l'approvazione: contenuti non conosce quella tabella |
-| pubblicazione | `pubblica_dovuti` e le sue fasi: `prepara_tentativi`, `avvia_chiamata`, `chiama_social`, `registra_esito`, `chiudi_campagne` |
+| pubblicazione | `pubblica_dovuti` e le sue fasi: `prepara_tentativi`, `avvia_chiamata`, `chiama_social`, `registra_esito`, `chiudi_campagne`; per la presentazione `post_da_pubblicare_subito`, `prepara_tentativi_subito`, `ultimo_tentativo` |
 
 Una firma si cambia nel task che ne ha bisogno, dicendolo nella PR.
 
@@ -83,7 +84,7 @@ Una firma si cambia nel task che ne ha bisogno, dicendolo nella PR.
 | `core/config.py` | `leggi_impostazioni()`; mai `os.environ` |
 | `core/db.py` | `Base`, `get_db` nei router, `with transazione() as db:` nei job; commit alla fine, rollback sull'errore: service e router non chiamano `commit` |
 | `core/errori.py` | `NonAutenticato` 401, `NonPermesso` 403, `NonTrovato` 404, `StatoNonValido` 409, `DatiNonValidi` 422; niente `HTTPException` nei service |
-| `core/orologio.py` | `adesso()` in UTC passata ai service, `ROMA`; `OROLOGIO_GIORNI_AVANTI` solo per le prove a mano |
+| `core/orologio.py` | `adesso()` in UTC, sempre l'ora vera, passata ai service; `ROMA`. Nei test l'ora si sostituisce |
 | `core/security.py` | scrypt per le password, token di sessione e il suo hash |
 | `core/limite_richiesta.py` · `limite_login.py` · `eventi_sicurezza.py` | 413, 429, `X-Request-ID` ed eventi senza dati personali; già montati in `main.py` |
 | `core/transizioni.py` | `verifica_transizione()` con il dizionario del `domain.py` |

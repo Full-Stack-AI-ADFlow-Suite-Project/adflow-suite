@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.adapters.social import ottieni_social
 from app.adapters.social.base import EsitoPubblicazione
-from app.core.errori import DatiNonValidi, NonTrovato
+from app.core.errori import DatiNonValidi, NonTrovato, StatoNonValido
 from app.moduli.artigiani import service as artigiani
 from app.moduli.campagne import service as campagne
 from app.moduli.contenuti import service as contenuti
@@ -56,13 +56,8 @@ class RichiestaSocial:
     url_foto: list[str]
 
 
-def prepara_tentativi(
-    db: Session, adesso: datetime, canali: Collection[str] | None = None
-) -> list[int]:
-    """Prima fase: registra i tentativi dei post dovuti e ne torna gli id.
-
-    ``canali`` restringe la fase ai post di quei canali (le prove a mano di
-    ``app.cli pubblica-ora --canale``); ``None`` li prende tutti, come il tick.
+def prepara_tentativi(db: Session, adesso: datetime) -> list[int]:
+    """Prima fase del tick: registra i tentativi dei post dovuti e ne torna gli id.
 
     Il chiamante fa commit subito dopo (constitution §2.6): da qui in poi il
     tentativo esiste nel database, qualunque cosa succeda al processo.
@@ -71,10 +66,64 @@ def prepara_tentativi(
     il post diventa ``fallito`` e **non si richiama il social** (RL-025,
     ADR-121: meglio un post non uscito che uscito due volte).
     """
+    return _prepara(db, contenuti.post_dovuti(db, adesso), adesso)
+
+
+def post_da_pubblicare_subito(
+    db: Session, campagna_id: int, canali: Collection[str]
+) -> list:
+    """I post ``approvato`` della campagna su quei canali, qualunque sia la data.
+
+    Servono alla presentazione (``app.cli pubblica-campagna``): escono subito,
+    senza aspettare la loro data. La campagna deve essere ``attiva``, come per
+    il tick; gli altri canali e le altre campagne non si toccano.
+
+    Raises:
+        NonTrovato: la campagna non esiste.
+        StatoNonValido: la campagna non è ``attiva``.
+        DatiNonValidi: nessun canale indicato.
+    """
+    if not canali:
+        raise DatiNonValidi("Indica almeno un canale.")
+    campagna = campagne.campagna(db, campagna_id)
+    if campagna.stato != "attiva":
+        raise StatoNonValido(
+            f"La campagna {campagna_id} non è attiva (stato: {campagna.stato}): "
+            "si pubblica solo una campagna approvata."
+        )
+    return [
+        post
+        for post in contenuti.post_della_campagna(db, campagna_id)
+        if post.stato == "approvato" and post.canale in canali
+    ]
+
+
+def prepara_tentativi_subito(
+    db: Session, campagna_id: int, canali: Collection[str], adesso: datetime
+) -> list[int]:
+    """Prima fase della pubblicazione subito: come ``prepara_tentativi``, ma sui
+    post di ``post_da_pubblicare_subito`` invece che su quelli dovuti.
+
+    Le date registrate sono quelle vere (``adesso``); la data prevista del post
+    non cambia. Il chiamante fa commit subito dopo, come per il tick.
+    """
+    return _prepara(db, post_da_pubblicare_subito(db, campagna_id, canali), adesso)
+
+
+def ultimo_tentativo(db: Session, post_id: int) -> Pubblicazione | None:
+    """L'ultimo tentativo di pubblicazione del post, ``None`` se non ce n'è."""
+    return db.scalar(
+        select(Pubblicazione)
+        .where(Pubblicazione.post_id == post_id)
+        .order_by(Pubblicazione.n_tentativo.desc(), Pubblicazione.id.desc())
+        .limit(1)
+    )
+
+
+def _prepara(db: Session, posts, adesso: datetime) -> list[int]:
+    """Registra un tentativo per ogni post da pubblicare e ne torna gli id."""
     ids: list[int] = []
-    for post in contenuti.post_dovuti(db, adesso):
-        if canali is not None and post.canale not in canali:
-            continue
+    for post in posts:
         gia_ok = db.scalar(
             select(Pubblicazione.id)
             .where(Pubblicazione.post_id == post.id, Pubblicazione.stato == "ok")
@@ -230,15 +279,8 @@ def chiudi_campagne(db: Session, adesso: datetime) -> None:
             campagne.cambia_stato(db, campagna, "conclusa", ora=adesso)
 
 
-def pubblica_dovuti(
-    db: Session,
-    adesso: datetime,
-    canali: Collection[str] | None = None,
-) -> None:
+def pubblica_dovuti(db: Session, adesso: datetime) -> None:
     """Pubblica sui social tutti i post approvati con data raggiunta, in una sessione sola.
-
-    Con ``canali`` pubblica solo i post di quei canali: gli altri restano
-    ``approvato`` e escono al loro turno.
 
     Compone le fasi senza commit, come i service (constitution §2.6): serve ai
     test e a chi ha già una transazione. Il worker (``tick_pubblicazione``)
@@ -249,7 +291,7 @@ def pubblica_dovuti(
 
     Riceve ``adesso`` come argomento (plan §7, ``core/orologio.py``).
     """
-    for tentativo_id in prepara_tentativi(db, adesso, canali):
+    for tentativo_id in prepara_tentativi(db, adesso):
         richiesta = avvia_chiamata(db, tentativo_id, adesso)
         if richiesta is not None:
             registra_esito(db, tentativo_id, chiama_social(richiesta), adesso)

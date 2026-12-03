@@ -1,14 +1,14 @@
 from collections.abc import Iterator
-from datetime import timedelta
+from datetime import datetime, timezone
 
 import pytest
 from fastapi import Depends
 from fastapi.testclient import TestClient
-from pydantic import BaseModel, ValidationError, field_validator
+from pydantic import BaseModel, field_validator
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.core.config import Impostazioni, leggi_impostazioni
+from app.core.config import Impostazioni
 from app.core.db import get_db
 from app.core.errori import NonTrovato, StatoNonValido, frase_di_validazione
 from app.core.orologio import adesso
@@ -73,15 +73,14 @@ def test_adesso_e_in_utc() -> None:
     assert adesso().utcoffset().total_seconds() == 0
 
 
-def test_adesso_va_avanti_dei_giorni_chiesti_per_le_prove_a_mano(monkeypatch) -> None:
-    monkeypatch.setattr(leggi_impostazioni(), "orologio_giorni_avanti", 0)
-    vera = adesso()
-    monkeypatch.setattr(leggi_impostazioni(), "orologio_giorni_avanti", 12)
-    avanti = adesso() - vera
-    assert timedelta(days=12) <= avanti < timedelta(days=12, minutes=1)
+def test_adesso_e_l_ora_vera() -> None:
+    prima = datetime.now(timezone.utc)
+    ora = adesso()
+    assert prima <= ora <= datetime.now(timezone.utc)
 
 
-def test_in_produzione_l_orologio_non_si_sposta() -> None:
+def test_la_vecchia_variabile_dell_orologio_non_conta_piu() -> None:
+    """Un ``OROLOGIO_GIORNI_AVANTI`` rimasto in un ``.env`` viene ignorato."""
     valori = dict(
         _env_file=None,
         database_url="postgresql://finto",
@@ -89,10 +88,10 @@ def test_in_produzione_l_orologio_non_si_sposta() -> None:
         login_limite_segreto="s" * 32,
         cookie_secure=True,
     )
-    assert Impostazioni(**valori, ambiente="sviluppo", orologio_giorni_avanti=12)
-    assert Impostazioni(**valori, ambiente="produzione").orologio_giorni_avanti == 0
-    with pytest.raises(ValidationError):
-        Impostazioni(**valori, ambiente="produzione", orologio_giorni_avanti=12)
+    impostazioni = Impostazioni(
+        **valori, ambiente="produzione", OROLOGIO_GIORNI_AVANTI=12
+    )
+    assert not hasattr(impostazioni, "orologio_giorni_avanti")
 
 
 # --- Il 422 dello schema (issue #63, constitution §4) ---------------------------

@@ -70,6 +70,9 @@ ATTESA_PARTENZA_SECONDI = 3
 # ritocco, promemoria e metriche sono in roadmap (ADR-114).
 GENERA_CAMPAGNA = "genera_campagna"
 TICK_PUBBLICAZIONE = "tick_pubblicazione"
+# La pubblicazione subito di una campagna per la presentazione (app.cli
+# pubblica-campagna): la esegue il worker, mai insieme al tick.
+PUBBLICA_CAMPAGNA = "pubblica_campagna"
 RIGENERA_POST = "rigenera_post"
 RIGENERA_IMMAGINE = "rigenera_immagine"
 INVIA_NOTIFICA = "invia_notifica"
@@ -77,10 +80,15 @@ INVIA_NOTIFICA = "invia_notifica"
 _NOMI_JOB = {
     GENERA_CAMPAGNA,
     TICK_PUBBLICAZIONE,
+    PUBBLICA_CAMPAGNA,
     RIGENERA_POST,
     RIGENERA_IMMAGINE,
     INVIA_NOTIFICA,
 }
+
+# Job che non devono girare insieme a un altro: stesso lock, uno alla volta.
+# Chi accoda non importa il worker, quindi il lock si decide qui.
+_LOCK_DEI_JOB = {PUBBLICA_CAMPAGNA: TICK_PUBBLICAZIONE}
 
 
 def accoda(nome: str, **kwargs: Any) -> int:
@@ -93,7 +101,10 @@ def accoda(nome: str, **kwargs: Any) -> int:
         raise ValueError(f"Nome job non valido: {nome}")
 
     attesa = {"seconds": ATTESA_PARTENZA_SECONDI} if ATTESA_PARTENZA_SECONDI else None
-    job = app.configure_task(nome, schedule_in=attesa)
+    opzioni: dict[str, Any] = {"schedule_in": attesa}
+    if nome in _LOCK_DEI_JOB:
+        opzioni["lock"] = _LOCK_DEI_JOB[nome]
+    job = app.configure_task(nome, **opzioni)
     try:
         return job.defer(**kwargs)
     except procrastinate.exceptions.AppNotOpen:

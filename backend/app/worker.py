@@ -4,7 +4,7 @@ import logging
 
 # Il modello intero: un job salva righe con chiavi verso tabelle di altri moduli.
 from app import tabelle  # noqa: F401
-from app.core.coda import TICK_PUBBLICAZIONE, app
+from app.core.coda import PUBBLICA_CAMPAGNA, TICK_PUBBLICAZIONE, app
 from app.core.db import transazione
 from app.core.orologio import adesso
 from app.moduli.pubblicazione import service as servizio_pubblicazione
@@ -51,7 +51,28 @@ def tick_pubblicazione(timestamp: int) -> None:
     with transazione() as db:
         scadenze(db, ora)
         ids = servizio_pubblicazione.prepara_tentativi(db, ora)
+    _pubblica_e_chiudi(ids)
 
+
+@app.task(name=PUBBLICA_CAMPAGNA, lock=TICK_PUBBLICAZIONE)
+def pubblica_campagna(campagna_id: int, canali: list[str]) -> None:
+    """Pubblica subito i post approvati della campagna su quei canali (presentazione).
+
+    Lo accoda ``app.cli pubblica-campagna``. Stesso lock del tick (``core/coda.py``
+    lo mette anche quando si accoda per nome): i due non girano mai insieme, quindi
+    non serve fermare niente. Stesse fasi e stesse transazioni del tick, con l'ora
+    vera; la data prevista dei post non cambia. Una campagna non attiva fa fallire
+    il job senza toccare niente.
+    """
+    with transazione() as db:
+        ids = servizio_pubblicazione.prepara_tentativi_subito(
+            db, campagna_id, canali, adesso()
+        )
+    _pubblica_e_chiudi(ids)
+
+
+def _pubblica_e_chiudi(ids: list[int]) -> None:
+    """Seconda e terza fase, comuni al tick e a ``pubblica_campagna``."""
     for tentativo_id in ids:
         try:
             with transazione() as db:
