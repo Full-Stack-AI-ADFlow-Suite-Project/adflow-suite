@@ -4,7 +4,7 @@ Le sequenze casuali di `hypothesis` provano le transizioni della campagna con i
 suoi invarianti: lo stato resta tra quelli ammessi, una campagna attiva non ha
 post da approvare, una respinta ha tutti i post scartati, il numero dei post
 non cala mai. Si salta se `hypothesis` non è installato
-(requirements-accettazione.txt). Per la corsa lunga:
+(requirements-dev.txt). Per la corsa lunga:
 `pytest --hypothesis-profile=accettazione` (10 000 sequenze).
 """
 

@@ -117,7 +117,7 @@ def allinea_ambiente() -> bool:
             return False
         passo("ambiente", "creato .venv")
     codice, uscita = esegui(
-        "uv", "pip", "install", "-q", "-r", "backend/requirements.txt"
+        "uv", "pip", "install", "-q", "-r", "backend/requirements-dev.txt"
     )
     passo(
         "dipendenze",

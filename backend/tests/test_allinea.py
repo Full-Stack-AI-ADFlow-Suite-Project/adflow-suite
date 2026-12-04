@@ -70,7 +70,14 @@ def test_senza_argomenti_aggiorna_installa_e_migra(comandi, capsys):
     assert allinea.main([]) == 0
 
     assert ("git", "fetch", "--prune", "origin") in comandi
-    assert ("uv", "pip", "install", "-q", "-r", "backend/requirements.txt") in comandi
+    assert (
+        "uv",
+        "pip",
+        "install",
+        "-q",
+        "-r",
+        "backend/requirements-dev.txt",
+    ) in comandi
     assert ("uv", "run", "alembic", "upgrade", "head") in comandi
     assert "uv run python avvia.py" in capsys.readouterr().out
 
