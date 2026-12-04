@@ -23,6 +23,7 @@ Le regole per chi sviluppa. Le regole che il codice deve rispettare (invarianti,
   GitHub li rilancia a ogni PR, con i probe di sicurezza (`.github/workflows/`).
 - **Rivista da un'altra persona** prima del merge.
 - **I file comuni si dichiarano**: se cambia la composizione (`main.py`, `worker.py`, `cli.py`, `tabelle.py`), `core/`, `alembic/`, `backend/requirements*.txt` o un `domain.py`, la descrizione lo dice. Sono i file da cui dipende tutto il resto.
+- **Il changelog**: prima di aprire la PR (e dopo ogni `git merge origin/main`) `uv run python scripts/aggiorna_changelog.py` rigenera la sezione "Non rilasciato" di `CHANGELOG.md` dai messaggi dei commit; si fa commit del risultato. Il controllo `Changelog` della PR fallisce se non è aggiornata. Per questo i messaggi dei commit si scrivono pensando a chi legge il changelog.
 - **Una libreria nuova** entra in `backend/requirements.txt` (o in `requirements-dev.txt`, se serve solo a test e sviluppo) con nome, motivo e licenza.
 - **Una regola o una decisione che cambia** va nel registro [`docs/sdd/ADR.md`](docs/sdd/ADR.md) e in [`docs/decisioni.md`](docs/decisioni.md); una regola del prodotto anche in [`docs/prodotto.md`](docs/prodotto.md).
 

@@ -77,4 +77,4 @@ Il percorso completo della demo, con AI e Meta veri, è in [`backend/README.md`]
 | [`frontend/README.md`](frontend/README.md) | Avvio del frontend, dati di esempio, struttura |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Come si lavora: branch, commit, PR, controlli |
 | [`AGENTS.md`](AGENTS.md) | Le regole per gli agenti AI che lavorano sul repository |
-| [`CHANGELOG.md`](CHANGELOG.md) | Le versioni |
+| [`CHANGELOG.md`](CHANGELOG.md) | Le versioni; la sezione "Non rilasciato" si genera dai commit con `scripts/aggiorna_changelog.py` |
