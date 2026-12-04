@@ -1,5 +1,5 @@
-# Congelato per l'MVP, ADR-114: non estendere.
-"""Interfaccia dell'adattatore email (plan §5)."""
+# Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
+"""Interfaccia dell'adattatore email (architettura §5)."""
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field

@@ -1,4 +1,4 @@
-"""Interventi in parallelo (T4-103): approva/respingi, richiesta, cambio foto.
+"""Interventi in parallelo: approva/respingi, richiesta, cambio foto.
 
 Scenari di §7.3:
 - approva e respingi insieme: un solo esito, l'altro 409;

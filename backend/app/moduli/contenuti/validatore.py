@@ -23,7 +23,7 @@ def testo_salvabile(testo: str) -> str:
     """Il testo come PostgreSQL lo può salvare: senza NUL né surrogati isolati.
 
     L'AI può restituire un carattere nullo (0x00): una colonna ``text`` non lo
-    accetta e la tappa fallirebbe con un ``DataError`` (T3-906). Un surrogato
+    accetta e la tappa fallirebbe con un ``DataError``. Un surrogato
     isolato non si codifica in UTF-8. Il resto del testo non cambia.
     """
     return testo.replace("\x00", "").encode("utf-8", "replace").decode("utf-8")
@@ -82,7 +82,7 @@ _PREMI = {
 
 
 class ErroreDiValidazione(TypedDict):
-    """Una voce di ``versione_post.errori_validazione`` (plan §2)."""
+    """Una voce di ``versione_post.errori_validazione`` (architettura §2)."""
 
     livello: str
     regola: str

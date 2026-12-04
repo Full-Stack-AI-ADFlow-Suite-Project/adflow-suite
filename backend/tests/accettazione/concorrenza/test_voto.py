@@ -1,4 +1,4 @@
-"""Voti sulla stessa chiamata AI da due operatori (T4-103, R-50).
+"""Voti sulla stessa chiamata AI da due operatori (R-50).
 
 Atteso: una riga per voto; un secondo voto non cancella il primo, nemmeno se
 è della stessa persona (costituzione §1.2). Due voti in parallelo devono

@@ -1,4 +1,4 @@
-"""Test di ``GET /artigiani``, l'elenco degli artigiani dell'operatore (T3-71, spec R-38, CA-92)."""
+"""Test di ``GET /artigiani``, l'elenco degli artigiani dell'operatore (R-38, CA-92)."""
 
 from datetime import date, datetime, timezone
 

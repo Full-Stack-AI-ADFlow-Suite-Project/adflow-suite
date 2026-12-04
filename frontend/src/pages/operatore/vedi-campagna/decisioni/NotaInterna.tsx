@@ -1,4 +1,4 @@
-// Congelato per l'MVP, ADR-114: non estendere.
+// Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
 /** Nota interna (R-32): in ogni stato dopo l'invio, la leggono solo gli operatori. */
 import {
   Alert,

@@ -1,4 +1,4 @@
-"""L'invio della stessa campagna da due schede (T4-103).
+"""L'invio della stessa campagna da due schede.
 
 Atteso: la campagna in bozza passa a `inviata` una volta sola; la seconda
 richiesta trova lo stato cambiato e riceve 409. Se passano entrambe, la

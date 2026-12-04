@@ -1,4 +1,4 @@
-"""Due operatori approvano la stessa campagna insieme (T4-103, R-03).
+"""Due operatori approvano la stessa campagna insieme (rischio R-03).
 
 Atteso (§7.3 e R-14): la campagna passa una volta sola; la seconda richiesta
 trova lo stato cambiato e riceve 409. Se passano entrambe, la campagna ha due
@@ -27,7 +27,7 @@ def _campagna_pronta(motore, bottega) -> dict:
 
 
 def test_due_operatori_approvano_insieme(motore_concorrenza, mondo_concorrenza):
-    """50 volte, due operatori approvano insieme: mai due esiti positivi (R-03)."""
+    """50 volte, due operatori approvano insieme: mai due esiti positivi (rischio R-03)."""
     doppie = 0
     errori_visti = {}
     for _ in range(RIPETIZIONI):

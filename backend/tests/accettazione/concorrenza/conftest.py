@@ -1,4 +1,4 @@
-"""Aiuto per le prove di concorrenza di T4-103.
+"""Aiuto per le prove di concorrenza della simulazione di accettazione.
 
 Le prove chiamano i service direttamente, con **una sessione e una connessione
 PostgreSQL per thread** e commit veri: è il livello dove vivono le corse
@@ -6,7 +6,7 @@ PostgreSQL per thread** e commit veri: è il livello dove vivono le corse
 (`threading.Barrier`) fa partire le azioni insieme; il primo thread che arriva
 aspetta gli altri.
 
-Il database è quello delle fixture di plan §7 (`adflow_test`). Le prove
+Il database è quello delle fixture di architettura §7 (`adflow_test`). Le prove
 committano, quindi il modulo si pulisce da solo alla fine: senza la pulizia i
 dati resterebbero visibili ai test successivi.
 """

@@ -1,7 +1,7 @@
 import layout from "../../../../components/Layout.module.css";
 /**
  * La riga di scelta in cima alla pagina Campagna, quando l'artigiano ha più
- * campagne (spec §4): una alla volta, quella che chiede qualcosa si apre da
+ * campagne (prodotto §4): una alla volta, quella che chiede qualcosa si apre da
  * sola. "Nuova campagna" sta nella stessa riga, se non c'è già una bozza.
  */
 import { Badge, Button, Group } from "@mantine/core";

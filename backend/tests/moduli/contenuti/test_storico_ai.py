@@ -1,4 +1,4 @@
-"""T3-917: lo storico dell'AI in lettura (spec R-50, CA-110, CA-111)."""
+"""Lo storico dell'AI in lettura (R-50, CA-110, CA-111)."""
 
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -264,7 +264,7 @@ def test_ca111_il_p95_e_la_media_usano_le_sole_durate_non_nulle(
     assert n["durata_p95_ms"] == 1900
 
 
-# --- Voto (T3-918, CA-112) ----------------------------------------------------
+# --- Voto (CA-112) ----------------------------------------------------
 
 
 def test_ca112_un_voto_con_nota_resta_con_l_operatore_e_un_secondo_non_cancella_il_primo(

@@ -1,7 +1,7 @@
-"""Storico dell'AI: elenco, dettaglio e numeri delle chiamate (spec R-50, ADR-119).
+"""Storico dell'AI: elenco, dettaglio e numeri delle chiamate (R-50, ADR-119).
 
 Legge ``chiamata_ai`` e ``valutazione_ai``; i dati degli altri moduli vengono
-dalle loro funzioni di plan §6: ``campagne.campagna()`` (titolo),
+dalle loro funzioni di architettura §6: ``campagne.campagna()`` (titolo),
 ``artigiani.profilo()`` (bottega), ``accesso.utente()`` (chi ha votato).
 Senza commit.
 """

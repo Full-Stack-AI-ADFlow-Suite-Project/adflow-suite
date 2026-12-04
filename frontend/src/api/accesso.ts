@@ -1,5 +1,5 @@
 /**
- * Modulo accesso (plan §3): POST /auth/login, POST /auth/logout, GET /auth/me.
+ * Modulo accesso (architettura §3): POST /auth/login, POST /auth/logout, GET /auth/me.
  * I tipi rispecchiano backend/app/moduli/accesso/schemas.py.
  */
 import { richiesta } from "./http";

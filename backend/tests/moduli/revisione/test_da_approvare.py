@@ -1,4 +1,4 @@
-"""Test di ``GET /da-approvare`` (spec §4, R-38, CA-69)."""
+"""Test di ``GET /da-approvare`` (prodotto §4, R-38, CA-69)."""
 
 from datetime import date, datetime, timezone
 

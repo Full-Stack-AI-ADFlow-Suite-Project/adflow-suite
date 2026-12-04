@@ -1,6 +1,6 @@
 """Sistemazione delle foto per anteprima e pubblicazione.
 
-Implementa la logica locale con Pillow secondo spec R-21, R-42, CA-81 e CA-114 (ADR-119):
+Implementa la logica locale con Pillow secondo R-21, R-42, CA-81 e CA-114 (ADR-119):
 1. Rotazione dell'immagine secondo i metadati di orientamento EXIF;
 2. Rimozione di qualsiasi metadato GPS e dato sensibile;
 3. Adattamento alle proporzioni ammesse, da 4:5 a 1,91:1 (uguale per Facebook e Instagram):
@@ -39,7 +39,7 @@ TOLLERANZA_PROPORZIONE: Final[float] = 0.01
 CUTOFF_AUTOCONTRASTO: Final[int] = 2
 MAX_PIXEL_TOTALI: Final[int] = 36_000_000
 
-# Soglie di ritaglio (spec R-42, ADR-119, brief §1.5)
+# Soglie di ritaglio (R-42, ADR-119)
 SOGLIA_TAGLIO_SOGGETTO: Final[float] = 0.35
 SOGLIA_TAGLIO_SENZA_SOGGETTO: Final[float] = 0.10
 TOLLERANZA_TAGLIO: Final[float] = 0.02
@@ -87,7 +87,7 @@ def _valida_soggetto_box(box: Any) -> dict[str, float] | None:
 
     Deve essere un dizionario con chiavi 'x', 'y', 'larghezza', 'altezza',
     valori numerici tra 0 e 1, con larghezza e altezza positive.
-    Un riquadro non valido o malformato vale None (R-42, brief §1.4).
+    Un riquadro non valido o malformato vale None (R-42).
     """
     if not isinstance(box, dict):
         return None
@@ -135,7 +135,7 @@ def _adatta_alle_proporzioni(
     target_ratio: float,
     soggetto_box: dict[str, float] | None = None,
 ) -> Image.Image:
-    """Adatta l'immagine al rapporto target secondo R-42 e brief §1.5 (T3-921).
+    """Adatta l'immagine al rapporto target secondo R-42.
 
     (a) con soggetto_box che entra nella finestra e il taglio toglie al più il 35% dell'area:
         ritaglio: la finestra più grande della proporzione che contiene il riquadro,
@@ -250,7 +250,7 @@ def sistema_foto_buffer(
     proporzione: str | None = None,
     soggetto_box: dict[str, float] | None = None,
 ) -> bytes:
-    """Elabora e sistema i byte binari di una foto secondo spec R-42 e CA-114 (ADR-119).
+    """Elabora e sistema i byte binari di una foto secondo R-42 e CA-114 (ADR-119).
 
     Operazioni eseguite su una copia in memoria:
     - Rotazione corretta basata sui metadati EXIF;

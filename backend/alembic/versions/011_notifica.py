@@ -1,4 +1,4 @@
-"""011: la tabella delle notifiche (T2b-01, spec R-32, plan §2).
+"""011: la tabella delle notifiche (R-32, architettura §2).
 
 Una riga per destinatario e per evento: la crea ``notifiche.crea()`` e il job
 ``invia_notifica`` ne aggiorna ``stato_invio`` e ``inviata_il``.

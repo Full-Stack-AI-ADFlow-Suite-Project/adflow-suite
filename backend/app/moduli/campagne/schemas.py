@@ -165,7 +165,7 @@ class DecisioneSintetica(BaseModel):
 
 
 class EsitoRespinta(BaseModel):
-    """Ciò che l'artigiano legge di una campagna respinta (spec §4, R-18)."""
+    """Ciò che l'artigiano legge di una campagna respinta (prodotto §4, R-18)."""
 
     motivo: str
     nota: str | None = None
@@ -267,7 +267,7 @@ class CampagnaElencoItem(BaseModel):
 
 
 class CampagnaDelBlocco(BaseModel):
-    """La campagna a cui appartiene un blocco dell'archivio foto (spec R-47)."""
+    """La campagna a cui appartiene un blocco dell'archivio foto (R-47)."""
 
     id: int
     titolo: str
@@ -277,7 +277,7 @@ class CampagnaDelBlocco(BaseModel):
 
 
 class FotoArchivio(BaseModel):
-    """Una foto dell'archivio in sola lettura (spec R-47)."""
+    """Una foto dell'archivio in sola lettura (R-47)."""
 
     id: int
     url: str  # /api/foto/{id}/file
@@ -290,7 +290,7 @@ class FotoArchivio(BaseModel):
 
 
 class BloccoArchivio(BaseModel):
-    """Un blocco di ``GET /archivio-foto``: le foto di una campagna (spec R-47)."""
+    """Un blocco di ``GET /archivio-foto``: le foto di una campagna (R-47)."""
 
     # None: foto senza campagna (l'archivio di prima, R-27).
     campagna: CampagnaDelBlocco | None

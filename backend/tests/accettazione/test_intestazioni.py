@@ -1,4 +1,4 @@
-"""Intestazioni di sicurezza delle risposte HTTP (T4-102, rischio R-01).
+"""Intestazioni di sicurezza delle risposte HTTP (rischio R-01).
 
 L'atteso viene da `accettazione-post-mvp.md` §5.4 e da OWASP ASVS V3
 (intestazioni di sicurezza di base): CSP (almeno `frame-ancestors`), HSTS,
@@ -29,7 +29,7 @@ INTESTAZIONI = (
 
 
 def test_le_risposte_api_portano_le_intestazioni_di_sicurezza(client: TestClient):
-    """Cinque intestazioni attese su ogni risposta dell'API (T4-102, RL-015)."""
+    """Cinque intestazioni attese su ogni risposta dell'API (RL-015)."""
     mancanti = {}
     for percorso in ("/api/health", "/api/consorzio", "/api/campagne"):
         risposta = client.get(percorso)

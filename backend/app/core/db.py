@@ -11,7 +11,7 @@ from app.core.config import leggi_impostazioni
 
 
 class Base(DeclarativeBase):
-    pass
+    """La base comune dei ``models.py`` di tutti i moduli."""
 
 
 def crea_motore(url: str) -> Engine:
@@ -21,6 +21,7 @@ def crea_motore(url: str) -> Engine:
 
 @lru_cache
 def motore() -> Engine:
+    """Il motore SQLAlchemy sul database dell'applicazione (``DATABASE_URL``)."""
     return crea_motore(leggi_impostazioni().database_url)
 
 

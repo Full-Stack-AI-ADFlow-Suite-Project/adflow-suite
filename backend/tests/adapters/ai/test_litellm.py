@@ -1,4 +1,4 @@
-"""T3-31: adattatore LiteLLM, senza rete (brief-ai, spec R-35 e R-44).
+"""Adattatore LiteLLM, senza rete (R-35 e R-44).
 
 ``litellm.completion`` è sostituito da una funzione che risponde con un JSON,
 oppure solleva l'eccezione da provare: un test per ogni riga della tabella degli
@@ -738,7 +738,7 @@ def test_i_prompt_esistono_e_hanno_la_versione_nel_nome(nome):
     assert modulo._prompt(nome).strip()
 
 
-# --- Immagini (T3-34) ----------------------------------------------------------------
+# --- Immagini ----------------------------------------------------------------
 
 
 def _png(lato: int = 1024, formato: str = "PNG") -> str:
@@ -829,7 +829,7 @@ def test_senza_il_prezzo_di_litellm_l_immagine_costa_quanto_dice_la_configurazio
 
 
 def _risposta_openrouter(codificata: str):
-    """La risposta vera di litellm per un modello di immagini via OpenRouter (T5-131).
+    """La risposta vera di litellm per un modello di immagini via OpenRouter.
 
     ``image_generation`` passa dal chat-completions di OpenRouter e litellm
     riempie ``data[0].b64_json`` con l'immagine; l'``usage`` ha i soli
@@ -852,7 +852,7 @@ def _risposta_openrouter(codificata: str):
 def test_la_risposta_osservata_via_openrouter_si_legge_e_costa_la_configurazione(
     generazione, ai, monkeypatch
 ):
-    """T5-131: la forma osservata nella prova a mano con gpt-5-image-mini.
+    """La forma osservata nella prova a mano con gpt-5-image-mini.
 
     LiteLLM non sa il prezzo del modello: il costo è ``AI_PREZZO_IMMAGINE``
     e i token dell'``usage`` finiscono nello storico (R-44, R-50).
@@ -878,7 +878,7 @@ def test_la_risposta_osservata_via_openrouter_si_legge_e_costa_la_configurazione
 def test_la_risposta_chat_senza_immagini_in_data_resta_un_errore_risposta(
     generazione, ai
 ):
-    """T5-131: la forma del difetto RL-037, se litellm non riempie ``data``.
+    """La forma del difetto RL-037, se litellm non riempie ``data``.
 
     L'immagine arriva (se arriva) in ``choices[0].message.images`` e ``data``
     resta vuota: l'adattatore non crasha e non perde silenziosamente la
@@ -1181,7 +1181,7 @@ def test_ca113_la_versione_semplice_toglie_stagione_e_tono_ma_tiene_la_scena():
 
 
 def test_gli_eventi_ricorrenti_entrano_solo_nel_periodo_giusto():
-    """T3-920: gli eventi ricorrenti del mese o della stagione del post."""
+    """Gli eventi ricorrenti del mese o della stagione del post."""
     profilo = {
         **PROFILO,
         "eventi_ricorrenti": [

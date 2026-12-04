@@ -1,4 +1,4 @@
-"""Email non consegnabile (T4-105, §7.4).
+"""Email non consegnabile (§7.4).
 
 Atteso: il flusso principale non si blocca. La spedizione è un job separato
 (`invia_notifica`): se il trasporto cade, la notifica resta con il suo esito e

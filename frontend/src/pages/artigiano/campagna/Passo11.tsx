@@ -2,7 +2,7 @@ import layout from "../../../components/Layout.module.css";
 /**
  * Passo 11 · Foto della campagna: gruppi `caricate` con descrizione e
  * data facoltativa (R-13). I gruppi `create_ai` restano nascosti
- * (spec §7). Le foto sono facoltative: quelle che mancano diventano
+ * (prodotto §7). Le foto sono facoltative: quelle che mancano diventano
  * immagini AI (R-28), senza un minimo all'invio.
  */
 import { useRef, useState } from "react";

@@ -3,7 +3,7 @@ import layout from "../../../../components/Layout.module.css";
  * Vista per stato della campagna dopo l'invio
  * (docs/archivio/pagine/AdFlow-campagna-stati.html). L'artigiano vede
  * l'esito del lavoro, mai il lavoro in corso: niente piano né post fino
- * all'approvazione (spec §4); dopo, il piano approvato (R-45).
+ * all'approvazione (prodotto §4); dopo, il piano approvato (R-45).
  */
 import {
   Alert,
@@ -27,7 +27,7 @@ import { ContattoConsorzio } from "./ContattoConsorzio";
 import { RichiestaConsorzio } from "./RichiestaConsorzio";
 import { CalendarioCampagnaView } from "../../../../components/CalendarioCampagnaView";
 
-/** I motivi di una respinta come li legge l'artigiano (spec R-18). */
+/** I motivi di una respinta come li legge l'artigiano (R-18). */
 const MOTIVO: Record<string, string> = {
   foto: "foto da rifare",
   altro: "altro",

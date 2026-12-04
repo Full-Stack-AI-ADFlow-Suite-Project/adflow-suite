@@ -1,4 +1,4 @@
-"""002: tabelle artigiani dello sprint 1."""
+"""002: tabelle del modulo artigiani."""
 from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql

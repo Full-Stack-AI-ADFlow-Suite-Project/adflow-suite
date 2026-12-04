@@ -1,6 +1,6 @@
 /**
  * Il profilo della bottega in sola lettura, diviso come i passi 1–8 della
- * pagina Profilo dell'artigiano (spec R-38). Il passo 9 è il riepilogo del
+ * pagina Profilo dell'artigiano (R-38). Il passo 9 è il riepilogo del
  * form e non ha campi. Etichette e scelte sono quelle di `api/artigiani.ts`.
  */
 import { Card, SimpleGrid, Stack, Text } from "@mantine/core";

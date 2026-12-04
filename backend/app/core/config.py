@@ -1,4 +1,4 @@
-"""Configurazione letta da backend/.env (variabili di plan §1)."""
+"""Configurazione letta da backend/.env (variabili di architettura §1)."""
 
 from decimal import Decimal
 from functools import lru_cache
@@ -10,6 +10,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Impostazioni(BaseSettings):
+    """La configurazione dell'applicazione, letta da ``backend/.env``.
+
+    Ogni variabile di ``.env.example`` è un campo; il codice la legge solo
+    da qui, mai da ``os.environ`` (architettura §7).
+    """
+
     model_config = SettingsConfigDict(
         env_file=".env", extra="ignore", hide_input_in_errors=True
     )
@@ -29,6 +35,11 @@ class Impostazioni(BaseSettings):
 
     @model_validator(mode="after")
     def sicurezza_produzione(self) -> "Impostazioni":
+        """Con ``AMBIENTE=produzione`` rifiuta le impostazioni insicure.
+
+        Segreto del limite login corto o di esempio, email di test, cookie
+        non Secure, Instagram senza indirizzo pubblico delle foto.
+        """
         if self.ambiente == "produzione":
             if (
                 len(self.login_limite_segreto) < 32
@@ -85,10 +96,10 @@ class Impostazioni(BaseSettings):
     openai_api_key: str = ""
     openrouter_api_key: str = ""
     # Dollari per milione di token: servono solo se LiteLLM non conosce il
-    # prezzo del modello (spec R-44).
+    # prezzo del modello (R-44).
     ai_prezzo_ingresso_milione: Decimal = Decimal(0)
     ai_prezzo_uscita_milione: Decimal = Decimal(0)
-    # Dollari per immagine creata, con lo stesso scopo (spec R-44).
+    # Dollari per immagine creata, con lo stesso scopo (R-44).
     ai_prezzo_immagine: Decimal = Decimal(0)
 
     anticipo_minimo_giorni: int = 3
@@ -108,4 +119,5 @@ class Impostazioni(BaseSettings):
 
 @lru_cache
 def leggi_impostazioni() -> Impostazioni:
+    """Le impostazioni correnti, lette da ``backend/.env`` e dalle variabili d'ambiente."""
     return Impostazioni()

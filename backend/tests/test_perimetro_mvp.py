@@ -6,6 +6,9 @@ Raccoglie i controlli sulle funzioni tolte o sostituite nell'MVP:
 - la stella (`da_usare`) sulle foto non esiste più nelle API, nella generazione
   e nelle regole del piano (A11);
 - `archivio` e `cartolina` non sono più riempitivi del piano (A6, A10).
+
+Se una di queste funzioni torna con un ciclo di sviluppo (`docs/sdd/`), il suo
+controllo si toglie o si cambia nella stessa PR.
 """
 
 from io import BytesIO

@@ -31,7 +31,7 @@ PROVIDER = "finto"
 MODELLO = "finto"
 VERSIONE_PROMPT = "finto-1"
 
-# La scena di un'uscita con immagine AI (T3-910): concreta e fotografabile,
+# La scena di un'uscita con immagine AI: concreta e fotografabile,
 # una per inquadratura. Il finto le gira in ordine, così due uscite vicine
 # non hanno mai la stessa inquadratura.
 SCENE_DEL_FINTO: dict[str, tuple[str, str, str]] = {
@@ -332,7 +332,7 @@ class AIFinto(AIAdapter):
             post = []
             gruppo = None
             # Un'uscita esce tutta nello stesso giorno, su ogni canale.
-            # R-12, T3-922: niente stessa ora dello stesso canale di un post
+            # R-12: niente stessa ora dello stesso canale di un post
             # già in programma; l'uscita intera va al primo giorno libero.
             canali_uscita = [
                 canale

@@ -1,4 +1,4 @@
-"""Tabelle del modulo pubblicazione (plan §2)."""
+"""Tabelle del modulo pubblicazione (architettura §2)."""
 from datetime import datetime
 
 from sqlalchemy import (

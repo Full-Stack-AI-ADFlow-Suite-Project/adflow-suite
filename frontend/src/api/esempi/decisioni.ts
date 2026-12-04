@@ -1,6 +1,6 @@
 /**
  * Dati di esempio delle decisioni sulla campagna e di Campagne da approvare
- * (plan §3, spec R-18, R-32, R-33, R-34, R-38). Lavorano sugli stessi
+ * (architettura §3, R-18, R-32, R-33, R-34, R-38). Lavorano sugli stessi
  * magazzini di `esempi/campagne.ts` e `esempi/revisione.ts`, così Vedi campagna
  * rilegge subito il risultato.
  */

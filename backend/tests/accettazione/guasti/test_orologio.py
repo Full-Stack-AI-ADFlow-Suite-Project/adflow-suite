@@ -1,4 +1,4 @@
-"""Orologio: cambio d'ora, fine anno, anno bisestile (T4-105, §7.4).
+"""Orologio: cambio d'ora, fine anno, anno bisestile (§7.4).
 
 Scadenze e slot sono in Europe/Rome: la mezzanotte di Roma è 22:00 o 23:00 UTC
 a seconda dell'ora legale. Il 28/03/2027 scatta l'ora legale (02:00 → 03:00):

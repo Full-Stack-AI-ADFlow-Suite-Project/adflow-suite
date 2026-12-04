@@ -1,4 +1,4 @@
-"""Pubblicazione concorrente (T4-103, costituzione §1.7, guasto D-07).
+"""Pubblicazione concorrente (costituzione §1.7, guasto D-07).
 
 Scenari di §7.3:
 - due worker (tick) sullo stesso database, con lo stesso post dovuto: il post

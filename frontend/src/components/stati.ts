@@ -1,6 +1,5 @@
 /**
- * Gli stati di campagna e post come si leggono nelle pagine (brief-richieste
- * §1.1). Il valore che arriva dal backend non cambia: cambiano l'etichetta,
+ * Gli stati di campagna e post come si leggono nelle pagine. Il valore che arriva dal backend non cambia: cambiano l'etichetta,
  * la spiegazione e il colore. Un valore che non è in tabella si mostra com'è.
  */
 
@@ -99,7 +98,7 @@ export const POST_DA_CORREGGERE: Voce = {
   spiegazione: "Ha un blocco: si sblocca con una versione senza blocchi.",
 };
 
-/** Post, vista dell'artigiano (spec §4). */
+/** Post, vista dell'artigiano (prodotto §4). */
 const POST_ARTIGIANO: Record<string, string> = {
   approvato: "In programma",
   pubblicato: "Pubblicato",

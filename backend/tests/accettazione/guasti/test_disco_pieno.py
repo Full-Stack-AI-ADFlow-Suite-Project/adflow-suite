@@ -1,4 +1,4 @@
-"""Disco pieno durante un upload (T4-105, §7.4).
+"""Disco pieno durante un upload (§7.4).
 
 Atteso: errore chiaro, nessun file a metà, originale intatto.
 """

@@ -1,4 +1,4 @@
-"""Job `genera_campagna` a tappe (plan §4, spec §2.2, R-24, R-35).
+"""Job `genera_campagna` a tappe (architettura §4, prodotto §2.2, R-24, R-35).
 
 CA-17, CA-18, CA-19 (fino a `generazione_fallita`), CA-20, CA-50,
 CA-57 (il post `immagine_ai` ha la sua immagine e il suo testo; per il resto
@@ -913,7 +913,7 @@ def test_ca55_un_errore_che_passa_non_manda_notifiche(db, ai):
 
 
 def test_il_carattere_nullo_dell_ai_non_ferma_la_tappa_testi(db, ai):
-    """R-35, T3-906: un NUL nella risposta dell'AI non fa fallire la generazione.
+    """R-35: un NUL nella risposta dell'AI non fa fallire la generazione.
 
     PostgreSQL non salva un carattere 0x00 in una colonna `text`: senza pulire
     il testo la tappa `testi` si annulla con un `DataError`, l'esecuzione si

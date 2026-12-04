@@ -1,4 +1,4 @@
-"""Test per l'indirizzo pubblico della foto con firma a tempo (spec R-42, CA-81).
+"""Test per l'indirizzo pubblico della foto con firma a tempo (R-42, CA-81).
 
 Verifica:
 1. Calcolo e validazione crittografica della firma HMAC-SHA256 con scadenza;
@@ -223,7 +223,7 @@ def test_api_download_foto_pubblica_anonimo_successo(
         assert res.headers["x-content-type-options"] == "nosniff"
         assert "public" in res.headers.get("cache-control", "")
 
-        # Verifica che l'immagine restituita sia un JPEG valido conforme a spec R-42
+        # Verifica che l'immagine restituita sia un JPEG valido conforme a R-42
         img = Image.open(io.BytesIO(res.content))
         assert img.format == "JPEG"
         # Il lato corto deve essere esattamente 1080 px
@@ -423,7 +423,7 @@ def test_api_download_foto_png_con_trasparenza_convertita_a_jpeg(
 def test_api_download_foto_con_metadati_gps_rimossi(
     client: TestClient, db: Session, tmp_path: Path
 ):
-    """I metadati GPS presenti nell'originale vengono rimossi dall'immagine servita (spec R-42)."""
+    """I metadati GPS presenti nell'originale vengono rimossi dall'immagine servita (R-42)."""
     archivio = ArchivioDisco(tmp_path)
     with usa_archivio(archivio):
         prof = profilo(db)

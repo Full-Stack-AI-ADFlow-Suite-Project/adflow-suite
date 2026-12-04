@@ -1,4 +1,4 @@
-"""Tabelle del modulo campagne (plan §2)."""
+"""Tabelle del modulo campagne (architettura §2)."""
 from datetime import date, datetime
 from typing import Any
 
@@ -81,7 +81,7 @@ class Foto(Base):
     n_utilizzi: Mapped[int] = mapped_column(
         Integer, nullable=False, server_default=text("0")
     )
-    # {canale: istante ISO 8601 in UTC dell'ultima pubblicazione} (spec R-27)
+    # {canale: istante ISO 8601 in UTC dell'ultima pubblicazione} (R-27)
     pubblicata_su: Mapped[dict[str, str]] = mapped_column(
         JSONB, nullable=False, server_default=text("'{}'::jsonb")
     )

@@ -1,5 +1,5 @@
-# Congelato per l'MVP, ADR-114: non estendere.
-"""Tabelle dello sprint 2b (plan §2)."""
+# Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
+"""Tabelle del modulo notifiche (architettura §2)."""
 from datetime import datetime
 
 from sqlalchemy import DateTime, ForeignKey, Integer, Text, text

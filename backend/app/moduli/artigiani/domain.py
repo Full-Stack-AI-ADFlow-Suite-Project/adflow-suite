@@ -1,4 +1,4 @@
-"""Valori ammessi del profilo della bottega (plan §2)."""
+"""Valori ammessi del profilo della bottega (architettura §2)."""
 
 TIPI_PRODOTTO = (
     "legno_mobili",

@@ -1,5 +1,5 @@
-# Congelato per l'MVP, ADR-114: non estendere.
-"""Testi delle email delle notifiche (spec §4, R-18).
+# Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
+"""Testi delle email delle notifiche (prodotto §4, R-18).
 
 ``notifiche`` precede ``campagne``: qui non arrivano dati di dominio, solo il
 ``contenuto`` preparato da chi ha creato la notifica (identificativi e testi,
@@ -21,7 +21,7 @@ _MOTIVI_RESPINTA = {"foto": "foto da rifare", "altro": "altro"}
 
 
 def _firma() -> str:
-    """Il contatto del consorzio chiude ogni email (spec R-29, ADR-102)."""
+    """Il contatto del consorzio chiude ogni email (R-29, ADR-102)."""
     impostazioni = leggi_impostazioni()
     righe = [impostazioni.consorzio_nome or "Il consorzio"]
     if impostazioni.consorzio_telefono:

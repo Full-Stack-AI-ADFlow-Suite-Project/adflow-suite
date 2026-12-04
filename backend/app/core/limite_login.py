@@ -13,6 +13,8 @@ from app.core.errori import ErroreDominio
 
 
 class TroppiTentativi(ErroreDominio):
+    """429: troppi tentativi di accesso; ``riprova_dopo`` in secondi."""
+
     status_code = 429
 
     def __init__(
@@ -25,6 +27,8 @@ class TroppiTentativi(ErroreDominio):
 
 
 class LimiteNonDisponibile(ErroreDominio):
+    """503: i contatori dei tentativi non si leggono (database giù)."""
+
     status_code = 503
 
 

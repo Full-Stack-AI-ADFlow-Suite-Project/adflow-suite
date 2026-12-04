@@ -15,7 +15,7 @@ from .profilo_schemas import ProfiloPubblico, ProfiloScrittura
 
 
 def stato_canali(db: Session, utente_id: int) -> list[CanaleCollegato]:
-    """Stato di ogni canale MVP del solo utente autenticato (spec R-22)."""
+    """Stato di ogni canale MVP del solo utente autenticato (R-22)."""
     profilo = profilo_di(db, utente_id)
     collegati = set(canali_collegati(db, profilo.id)) if profilo else set()
     return [
@@ -48,7 +48,7 @@ def profilo_di(
 
 
 def profilo(db: Session, profilo_id: int) -> ProfiloBottega | None:
-    """Profilo della bottega con l'id indicato, o None se non esiste (plan §6).
+    """Profilo della bottega con l'id indicato, o None se non esiste (architettura §6).
 
     Usata da ``campagne`` per i dati della bottega di una campagna quando chi
     guarda non è il proprietario. Il record si legge, non si modifica.
@@ -57,7 +57,7 @@ def profilo(db: Session, profilo_id: int) -> ProfiloBottega | None:
 
 
 def post_a_settimana(frequenza: str | None) -> int:
-    """Post alla settimana per canale di una frequenza (plan §2, spec R-05).
+    """Post alla settimana per canale di una frequenza (architettura §2, R-05).
 
     Senza frequenza, o con un valore fuori da ``domain.FREQUENZE``, vale
     ``decidete_voi``.
@@ -123,7 +123,7 @@ def salva_profilo_personale(
 
 
 def scheda_artigiano(db: Session, utente_id: int) -> SchedaArtigiano:
-    """Account, canali e profilo di un artigiano, per l'operatore (spec R-38, CA-93).
+    """Account, canali e profilo di un artigiano, per l'operatore (R-38, CA-93).
 
     L'id di un operatore o di un utente che non esiste è lo stesso 404: la
     pagina non rivela chi ha un account.

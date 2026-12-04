@@ -1,5 +1,5 @@
 /**
- * Dati di esempio del modulo campagne, con la forma di plan §3 e le stesse
+ * Dati di esempio del modulo campagne, con la forma di architettura §3 e le stesse
  * regole di service.py: post chiesti (post/settimana × giorni ÷ 7) e avvisi
  * di R-25 calcolati alla lettura. Seme: una campagna respinta, per la vista
  * di stato e l'avviso del Bentornato.
@@ -736,7 +736,7 @@ export const esempiCampagne = {
     const utente = sessioneEsempio();
     if (utente?.ruolo === "operatore" || utente?.ruolo === "admin") return c;
     // L'artigiano non legge snapshot, note interne né le altre decisioni: solo
-    // il canale tolto, con la nota (spec §4, R-32).
+    // il canale tolto, con la nota (prodotto §4, R-32).
     return {
       ...c,
       profilo_snapshot: undefined,
@@ -1303,7 +1303,7 @@ export const esempiCampagne = {
     const c = trova(campagne, campagnaId);
     const u = sessioneEsempio();
     if (u && u.ruolo === "artigiano") {
-      // Un artigiano legge solo le proprie campagne (spec R-45, CA-56)
+      // Un artigiano legge solo le proprie campagne (R-45, CA-56)
       if (c.profilo_id !== 1) {
         throw new ApiErrore(404, "Campagna non trovata.");
       }

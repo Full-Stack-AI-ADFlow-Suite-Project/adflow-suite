@@ -1,4 +1,4 @@
-"""003: tabelle campagne dello sprint 1."""
+"""003: tabelle del modulo campagne."""
 from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql

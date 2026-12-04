@@ -1,8 +1,8 @@
-"""Matrice dei permessi di tutte le 57 operazioni dell'API (T4-102, corsia 10).
+"""Matrice dei permessi di tutte le 57 operazioni dell'API.
 
 L'esito atteso di ogni cella viene da costituzione §3 («Permessi controllati
 sul server a ogni richiesta: 401 senza sessione, 403 ruolo, 404 per risorse di
-un altro artigiano. L'admin passa dove passa l'operatore») e da `spec.md`
+un altro artigiano. L'admin passa dove passa l'operatore») e da `docs/prodotto.md`
 (R-29, R-45…R-50, §4), **non** dal comportamento attuale del codice: dove il
 codice differisce, la differenza diventa un rilievo del registro e la cella va
 marcata `xfail(strict=True)` nel test.
@@ -17,7 +17,7 @@ Codici attesi per cella:
   permessi, non la logica di stato. Un 500 è sempre un errore.
 - `"401"`, `"403"`, `"404"`: rifiuto atteso, con il motivo della costituzione.
 
-Scelte delle righe, dalla spec:
+Scelte delle righe, da docs/prodotto.md:
 
 - `POST /auth/login`, `GET /health`, `GET /consorzio`, `GET /foto/{id}/pubblica`
   (firma): pubbliche (R-29: contatto e foto con firma leggibili senza sessione).

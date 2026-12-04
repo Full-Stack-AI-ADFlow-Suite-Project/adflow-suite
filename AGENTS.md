@@ -11,7 +11,7 @@ L'MVP è chiuso (tag `v0.1.0-mvp`) e il repository è stato riordinato come base
 - Fai ciò che la persona chiede in chat, e solo quello. Non proporre lavori presi dalla documentazione, non cercare nella roadmap o nei task che cosa fare, non riprendere le note di una sessione precedente. Se vedi altro da fare, dillo in una riga e lascia scegliere.
 - Se la richiesta non è chiara o manca un'informazione, fermati e chiedi. Non inventare requisiti.
 - Un lavoro alla volta, su un branch `feature/<breve>` (o quello che la persona indica), mai su `main`.
-- Il codice con il commento "Congelato: fuori dall'MVP" è testato ma non attivo: non lo estendi e non lo togli senza richiesta; si riattiva dalla roadmap.
+- Il codice con un commento che comincia con "Congelato" è fuori dall'MVP, testato ma non attivo: non lo estendi e non lo togli senza richiesta; si riattiva dalla roadmap.
 - I dati di un altro modulo si leggono solo dal suo `service.py` (architettura §6): niente SQL scritto a mano sulle sue tabelle e niente copie delle sue costanti.
 - Una libreria nuova entra in `backend/requirements.txt` (o `requirements-dev.txt`, se serve solo a test e sviluppo) con nome, motivo e licenza.
 - Nei test nessuna chiamata reale ad AI, Meta o email.

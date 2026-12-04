@@ -1,4 +1,4 @@
-"""Modulo per l'ispezione binaria e la validazione delle immagini (Corsia 2).
+"""Modulo per l'ispezione binaria e la validazione delle immagini.
 
 Implementato interamente con la libreria standard di Python (`struct`),
 senza dipendenze esterne, garantendo:

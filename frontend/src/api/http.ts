@@ -1,7 +1,7 @@
 /**
  * Richiesta verso le API (prefisso /api, proxy di Vite verso il backend).
  * Ogni 401 chiama il gestore registrato dall'auth: si torna al login
- * e dopo l'accesso alla pagina di partenza (spec R-29).
+ * e dopo l'accesso alla pagina di partenza (R-29).
  */
 
 export class ApiErrore extends Error {

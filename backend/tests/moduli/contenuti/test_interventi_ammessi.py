@@ -1,4 +1,4 @@
-"""T3-61: gli interventi che l'operatore può fare adesso su un post (spec R-16)."""
+"""Gli interventi che l'operatore può fare adesso su un post (R-16)."""
 from datetime import datetime, timedelta, timezone
 
 import pytest

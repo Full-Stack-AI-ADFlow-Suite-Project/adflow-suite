@@ -1,4 +1,4 @@
-"""Calendario settimanale, da lunedì a domenica (spec R-45, R-48, ADR-117).
+"""Calendario settimanale, da lunedì a domenica (R-45, R-48, ADR-117).
 
 L'artigiano vede i post delle sue campagne, l'operatore quelli di tutti gli
 artigiani. Sono i post approvati, pubblicati, falliti o annullati delle

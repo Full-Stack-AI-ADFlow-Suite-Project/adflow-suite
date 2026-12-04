@@ -1,4 +1,4 @@
-"""Caricamenti ostili (T4-102, §5.4 punto 4 della simulazione).
+"""Caricamenti ostili (§5.4 punto 4 della simulazione).
 
 File provati: poliglotti JPEG+HTML, PNG da 1 × 100 000 pixel, file troncati,
 EXIF da 1 MB con GPS, HEIC rinominato JPEG, JPEG con peso oltre il limite.

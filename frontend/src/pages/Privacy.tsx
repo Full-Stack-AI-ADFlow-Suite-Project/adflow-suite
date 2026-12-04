@@ -1,7 +1,7 @@
 /**
  * Privacy: informativa raggiungibile dalla vetrina e dalla pagina di
  * accesso, senza sessione. La struttura segue gli artt. 13-14 GDPR e i
- * rilievi di T4-107 (RL-040…RL-044): i punti ancora aperti sono marcati
+ * rilievi RL-040…RL-044 della simulazione di accettazione: i punti ancora aperti sono marcati
  * «in fase di definizione con il consorzio»; i contatti del titolare
  * arrivano da GET /api/consorzio.
  */

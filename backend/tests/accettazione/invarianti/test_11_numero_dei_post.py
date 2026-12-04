@@ -2,7 +2,7 @@
 
 Attacco di §4.3: modifica, rigenera, cambia foto, sposta e respingi non
 tolgono post; i post calano solo con un canale tolto, con la scadenza o, dopo
-l'approvazione, con l'annullamento di un post (spec R-16, R-33).
+l'approvazione, con l'annullamento di un post (R-16, R-33).
 """
 
 from __future__ import annotations

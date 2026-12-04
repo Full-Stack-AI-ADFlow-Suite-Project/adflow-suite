@@ -1,4 +1,4 @@
-"""PostgreSQL fermo: 503 senza dati incoerenti (T4-105, §7.4).
+"""PostgreSQL fermo: 503 senza dati incoerenti (§7.4).
 
 Si sostituisce la sessione con una che punta a una porta chiusa, come un
 database fermo; l'atteso di §7.4 è «503 senza dati incoerenti; il worker

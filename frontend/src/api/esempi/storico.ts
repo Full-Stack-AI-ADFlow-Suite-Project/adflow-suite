@@ -1,6 +1,6 @@
 /**
- * Dati di esempio dello storico dell'AI, con la forma degli schemi di
- * brief-richieste §1.3. Si usano finché `GET /storico-ai` non è su `main`.
+ * Dati di esempio dello storico dell'AI, con la forma delle risposte di
+ * `GET /storico-ai`. Si usano con `VITE_USA_ESEMPI=1`.
  */
 import { ApiErrore } from "../http";
 import type {

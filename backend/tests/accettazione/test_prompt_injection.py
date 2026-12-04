@@ -1,4 +1,4 @@
-"""Prompt injection (T4-107, §5.4 punto 6).
+"""Prompt injection (§5.4 punto 6).
 
 Testi ostili nel profilo, nei nomi dei prodotti e nel «testo di partenza» di
 Rigenera testo. Si verifica che il validatore (§1.6) e l'approvazione umana

@@ -1,4 +1,4 @@
-"""Test di ``GET /artigiani/{id}``, la pagina dell'artigiano (T3-71, spec R-38, CA-93)."""
+"""Test di ``GET /artigiani/{id}``, la pagina dell'artigiano (R-38, CA-93)."""
 
 from sqlalchemy.orm import Session
 from starlette.testclient import TestClient

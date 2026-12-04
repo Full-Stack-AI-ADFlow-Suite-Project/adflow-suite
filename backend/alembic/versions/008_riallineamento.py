@@ -1,6 +1,6 @@
-"""008 riallineamento: tabelle e campi di plan §2 (T1-08).
+"""008 riallineamento: tabelle e campi di architettura §2.
 
-Riporta lo schema dello sprint 1 alla forma del piano:
+Riporta lo schema delle migrazioni 001–006 alla forma del piano:
 - nuove: ``account_social``, ``gruppo_foto``, ``piano``, ``uscita``,
   ``versione_post_foto``, ``errore_generazione``;
 - cambiate: ``utente`` (+deve_cambiare_password), ``profilo_bottega``

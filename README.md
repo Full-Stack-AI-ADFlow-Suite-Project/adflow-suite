@@ -55,7 +55,7 @@ Il percorso completo della demo, con AI e Meta veri, è in [`backend/README.md`]
 - **Sessione lato server con cookie httpOnly** invece di JWT (05).
 - **Test solo su PostgreSQL reale**, mai SQLite. Il database dei test deve chiamarsi `adflow_test`, così la suite non svuota per sbaglio quello dell'applicazione (11).
 - **Pubblicazione al massimo una volta**: dopo un esito sconosciuto il post resta `fallito` e lo riprogramma l'operatore, invece di rischiare un doppione (13, 121).
-- **Codice congelato invece che cancellato**: le parti fuori dall'MVP restano, testate, con il commento "Congelato" (114).
+- **Codice congelato invece che cancellato**: le parti fuori dall'MVP restano, testate, con un commento che comincia con "Congelato" (114).
 - **Nessun tetto di spesa AI nel codice**: ogni chiamata registra il costo (R-44), il tetto è nella roadmap.
 
 **Limiti noti e debito tecnico**: nella [roadmap](docs/roadmap.md), sezioni Limiti noti e Debito tecnico.

@@ -1,4 +1,4 @@
-"""Calendario della campagna approvata, con i post per giorno (spec R-45, CA-56)."""
+"""Calendario della campagna approvata, con i post per giorno (R-45, CA-56)."""
 from collections.abc import Iterable
 from datetime import date
 from typing import Any
@@ -21,7 +21,7 @@ from .schemas import (
 )
 
 
-# I post che il calendario mostra (spec R-45, R-48).
+# I post che il calendario mostra (R-45, R-48).
 STATI_VISIBILI = (APPROVATO, PUBBLICATO, FALLITO, ANNULLATO)
 
 
@@ -42,7 +42,7 @@ def costruisci_post(
     """Un post del calendario: testo, hashtag e foto della versione corrente.
 
     La stessa costruzione serve il calendario della campagna e quello
-    settimanale (spec R-45, R-48). Una foto di un'altra bottega non si mostra.
+    settimanale (R-45, R-48). Una foto di un'altra bottega non si mostra.
     """
     versione = post.versione_corrente
     foto = []

@@ -1,4 +1,4 @@
-"""T3-66: il percorso della corsia 6 (ADR-116), dalle API alla pubblicazione (CA-91).
+"""Il percorso degli interventi dopo l'approvazione e della richiesta (ADR-116), dalle API alla pubblicazione (CA-91).
 
 Due percorsi con le API vere, gli utenti del seed, il job di generazione e il
 tick di pubblicazione, come nelle altre chiusure; AI, social e archivio sono

@@ -1,4 +1,4 @@
-"""T3-78: il percorso delle pagine della corsia 7 (ADR-117, CA-99).
+"""Il percorso delle pagine dei due ruoli (ADR-117, CA-99).
 
 Un artigiano ha una campagna approvata con un'immagine AI e un post, e una
 campagna in revisione con una richiesta del consorzio aperta e le sue
@@ -8,7 +8,7 @@ immagini AI. Tutto passa dalle API:
    e l'archivio foto, dove c'è l'immagine AI della campagna approvata;
 2. l'artigiano vede la richiesta aperta nel suo elenco e, nel suo archivio,
    l'immagine AI della campagna approvata ma non quelle della campagna in
-   revisione (spec §4, CA-31);
+   revisione (prodotto §4, CA-31);
 3. il calendario della settimana del post approvato lo mostra a tutti e due.
 """
 

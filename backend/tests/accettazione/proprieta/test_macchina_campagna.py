@@ -1,4 +1,4 @@
-"""Macchina a stati della campagna (T4-104, §6): gli invarianti di §1 reggono.
+"""Macchina a stati della campagna (§6): gli invarianti della costituzione §1 reggono.
 
 Le sequenze casuali di `hypothesis` provano le transizioni della campagna con i
 suoi invarianti: lo stato resta tra quelli ammessi, una campagna attiva non ha
@@ -179,7 +179,7 @@ class MacchinaCampagna(RuleBasedStateMachine):
 
 
 def test_macchina_campagna(db, utente_di_prova):
-    """Sequenze casuali di transizioni della campagna, con gli invarianti (T4-104)."""
+    """Sequenze casuali di transizioni della campagna, con gli invarianti."""
     MacchinaCampagna.db = db
     MacchinaCampagna.operatore = utente_di_prova("operatore")
     run_state_machine_as_test(

@@ -1,4 +1,4 @@
-"""Campagne sovrapposte della stessa bottega (T4-103, R-12, R-25, CA-115).
+"""Campagne sovrapposte della stessa bottega (R-12, R-25, CA-115).
 
 Scenari di §7.3: due campagne sovrapposte della stessa bottega inviate
 insieme. `invia_campagna` non genera il piano (lo fa il job con l'AI): qui si

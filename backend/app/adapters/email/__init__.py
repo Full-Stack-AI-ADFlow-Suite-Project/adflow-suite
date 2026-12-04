@@ -1,5 +1,5 @@
-# Congelato per l'MVP, ADR-114: non estendere.
-"""Adattatore email: invio delle notifiche (plan §5)."""
+# Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
+"""Adattatore email: invio delle notifiche (architettura §5)."""
 
 from collections.abc import Iterator
 from contextlib import contextmanager

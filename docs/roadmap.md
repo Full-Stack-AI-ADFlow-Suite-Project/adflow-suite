@@ -2,7 +2,7 @@
 
 Ciò che non c'è ancora o non è finito: le funzioni rimaste fuori dall'MVP, ciò che manca per andare in produzione, i limiti noti, il debito tecnico e le idee. Non è un piano con date: ogni voce si sceglie e, se è grande, diventa un ciclo in [`sdd/`](sdd/LEGGIMI.md).
 
-- **Da riattivare**: il codice esiste ed è testato, ma nell'MVP è congelato; l'interfaccia lo nasconde e nel codice porta il commento "Congelato: fuori dall'MVP, si riattiva dalla roadmap".
+- **Da riattivare**: il codice esiste ed è testato, ma nell'MVP è congelato; l'interfaccia lo nasconde e nel codice porta un commento che comincia con "Congelato" e rimanda a questa pagina.
 - **Da costruire**: ci sono solo l'analisi e, a volte, le tabelle già pronte. Le regole (R-xx) e i criteri (CA-xx) di ciò che è da costruire sono in `archivio/fuori-mvp.md`.
 - **Origine**: la riga del perimetro dell'MVP (A…J, in `archivio/perimetro-mvp.md`), l'ADR, le regole e i criteri.
 

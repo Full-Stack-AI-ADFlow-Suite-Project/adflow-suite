@@ -1,7 +1,7 @@
-"""Macchina a stati del post (T4-104, §6): versioni e stato sotto attacco.
+"""Macchina a stati del post (§6): versioni e stato sotto attacco.
 
 Le regole provano le azioni di revisione su un post in revisione con testi
-random; gli invarianti di §1: lo stato del post resta tra quelli ammessi, le
+random; gli invarianti della costituzione §1: lo stato del post resta tra quelli ammessi, le
 versioni non si perdono mai (§1.2), nessuna versione nasce vuota e ogni azione
 crea al massimo una versione. Si salta se `hypothesis` non è installato.
 """
@@ -164,7 +164,7 @@ class MacchinaPost(RuleBasedStateMachine):
 
 
 def test_macchina_post(db, utente_di_prova):
-    """Sequenze casuali di azioni sul post, con gli invarianti (T4-104)."""
+    """Sequenze casuali di azioni sul post, con gli invarianti."""
     MacchinaPost.db = db
     MacchinaPost.operatore = utente_di_prova("operatore")
     run_state_machine_as_test(

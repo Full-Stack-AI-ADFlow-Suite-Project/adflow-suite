@@ -1,4 +1,4 @@
-"""T3-927: il percorso della corsia 9 (ADR-119), CA-116, dalle API all'approvazione.
+"""Il percorso delle richieste dopo la prova (ADR-119), CA-116, dalle API all'approvazione.
 
 Le API vere, gli utenti del seed e i job presi dalla coda, come nelle altre
 chiusure; AI, social e archivio sono quelli finti, nessuna chiamata reale.
@@ -107,7 +107,7 @@ def test_ca116_campagne_sovrapposte_rifai_il_post_rigenera_immagine_approva_stor
     entra(OPERATORE)
     assert (_stato(api, prima), _stato(api, seconda)) == ("in_revisione",) * 2
 
-    # Il piano della seconda evita gli orari già occupati dalla prima (T3-922).
+    # Il piano della seconda evita gli orari già occupati dalla prima.
     assert not (_orari(api, prima) & _orari(api, seconda))
 
     # 2. Rifai il post su un post con foto della prima: una foto della campagna e

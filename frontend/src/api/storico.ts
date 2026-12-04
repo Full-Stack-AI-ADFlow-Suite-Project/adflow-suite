@@ -1,5 +1,5 @@
 /**
- * Storico delle chiamate all'AI (brief-richieste §1.3, spec R-50).
+ * Storico delle chiamate all'AI (R-50).
  * I tipi rispecchiano backend/app/moduli/contenuti/schemas.py. Con
  * `ENDPOINT_PRONTO` a `false` la pagina legge i dati di esempio.
  */

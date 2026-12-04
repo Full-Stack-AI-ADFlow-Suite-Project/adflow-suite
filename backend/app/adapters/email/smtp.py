@@ -1,6 +1,6 @@
-# Congelato per l'MVP, ADR-114: non estendere.
+# Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
 """Implementazione SMTP dell'adattatore email: in sviluppo spedisce al catcher
-locale (Mailpit), in produzione al server configurato (plan §1)."""
+locale (Mailpit), in produzione al server configurato (architettura §1)."""
 
 import smtplib
 from email.message import EmailMessage

@@ -1,4 +1,4 @@
-"""Interfaccia dell'adattatore AI (plan §5, spec §2.2).
+"""Interfaccia dell'adattatore AI (architettura §5, prodotto §2.2).
 
 L'adattatore non conosce i moduli: riceve e restituisce dati semplici. Il
 piano ha la forma che ``contenuti`` controlla (``piano.contenuto``):
@@ -136,7 +136,7 @@ class ImmagineAI:
 
 @dataclass
 class UsoAI:
-    """Che cosa è costata una chiamata (spec R-44).
+    """Che cosa è costata una chiamata (R-44).
 
     ``immagini`` conta le immagini create; i token sono vuoti se il provider
     non li dice. ``costo_usd`` è 0 se il prezzo del modello non si conosce, e
@@ -224,7 +224,7 @@ class AIAdapter(ABC):
             orari_occupati: i post già in programma delle altre campagne della
                 bottega che cadono nel periodo (``{"canale", "data_ora"}``):
                 il piano non mette un post nella stessa ora dello stesso
-                canale (R-12, T3-922). Il controllo non lo verifica.
+                canale (R-12). Il controllo non lo verifica.
             piano_precedente, violazioni: nelle riscritture, il piano che non
                 ha passato il controllo e le regole che non rispettava (R-09).
         """

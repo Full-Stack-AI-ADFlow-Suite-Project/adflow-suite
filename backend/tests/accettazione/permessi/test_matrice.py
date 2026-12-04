@@ -1,4 +1,4 @@
-"""La matrice dei permessi provata per davvero, cella per cella (T4-102).
+"""La matrice dei permessi provata per davvero, cella per cella.
 
 Legge lo schema OpenAPI dell'app e prova ogni operazione × ruolo con la
 sonda preparata per quel percorso: una riga senza matrice, o una cella che
@@ -43,7 +43,7 @@ def _operazioni_dello_schema() -> list[tuple[str, str]]:
 
 @pytest.fixture
 def mondo(db: Session, client: TestClient, tmp_path) -> dict:
-    """Due botteghe, un operatore, un admin e le risorse di A (T4-102).
+    """Due botteghe, un operatore, un admin e le risorse di A.
 
     A ha una campagna in revisione con un post, una foto con file vero su
     disco, un gruppo d'archivio con la sua foto e una chiamata AI nello
@@ -188,7 +188,7 @@ def test_la_matrice_copre_esattamente_le_operazioni_dello_schema():
 
 @pytest.mark.parametrize("metodo,percorso", sorted(MATRICE))
 def test_la_cella_della_matrice(mondo, client, metodo, percorso):
-    """Ogni operazione × ruolo risponde come la matrice attende (T4-102)."""
+    """Ogni operazione × ruolo risponde come la matrice attende."""
     differenze = []
     url = _url(mondo, percorso)
     for ruolo in RUOLI:
@@ -209,5 +209,5 @@ def test_la_cella_della_matrice(mondo, client, metodo, percorso):
             )
     assert not differenze, (
         f"{metodo.upper()} {percorso} differisce dalla matrice attesa "
-        f"(costituzione §3, spec):\n  " + "\n  ".join(differenze)
+        f"(costituzione §3, prodotto):\n  " + "\n  ".join(differenze)
     )

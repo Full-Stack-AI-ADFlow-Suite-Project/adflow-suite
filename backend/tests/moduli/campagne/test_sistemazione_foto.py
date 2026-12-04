@@ -397,7 +397,7 @@ class TestFotoSistemataDatabase:
 
 
 class TestSistemazioneFotoCA114:
-    """Test del criterio di accettazione CA-114 (ADR-119, brief §1.5).
+    """Test del criterio di accettazione CA-114 (ADR-119).
 
     Regole:
     - foto 6000 x 2000 con il soggetto a sinistra -> 1,91:1 con il riquadro intero;

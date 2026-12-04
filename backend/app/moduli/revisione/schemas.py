@@ -1,4 +1,4 @@
-"""Schemi delle risposte di ``GET /campagne/{id}/post`` (plan §3, spec §2.3)
+"""Schemi delle risposte di ``GET /campagne/{id}/post`` (architettura §3, prodotto §2.3)
 e dei corpi delle richieste degli interventi sul post."""
 
 from datetime import date, datetime
@@ -260,7 +260,7 @@ class VediCampagnaSchema(BaseModel):
 
 
 class ConteggiPost(BaseModel):
-    """Conteggi dei post di una campagna in «Campagne da approvare» (plan §3)."""
+    """Conteggi dei post di una campagna in «Campagne da approvare» (architettura §3)."""
 
     totale: int
     da_approvare: int
@@ -288,7 +288,7 @@ class CampagnaDaApprovare(BaseModel):
 
 
 class ArtigianoElenco(BaseModel):
-    """Una riga di ``GET /artigiani`` (spec R-38, CA-92)."""
+    """Una riga di ``GET /artigiani`` (R-38, CA-92)."""
 
     id: int  # id dell'utente artigiano
     nome: str  # nome dell'account
@@ -340,7 +340,7 @@ class CampagnaSospendi(_TestiSicuri):
 
 
 class CampagnaRiattiva(BaseModel):
-    """Corpo di ``POST /campagne/{id}/riattiva`` (plan §3, R-33).
+    """Corpo di ``POST /campagne/{id}/riattiva`` (architettura §3, R-33).
 
     ``pubblica_ora``: gli id dei post approvati in arretrato che escono
     subito; gli altri arretrati diventano ``annullato``.

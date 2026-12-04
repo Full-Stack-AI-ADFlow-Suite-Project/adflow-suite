@@ -178,7 +178,7 @@ def test_password_non_confermata(monkeypatch: pytest.MonkeyPatch) -> None:
         cli.main(["seed"])
 
 
-# --- demo (T3-06) -----------------------------------------------------------
+# --- demo -----------------------------------------------------------
 
 ORA_DEMO = datetime(2030, 1, 10, 9, 0, tzinfo=timezone.utc)
 

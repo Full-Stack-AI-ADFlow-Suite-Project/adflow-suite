@@ -1,4 +1,4 @@
-"""Le viste della campagna per l'artigiano (spec §4).
+"""Le viste della campagna per l'artigiano (prodotto §4).
 
 Nell'elenco la pagina apre la campagna che chiede qualcosa: quella in
 revisione con una richiesta del consorzio aperta (R-46), poi la bozza, poi

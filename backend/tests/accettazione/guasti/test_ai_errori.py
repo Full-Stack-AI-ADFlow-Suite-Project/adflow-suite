@@ -1,4 +1,4 @@
-"""Guasti dell'AI: i cinque tipi di errore (T4-105, §7.4, R-35).
+"""Guasti dell'AI: i cinque tipi di errore (§7.4, R-35).
 
 Atteso: ogni guasto produce uno dei cinque tipi d'errore, **nessuna campagna
 resta bloccata a metà** (né `inviata` né `in_generazione`), la chiamata si

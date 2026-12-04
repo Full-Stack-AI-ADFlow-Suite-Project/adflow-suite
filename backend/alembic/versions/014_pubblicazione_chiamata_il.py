@@ -1,4 +1,4 @@
-"""014: `pubblicazione.chiamata_il` (T5-111, RL-025, ADR-121).
+"""014: `pubblicazione.chiamata_il` (RL-025, ADR-121).
 
 L'istante in cui parte la chiamata al social, confermato prima di farla. Un
 tentativo `in_corso` che lo porta ancora, senza esito, è di un processo morto

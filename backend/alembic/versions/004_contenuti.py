@@ -1,4 +1,4 @@
-"""004: tabelle contenuti dello sprint 1."""
+"""004: tabelle del modulo contenuti."""
 from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql

@@ -20,7 +20,7 @@ Il piano è il JSON come lo ha scritto l'AI (``piano.contenuto``):
 
 Un post con `riempitivo` = `immagine_ai` non ha foto: la sua immagine nasce dopo
 il piano (R-28). Gli altri post hanno la loro foto, tra quelle preselezionate.
-La `scena` delle uscite con immagine AI (T3-910) e il `contesto_visivo` della
+La `scena` delle uscite con immagine AI e il `contesto_visivo` della
 campagna (ADR-125) non si controllano: mancanti o malformati, l'immagine parte
 dal tema e dal profilo e il piano resta valido.
 """

@@ -1,12 +1,12 @@
 /**
- * Percorso della demo di `docs/agenti/converge.md` §4, a due ruoli, da database
- * vuoto (T4-106). Copre i passi che si possono fare senza caricare file:
+ * Percorso della demo di `backend/README.md`, a due ruoli, da database
+ * vuoto. Copre i passi che si possono fare senza caricare file:
  * accesso dell'operatore e dell'artigiano, le loro pagine d'arrivo, gli elenchi
  * vuoti del database appena creato, la navigazione principale.
  *
  * Accessibilità: ogni pagina visitata passa da `@axe-core/playwright` con le
  * regole WCAG 2.2 AA; le violazioni sono allegate al report e quelle gravi o
- * critiche sono un rilievo (T4-106-frontend.md). Il test non fallisce per una
+ * critiche sono un rilievo da annotare. Il test non fallisce per una
  * violazione: la registra, così il percorso resta ripetibile e il difetto
  * resta nel registro.
  */
@@ -114,8 +114,8 @@ test("percorso della demo: operatore e artigiano dal database vuoto", async ({ p
   await page.goto("/da-approvare");
   await expect(page).not.toHaveURL(/\/da-approvare/);
 
-  // Il passo 7 di converge §4 (controllo visivo) e le violazioni gravi di axe
-  // finiscono nel report T4-106-frontend.md; qui resta la traccia.
+  // Il controllo visivo del percorso e le violazioni gravi di axe restano
+  // allegati al report di Playwright; qui resta la traccia.
   await test.info().attach("violazioni-gravi.txt", {
     body: violazioniGravi.join("\n") || "nessuna",
     contentType: "text/plain",

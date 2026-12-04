@@ -141,7 +141,7 @@ export function VediCampagna() {
           <Decidi vista={vista} campagna={campagna} ricarica={carica} />
           <FotoEscluse vista={vista} campagna={campagna} />
           <AzioniCampagna vista={vista} ricarica={carica} />
-          {/* Congelato per l'MVP, ADR-114: nota interna e togli canale restano nascosti */}
+          {/* Congelato (docs/roadmap.md): nota interna e togli canale restano nascosti */}
           <PianoCard
             piano={vista.piano}
             uscite={vista.uscite}

@@ -1,7 +1,7 @@
 """§1.1 — Si pubblica solo un post approvato; si approva la campagna intera.
 
 Attacchi di §4.3: approvare con un post `da_rivedere`; far uscire un post non
-approvato forzando lo stato; approvare due volte in parallelo (R-03). Il terzo
+approvato forzando lo stato; approvare due volte in parallelo (rischio R-03). Il terzo
 è in `tests/accettazione/concorrenza/test_approvazione.py` (RL-021): qui i
 primi due.
 """

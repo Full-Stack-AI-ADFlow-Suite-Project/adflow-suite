@@ -1,4 +1,4 @@
-"""T3-31, T3-34: il costo di ogni chiamata all'AI si registra in `chiamata_ai` (spec R-44).
+"""Il costo di ogni chiamata all'AI si registra in `chiamata_ai` (R-44).
 
 CA-82 per analisi, piano, testi e immagini: la generazione e la rigenerazione
 scrivono una riga per chiamata, Vedi campagna mostra il totale.
@@ -143,7 +143,7 @@ def test_registra_chiamata_ai_conserva_token_e_immagini(db):
     assert registra_chiamata_ai(db, campagna.id, None) is None
 
 
-# --- Storico dell'AI (T3-916, R-50, CA-109) -----------------------------------
+# --- Storico dell'AI (R-50, CA-109) -----------------------------------
 
 
 def _generata(db, ai):

@@ -1,4 +1,4 @@
-"""Il prompt delle immagini AI di rimpiazzo (spec R-43, brief-ai T3-34, T3-920).
+"""Il prompt delle immagini AI di rimpiazzo (R-43).
 
 Lo scrive il codice, non l'AI. Parte dalla scena dell'uscita (soggetto,
 inquadratura, luce, colori) e, senza scena, dal tema; aggiunge l'attività (il
@@ -70,7 +70,7 @@ _MESI = (
     "novembre",
     "dicembre",
 )
-# Le sei inquadrature (T3-910, ADR-125) come si leggono in un prompt: valgono per
+# Le sei inquadrature (ADR-125) come si leggono in un prompt: valgono per
 # ogni attività; che cosa ritraggono lo dice il soggetto della scena.
 _INQUADRATURE = {
     "dettaglio": "dettaglio ravvicinato",
@@ -162,12 +162,12 @@ def prompt_immagine(
 
     ``snapshot`` è la fotografia del profilo salvata all'invio; ``giorno`` è la
     data del post, che dà stagione ed eventi ricorrenti. Con ``scena`` il
-    soggetto, l'inquadratura, la luce e i colori sono quelli dell'uscita
-    (T3-910); senza, il soggetto è il ``tema``. ``contesto`` è il contesto
+    soggetto, l'inquadratura, la luce e i colori sono quelli dell'uscita;
+    senza, il soggetto è il ``tema``. ``contesto`` è il contesto
     visivo del piano, ``{"attivita", "mondo_visivo", "da_non_mostrare"}``
     (ADR-125); senza, l'attività si ricava dal profilo. ``campagna`` è
     ``{"titolo", "descrizione", "obiettivo"}``; ``stile`` è ciò che le
-    descrizioni delle foto vere dicono di luce, sfondi e colori (T3-920).
+    descrizioni delle foto vere dicono di luce, sfondi e colori.
     Con ``semplice`` mancano stagione e tono (R-35). ``nota`` è l'indicazione
     dell'operatore e ``da_evitare`` i prompt delle immagini che l'uscita ha
     già avuto (R-49).

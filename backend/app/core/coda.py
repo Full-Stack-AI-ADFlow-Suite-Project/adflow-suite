@@ -1,4 +1,4 @@
-"""Nomi dei job e funzione di accodamento (plan §4)."""
+"""Nomi dei job e funzione di accodamento (architettura §4)."""
 
 import contextlib
 import re
@@ -66,7 +66,7 @@ _apertura = Lock()
 # lo stato vecchio e non farebbe nulla. Per questo parte qualche secondo dopo.
 ATTESA_PARTENZA_SECONDI = 3
 
-# I nomi fanno parte del contratto tra i moduli (plan §4). Solo i job dell'MVP:
+# I nomi fanno parte del contratto tra i moduli (architettura §4). Solo i job dell'MVP:
 # ritocco, promemoria e metriche sono in roadmap (ADR-114).
 GENERA_CAMPAGNA = "genera_campagna"
 TICK_PUBBLICAZIONE = "tick_pubblicazione"

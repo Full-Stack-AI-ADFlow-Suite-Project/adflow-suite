@@ -179,7 +179,7 @@ export function Guscio({
   children: ReactNode;
 }) {
   const { utente, esci } = useAuth();
-  // Eccezione visiva del brief interfaccia §1.2: solo apertura del menu.
+  // Eccezione visiva voluta: solo apertura del menu.
   const [menuAperto, { toggle: alternaMenu, close: chiudiMenu }] =
     useDisclosure(false);
   const naviga = useNavigate();
