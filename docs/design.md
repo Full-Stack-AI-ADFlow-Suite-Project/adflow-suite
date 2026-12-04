@@ -83,6 +83,8 @@ components:
 
 # Design System: AdFlow Suite
 
+La guida visiva dell'interfaccia: colori, caratteri, spazi, componenti e regole d'uso. I token in testa alla pagina sono gli stessi di `frontend/src/tema.ts` e `frontend/src/index.css`; dove non tornano, vale il codice.
+
 ## Overview
 
 **Creative North Star: "La Bottega Editoriale"**
@@ -205,7 +207,7 @@ Scala di raggi morbidi e brevi: **6 / 10 / 14 px** (sm/md/lg), 18 px per i conte
 ## Do's and Don'ts
 
 ### Do:
-- **Do** usare i token del tema (`--mantine-color-blu-*`, `--bg-app`, `--text-*`): i nomi restano quelli del foglio `adflow.css`, i valori vivono in `tema.ts`.
+- **Do** usare i token del tema (`--mantine-color-blu-*`, `--bg-app`, `--text-*`): i nomi restano quelli del foglio delle pagine statiche (`archivio/pagine/assets/adflow.css`), i valori vivono in `frontend/src/tema.ts`.
 - **Do** separare con gli hairline `#ddd6c7` e stratificare i neutri caldi invece di aggiungere ombre.
 - **Do** tenere l'outline di focus da 2 px Verde Consorzio su ogni elemento interattivo.
 - **Do** mostrare stati come parole umane con tooltip esplicativo, mai come valori del backend.

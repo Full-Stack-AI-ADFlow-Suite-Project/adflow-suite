@@ -1,19 +1,19 @@
 # Costituzione
 
-Le regole che il codice rispetta: una violazione è un difetto. Lo stato di ogni rotta e job (MVP, congelato, fuori MVP) è in `plan.md`; il perimetro dell'MVP com'era deciso (ADR-114) è in `docs/archivio/perimetro-mvp.md`.
+Le regole che il codice rispetta: una violazione è un difetto. Valgono per ogni ciclo di sviluppo e cambiano solo con una decisione nel [registro](ADR.md). Il codice le cita per sezione ("constitution §2"). Lo stato di ogni rotta e job (MVP, congelato, fuori MVP) è in [`../architettura.md`](../architettura.md); che cosa fa il prodotto e le regole R-xx in [`../prodotto.md`](../prodotto.md).
 
 ## 1. Invarianti del prodotto
-1. Si pubblica solo un post `approvato`; si approva solo la campagna intera: tutti i suoi post `da_approvare`. Dopo l'approvazione, la versione che l'operatore scrive o cambia su un post (spec R-16) nasce approvata da lui.
+1. Si pubblica solo un post `approvato`; si approva solo la campagna intera: tutti i suoi post `da_approvare`. Dopo l'approvazione, la versione che l'operatore scrive o cambia su un post (R-16) nasce approvata da lui.
 2. Niente si cancella: versioni di post e foto, decisioni, campagne respinte o scadute restano.
-3. La foto originale non si modifica e non si perde mai: la sistemazione (spec R-42) lavora su una copia.
+3. La foto originale non si modifica e non si perde mai: la sistemazione (R-42) lavora su una copia.
 4. Generazione e rigenerazioni usano `campagna.profilo_snapshot`, mai il profilo corrente.
-5. In campagna `attiva` o `sospesa` si interviene sul singolo post solo se è `approvato` ed esce tra almeno 15 minuti: modifica a mano, cambia foto, sposta, annulla (spec R-16); un post `fallito` si riprogramma. Dopo l'approvazione nessuna AI. Sulla campagna si sospende, si riattiva o si annulla.
+5. In campagna `attiva` o `sospesa` si interviene sul singolo post solo se è `approvato` ed esce tra almeno 15 minuti: modifica a mano, cambia foto, sposta, annulla (R-16); un post `fallito` si riprogramma. Dopo l'approvazione nessuna AI. Sulla campagna si sospende, si riattiva o si annulla.
 6. Ogni versione di un post, scritta dall'AI o dall'operatore, ha un autore e passa il validatore; una modifica a mano con un blocco non si salva.
 7. Pubblicazione idempotente: il tentativo si registra prima di chiamare il social; al massimo un `ok` per post.
-8. Gli stati cambiano solo nel modulo proprietario e solo con `verifica_transizione()` (transizioni in plan §2).
+8. Gli stati cambiano solo nel modulo proprietario e solo con `verifica_transizione()` (transizioni in architettura §2).
 9. Nella stessa campagna una foto non esce due volte sullo stesso canale.
-10. Il piano di una campagna ha, per ogni canale, esattamente i post chiesti: quelli che le foto non coprono hanno un'immagine AI (spec R-28).
-11. In revisione un post non si toglie: si sistema. I post di una campagna calano solo con un canale tolto, con la scadenza o, dopo l'approvazione, con l'annullamento di un post (spec R-16, R-33).
+10. Il piano di una campagna ha, per ogni canale, esattamente i post chiesti: quelli che le foto non coprono hanno un'immagine AI (R-28).
+11. In revisione un post non si toglie: si sistema. I post di una campagna calano solo con un canale tolto, con la scadenza o, dopo l'approvazione, con l'annullamento di un post (R-16, R-33).
 
 ## 2. Architettura
 Monolite a moduli + worker: stesso codice Python, un database, una catena di migrazioni Alembic. Nessun servizio nuovo.
@@ -26,7 +26,7 @@ backend/app/core/  config.py · db.py · coda.py · security.py · transizioni.p
 backend/app/adapters/  ai/ · social/ · email/ · archivio/
 backend/app/moduli/<modulo>/  router.py · service.py · models.py · schemas.py · domain.py · jobs.py   (solo quelli che servono)
 backend/alembic/
-backend/  requirements.txt · .env.example · alembic.ini · pytest.ini
+backend/  requirements.txt · requirements-dev.txt · .env.example · alembic.ini · pytest.ini
 backend/tests/  conftest.py · moduli/<modulo>/ (con fabbrica.py) · adapters/ · percorsi/ · test_confini.py
 frontend/src/  api/<modulo>.ts · api/esempi/ · auth.tsx · pages/{artigiano,operatore}/ · components/
 ```
@@ -46,12 +46,12 @@ Ordine dei moduli: `accesso`, `notifiche`, `artigiani`, `campagne`, `contenuti`,
 
 ## 3. Sicurezza
 - Segreti solo in `backend/.env` (mai in git); ogni nuova variabile va in `.env.example` con un valore finto.
-- Password con scrypt; cookie `adflow_sessione` httpOnly; nel database solo l'hash del token; la sessione scade dopo un periodo senza uso (spec R-29).
+- Password con scrypt; cookie `adflow_sessione` httpOnly; nel database solo l'hash del token; la sessione scade dopo un periodo senza uso (R-29).
 - Permessi controllati sul server a ogni richiesta: 401 senza sessione, 403 ruolo, 404 per risorse di un altro artigiano. L'admin passa dove passa l'operatore.
 - Upload: controllo di tipo reale, peso e dimensioni; il nome del file lo genera il server.
 - Permessi social cifrati; il token della pagina Meta di prova solo in `backend/.env`. Nessun dato personale o token nei log.
 - Nei test nessuna chiamata reale ad AI, social o email.
-- Una libreria nuova si dichiara nella PR (nome, motivo, licenza) ed entra in `backend/requirements.txt` nella PR del task che la usa; la rivede il referente dei file comuni.
+- Una libreria nuova si dichiara nella PR (nome, motivo, licenza) ed entra in `backend/requirements.txt` (o in `requirements-dev.txt`, se serve solo allo sviluppo) nella PR che la usa.
 
 ## 4. Standard
 - Dominio in italiano (tabelle, campi, funzioni, messaggi); termini tecnici in inglese.
@@ -62,5 +62,9 @@ Ordine dei moduli: `accesso`, `notifiche`, `artigiani`, `campagne`, `contenuti`,
 - Test su PostgreSQL reale (`adflow_test`), mai SQLite; l'ora "adesso" si inietta (`core/orologio.py`).
 
 ## 5. Revisione
-- Ogni PR passa i controlli di GitHub (`backend/README.md`, Comandi) ed è rivista da un collega; la unisce l'admin.
-- La PR che cambia composizione, `core/`, `alembic/`, `backend/requirements.txt` o un `domain.py` lo dice nella descrizione e la rivede il referente dei file comuni.
+- Ogni PR passa i controlli di GitHub (`backend/README.md`, Comandi) ed è rivista da una persona diversa da chi l'ha scritta prima del merge; mai lavoro diretto su `main`.
+- La PR che cambia composizione, `core/`, `alembic/`, `backend/requirements*.txt` o un `domain.py` lo dice nella descrizione: sono i file da cui dipende tutto il resto e vanno riletti con più attenzione.
+
+## Come è nata
+
+La costituzione è nata con il primo sprint dell'MVP (settembre 2026), quando cinque persone lavoravano in parallelo su moduli diversi: le regole di §2 servivano a non pestarsi i piedi, quelle di §1 a non perdere nulla di ciò che l'operatore decide. Durante gli sprint si sono aggiunte le regole sugli interventi dopo l'approvazione (§1.5, ADR-116), sulla pubblicazione al massimo una volta (§1.7, ADR-121) e sulla sicurezza dell'accesso (§3). Il §5 aveva un referente dei file comuni e un admin che univa le PR: con il riordino (ADR-127) diventa la regola generale di revisione. Il testo del 5/11/2026 è in `../archivio/prima-del-riordino/docs/agenti/constitution.md`.

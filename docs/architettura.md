@@ -1,13 +1,28 @@
-# Plan · come è fatto
+# Architettura · com'è fatto AdFlow Suite
 
-Versione corta (ADR-122): la mappa per orientarsi nel codice, che resta la fonte. Il testo completo (campi di ogni tabella, esiti di ogni rotta, note sulle funzioni tra moduli) è in `docs/archivio/completi/plan.md`; le API vive sono documentate da FastAPI su `/docs`. Cartelle e regole dei moduli: `constitution.md` §2. Regole R-xx: `spec.md` §5.
+La mappa per orientarsi nel codice, che resta la fonte: dove questa pagina e il codice non tornano, vale il codice. Le API vive sono documentate da FastAPI su `/docs`. Le regole che il codice deve rispettare sono in [`sdd/constitution.md`](sdd/constitution.md); che cosa fa il prodotto, con le regole R-xx, è in [`prodotto.md`](prodotto.md).
 
-**Stato**: `MVP` = nel prodotto; `congelato` = codice e test restano, l'interfaccia lo nasconde, non si estende; `fuori MVP` = non c'è (`docs/archivio/fuori-mvp.md`, `docs/ROADMAP.md`).
+I numeri delle sezioni sono quelli citati nel codice (per esempio "architettura §6"). Il testo completo di com'era il plan al 5/11/2026, con i campi di ogni tabella e gli esiti di ogni rotta, è in `archivio/completi/plan.md`.
+
+## In breve
+
+Un monolite a moduli di dominio più un worker, con lo stesso codice Python, un solo database PostgreSQL e una sola catena di migrazioni. I moduli, in ordine: `accesso` → `notifiche` → `artigiani` → `campagne` → `contenuti` → `revisione` → `pubblicazione`. Un modulo usa solo quelli che lo precedono e solo attraverso il loro `service.py` (§6); `tests/test_confini.py` lo controlla. I servizi esterni (AI, social, email, archivio delle foto) stanno dietro adattatori con un'implementazione finta per sviluppo e test (§5). Il worker esegue i job in coda e ogni minuto pubblica i post arrivati alla loro data (§4).
+
+```
+backend/app/   main.py · worker.py · cli.py · tabelle.py     composizione: l'unica parte che conosce tutti i moduli
+               core/                                         base comune (§7)
+               adapters/  ai · social · email · archivio     servizi esterni (§5)
+               moduli/<modulo>/  router · service · models · schemas · domain · jobs
+backend/alembic/                                             migrazioni (§2)
+frontend/src/  api/<modulo>.ts · pages/{artigiano,operatore}/ · components/
+```
+
+**Stato** delle parti: `MVP` = nel prodotto; `congelato` = codice e test restano, l'interfaccia lo nasconde e non si estende (si riattiva dalla [roadmap](roadmap.md)); `fuori MVP` = non c'è (`archivio/fuori-mvp.md` e la roadmap).
 
 ## 1. Stack e configurazione
 Python 3.11+ · FastAPI · Pydantic · SQLAlchemy 2 + Alembic · PostgreSQL 16 (driver psycopg 3, `postgresql+psycopg://`) · Procrastinate (coda e job in PostgreSQL) · LiteLLM (AI; provider `finto` per sviluppo e test) · React + Vite + TypeScript + Mantine · pytest. Social `finto` o `meta`, su una pagina di prova; email verso Mailpit. Sessione con cookie httpOnly.
 
-Ogni variabile di `backend/.env` è un campo di `core/config.py` ed è in `.env.example` con un valore finto: database, archivio foto, AI (`AI_PROVIDER`, modelli, chiavi, prezzi), Meta (`SOCIAL_PROVIDER`, pagina, token, `FOTO_URL_PUBBLICO`), tempi (`ANTICIPO_MINIMO_GIORNI=3`, `MARGINE_SLOT_MINUTI=15`, durate delle sessioni), consorzio, sicurezza (`AMBIENTE`, limiti del login, `LOGIN_LIMITE_SEGRETO`, `COOKIE_SECURE`: `backend/README.md`, sezione In produzione).
+Ogni variabile di `backend/.env` è un campo di `core/config.py` ed è in `.env.example` con un valore finto: database, archivio foto, AI (`AI_PROVIDER`, modelli, chiavi, prezzi), Meta (`SOCIAL_PROVIDER`, pagina, token, `FOTO_URL_PUBBLICO`), tempi (`ANTICIPO_MINIMO_GIORNI=3`, `MARGINE_SLOT_MINUTI=15`, durate delle sessioni), consorzio, sicurezza (`AMBIENTE`, limiti del login, `LOGIN_LIMITE_SEGRETO`, `COOKIE_SECURE`: [`sicurezza.md`](sicurezza.md)).
 
 ## 2. Modello dati
 | Modulo | Tabelle |
@@ -20,9 +35,9 @@ Ogni variabile di `backend/.env` è un campo di `core/config.py` ed è in `.env.
 | pubblicazione | `pubblicazione` (tentativo, stato `in_corso` / `ok` / `errore`, id_esterno, chiamata_il: 014; un solo `ok` per post) |
 | notifiche | `notifica` (congelata: righe ed email al catcher locale) |
 
-Nulla si cancella: versioni, piani, decisioni ed errori restano. La versione corrente di un post è l'ultima; il piano corrente è l'ultimo. La richiesta all'artigiano (R-46) non ha tabella: si ricava dalle decisioni `integrazione*`. I valori ammessi di ogni campo stanno nel `domain.py` del modulo della tabella; la scheda per canale è `SCHEDE_CANALE` in `contenuti/domain.py` (valori in spec R-21).
+Nulla si cancella: versioni, piani, decisioni ed errori restano. La versione corrente di un post è l'ultima; il piano corrente è l'ultimo. La richiesta all'artigiano (R-46) non ha tabella: si ricava dalle decisioni `integrazione*`. I valori ammessi di ogni campo stanno nel `domain.py` del modulo della tabella; la scheda per canale è `SCHEDE_CANALE` in `contenuti/domain.py` (valori in R-21).
 
-**Migrazioni**, una catena Alembic, ognuna con lo schema per esteso: 001–006 i moduli · 007 coda Procrastinate 3.10.0 · 008 riallineamento · 009 `limite_login` · 010 `foto.pubblicata_su` · 011 `notifica` · 012 `chiamata_ai` · 013 storico dell'AI · 014 `pubblicazione.chiamata_il`.
+**Migrazioni**, una catena Alembic, ognuna con lo schema per esteso: 001–006 i moduli · 007 coda Procrastinate 3.10.0 · 008 riallineamento · 009 `limite_login` · 010 `foto.pubblicata_su` · 011 `notifica` · 012 `chiamata_ai` · 013 storico dell'AI · 014 `pubblicazione.chiamata_il`. La 015 del ritocco delle foto non è in `main` (`archivio/branch.md`).
 
 **Stati** (`campagne/domain.py`, `contenuti/domain.py`):
 - campagna: bozza → inviata → in_generazione → in_revisione → attiva → conclusa · inviata / in_generazione → generazione_fallita → inviata · in_revisione → respinta · prima dell'approvazione → scaduta · attiva ⇄ sospesa · attiva / sospesa → annullata. `piano_da_rivedere` resta solo per le righe vecchie.
@@ -54,14 +69,14 @@ Errori: 401 non autenticato, 403 ruolo, 404 risorsa di un altro o inesistente, 4
 |---|---|---|
 | `genera_campagna` | da /invia e /riprova; 3 esecuzioni | a tappe, ognuna nella sua transazione e saltata se fatta (R-24): analisi, piano, immagini AI, testi con il validatore, `in_revisione` e notifica; errori secondo R-35 |
 | `tick_pubblicazione` (`worker.py`) | ogni minuto, uno alla volta | `revisione.scadenze()` (R-06, R-35), poi `pubblicazione.pubblica_dovuti()`: tentativo registrato prima della chiamata, al massimo una pubblicazione per post (ADR-121), campagne concluse (R-34) |
-| `pubblica_campagna` (`worker.py`) | da `app.cli pubblica-campagna` e `pubblica-tutte` (uno per campagna), per la presentazione; stesso lock del tick | `pubblicazione.prepara_tentativi_subito()` e le stesse fasi del tick: escono subito i post approvati di una campagna attiva sui canali scelti, con le date vere (ADR-126) |
+| `pubblica_campagna` (`worker.py`) | da `app.cli pubblica-campagna` e `pubblica-tutte` (uno per campagna), per le dimostrazioni; stesso lock del tick | `pubblicazione.prepara_tentativi_subito()` e le stesse fasi del tick: escono subito i post approvati di una campagna attiva sui canali scelti, con le date vere (ADR-126) |
 | `rigenera_post` · `rigenera_immagine` | da revisione; 3 esecuzioni | nuovo testo o nuova immagine; non fanno nulla fuori da `in_revisione`; spengono l'intervento in corso (R-31, R-49) |
 | `invia_notifica` | congelato | email verso il catcher locale |
 
 I nomi dei job stanno in `core/coda.py`; un job di un altro modulo si accoda con `accoda(nome, …)`, senza importarlo.
 
 ## 5. Adattatori
-In `adapters/<nome>/`, ognuno con interfaccia, finto e reale. **ai**: `analizza_gruppo()`, `pianifica_campagna()`, `genera_post()`, `genera_immagine()`; ogni errore esce come `ErroreAI` con il tipo di R-35; dopo ogni chiamata `ultimo_uso` va in `chiamata_ai`; prompt versionati in `adapters/ai/prompts/`. **social**: `pubblica()`; Meta con Facebook `/{page-id}/photos` e Instagram contenitore + `media_publish`, errori tradotti in temporaneo o definitivo; una sola pagina di prova da `.env`. **email**: catcher locale (congelato). **archivio**: file sotto `ARCHIVIO_FOTO_DIR`.
+In `adapters/<nome>/`, ognuno con interfaccia (`base.py`), finto e reale. **ai**: `analizza_gruppo()`, `pianifica_campagna()`, `genera_post()`, `genera_immagine()`; ogni errore esce come `ErroreAI` con il tipo di R-35; dopo ogni chiamata `ultimo_uso` va in `chiamata_ai`; prompt versionati in `adapters/ai/prompts/`. **social**: `pubblica()`; Meta con Facebook `/{page-id}/photos` e Instagram contenitore + `media_publish`, errori tradotti in temporaneo o definitivo; una sola pagina di prova da `.env`. **email**: catcher locale (congelato). **archivio**: file sotto `ARCHIVIO_FOTO_DIR`.
 
 ## 6. Contratti tra moduli
 Un modulo legge i dati di un altro solo con le funzioni del `service.py` di quel modulo (niente SQL sulle sue tabelle, niente copie delle sue costanti, lo stato si passa per nome). Ordine: accesso → notifiche → artigiani → campagne → contenuti → revisione → pubblicazione; un modulo usa solo quelli che lo precedono (`tests/test_confini.py`). Le funzioni pubbliche principali:
@@ -74,9 +89,9 @@ Un modulo legge i dati di un altro solo con le funzioni del `service.py` di quel
 | campagne | `campagna`, `campagna_bloccata`, `foto_della_campagna`, `campagne_in_stato`, `campagne_di`, `gruppi_della_campagna`, `cambia_stato`, `registra_decisione`, `ultima_nota`, `togli_canale`, `aggiorna_foto`, `aggiungi_foto`, `post_chiesti` (la formula di R-05, solo qui), `campagna_per_calendario`, `decisioni_canali_tolti`, `foto_di_archivio`, `segna_pubblicata`, `foto_per_id`, `sistema_foto`, `foto_sistemata`, `url_foto_pubblica`, `richiesta_di` |
 | contenuti | `post_della_campagna`, `ha_blocchi`, `approva_post`, `piano_corrente`, `uscite_della_campagna`, `ultimo_errore`, `costo_ai_campagna`, `scarta_post_*`, `scadi_post`, `annulla_post`, `accendi_intervento`, `puo_rigenerare`, `ferma_generazione`, `interventi_ammessi`, `modifica_post`, `riprogramma_post`, `sposta_post`, `annulla_un_post`, `foto_possibili`, `cambia_foto`, `post_dovuti`, `post_per_id`, `segna_esito`, `tutti_chiusi` |
 | revisione | `scadenze` (per il tick). È revisione a scrivere le righe `approvazione`, anche quelle delle versioni nate dopo l'approvazione: contenuti non conosce quella tabella |
-| pubblicazione | `pubblica_dovuti` e le sue fasi: `prepara_tentativi`, `avvia_chiamata`, `chiama_social`, `registra_esito`, `chiudi_campagne`; per la presentazione `campagne_da_pubblicare_subito`, `post_da_pubblicare_subito`, `prepara_tentativi_subito`, `ultimo_tentativo` |
+| pubblicazione | `pubblica_dovuti` e le sue fasi: `prepara_tentativi`, `avvia_chiamata`, `chiama_social`, `registra_esito`, `chiudi_campagne`; per le dimostrazioni `campagne_da_pubblicare_subito`, `post_da_pubblicare_subito`, `prepara_tentativi_subito`, `ultimo_tentativo` |
 
-Una firma si cambia nel task che ne ha bisogno, dicendolo nella PR.
+Una firma si cambia nella PR che ne ha bisogno, dicendolo nella descrizione.
 
 ## 7. Base comune
 | Dove | Cosa |

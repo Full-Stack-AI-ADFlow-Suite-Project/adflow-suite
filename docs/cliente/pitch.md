@@ -3,9 +3,9 @@
 **Evento**: Presentazione finale MVP · 6 novembre 2026
 **Team**: Gianluca, Silvia, Giovanni (coordinamento), Nilton, Angelo
 **Durata massima**: 10 minuti (9 min 15 s nominali + 45 s di margine)
-**Slide interattive**: [`docs/archivio/pagine/AdFlow-pitch.html`](archivio/pagine/AdFlow-pitch.html)
-**Anteprima Metriche**: [`docs/archivio/pagine/AdFlow-operatore-metriche.html`](archivio/pagine/AdFlow-operatore-metriche.html)
-**Fonti**: [`docs/proposta-tecnica.md`](proposta-tecnica.md) (v1.0), [`docs/ROADMAP.md`](ROADMAP.md), il percorso della demo in [`backend/README.md`](../backend/README.md#il-percorso-della-demo)
+**Slide interattive**: [`docs/archivio/pagine/AdFlow-pitch.html`](../archivio/pagine/AdFlow-pitch.html)
+**Anteprima Metriche**: [`docs/archivio/pagine/AdFlow-operatore-metriche.html`](../archivio/pagine/AdFlow-operatore-metriche.html)
+**Fonti**: [`docs/proposta-tecnica.md`](proposta-tecnica.md) (v1.0), [`docs/ROADMAP.md`](../roadmap.md), il percorso della demo in [`backend/README.md`](../../backend/README.md#il-percorso-della-demo)
 
 ---
 
