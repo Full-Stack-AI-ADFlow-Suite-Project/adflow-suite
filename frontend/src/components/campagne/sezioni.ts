@@ -1,6 +1,7 @@
 /**
- * Le sezioni dell'elenco delle campagne, per lato (prodotto §4). Gli stati di ogni sezione stanno solo qui; nel backend i conteggi
- * dell'elenco artigiani li ripetono in `revisione/letture.py`.
+ * Le sezioni dell'elenco delle campagne, per lato (prodotto §4). Gli stati di
+ * ogni sezione stanno solo qui; nel backend i conteggi dell'elenco artigiani li
+ * ripetono in `revisione/letture.py`.
  */
 import type { CampagnaElencoItem } from "../../api/campagne";
 

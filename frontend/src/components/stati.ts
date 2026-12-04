@@ -1,6 +1,7 @@
 /**
- * Gli stati di campagna e post come si leggono nelle pagine. Il valore che arriva dal backend non cambia: cambiano l'etichetta,
- * la spiegazione e il colore. Un valore che non è in tabella si mostra com'è.
+ * Gli stati di campagna e post come si leggono nelle pagine. Il valore che
+ * arriva dal backend non cambia: cambiano l'etichetta, la spiegazione e il
+ * colore. Un valore che non è in tabella si mostra com'è.
  */
 
 export type TipoStato = "campagna" | "post";

@@ -1,4 +1,6 @@
-"""Il percorso degli interventi dopo l'approvazione e della richiesta (ADR-116), dalle API alla pubblicazione (CA-91).
+"""Interventi dopo l'approvazione e richiesta all'artigiano (ADR-116, CA-91).
+
+Il percorso dalle API alla pubblicazione.
 
 Due percorsi con le API vere, gli utenti del seed, il job di generazione e il
 tick di pubblicazione, come nelle altre chiusure; AI, social e archivio sono

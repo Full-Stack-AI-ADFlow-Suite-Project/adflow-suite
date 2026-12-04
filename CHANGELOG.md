@@ -31,6 +31,7 @@ Il repository diventa la base per la revisione e lo sviluppo futuro (ADR-127). N
 - Dipendenze di sviluppo separate in `backend/requirements-dev.txt`: la CI la installa, e i test di proprietà con hypothesis ora girano anche lì.
 - Tolti dal codice i riferimenti a task, corsie, sprint e brief: restano gli ID delle regole (R-xx), dei criteri (CA-xx) e delle decisioni (ADR). Il commento del codice congelato rimanda alla roadmap.
 - I test dei percorsi hanno il nome della funzione che provano, non della corsia.
+- `test_perimetro_mvp.py` passa in archivio: controllava che le funzioni tolte dall'MVP restassero tolte, e avrebbe bloccato chi le riattiva.
 - Docstring sulle classi e funzioni pubbliche di `core/` che non l'avevano.
 - Tolti gli strumenti di design AI (Impeccable, Devin) e la loro configurazione.
 

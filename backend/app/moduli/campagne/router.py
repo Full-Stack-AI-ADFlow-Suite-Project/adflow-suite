@@ -316,8 +316,8 @@ def riprova_campagna(
     return service.dettaglio_campagna(db, utente.id, utente.ruolo, id)
 
 
-# Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md). Vale per tutti gli endpoint
-# `/archivio` qui sotto.
+# Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
+# Vale per tutti gli endpoint `/archivio` qui sotto.
 @router.get("/archivio", response_model=list[GruppoSintetico])
 def elenca_archivio(
     db: Annotated[Session, Depends(get_db)],

@@ -204,8 +204,9 @@ def avvia_chiamata(
         return None
 
     try:
-        # Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md). Nell'MVP un post ha
-        # una foto sola; la pubblicazione con più foto (caroselli, A8) resta.
+        # Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
+        # Nell'MVP un post ha una foto sola; la pubblicazione con più foto
+        # (caroselli, A8) resta.
         # Byte della foto sistemata per il canale (R-42) e suo
         # indirizzo pubblico firmato: li usa l'adattatore Meta.
         byte_foto = [

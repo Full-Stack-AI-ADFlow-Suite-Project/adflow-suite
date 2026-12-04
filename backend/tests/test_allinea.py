@@ -1,4 +1,4 @@
-"""`allinea.py`: gli argomenti, i comandi che lancia e, con `--stato`, nessun comando che cambi qualcosa."""
+"""`allinea.py`: argomenti, comandi lanciati, e con `--stato` nulla che cambi."""
 
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path

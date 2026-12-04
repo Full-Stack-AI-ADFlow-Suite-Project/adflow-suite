@@ -11,7 +11,7 @@ Il lavoro era diviso in **corsie**: una comune, per le fondamenta e la chiusura 
 | ☑ | **1 · Scheletro che cammina** | Struttura, contratti tra moduli, tabelle e stati, coda e worker, seed; login, profilo, campagna, generazione, revisione e pubblicazione con AI e social finti; il percorso completo provato da capo a fondo | 28 |
 | ☑ | **2a · Profilo e Campagna** | Le pagine Profilo (passi 1–9) e Campagna (passi 10–12), la bozza modificabile, l'archivio della bottega | 12 |
 | ☑ | **2b · Revisione** | Interventi sul post, decisioni sulla campagna, scadenze, notifiche | 18 |
-| ☑ | Follow-up degli sprint 1 e 2 | Sicurezza dell'accesso (issue #16–19), revisione del 9 ottobre (#39–41), generazione (#44–45) | 8 |
+| ☑ | Follow-up degli sprint 1 e 2 | Sicurezza dell'accesso (issue #16–19), revisione del 9 ottobre (#39–41), limiti del piano (#44–45) | 8 |
 | ☑ | **3 · MVP** | AI vera con LiteLLM, immagini AI, pubblicazione reale su Meta, sistemazione delle foto, calendario, nuovo artigiano, perimetro nel codice, proposta tecnica e pitch; poi le corsie 6–9: interventi dopo l'approvazione e richiesta all'artigiano, pagine dei due ruoli e archivio foto, interfaccia, richieste dopo la prova | 76 |
 | ☑ | **4 · Simulazione di accettazione** | L'MVP attaccato come prima di una produzione: linea di base, permessi, concorrenza, guasti, input estremi, AI vera, carico; 44 rilievi, nessuna correzione | 9 |
 | ☑ | **5 · Corsia rapida** | Le correzioni dei rilievi più gravi: pubblicazione al massimo una volta, operazioni atomiche, guasti ordinati, limite delle azioni AI, immagini AI, foto della demo, dipendenze, intestazioni, input estremi, contrasto | 12 |
