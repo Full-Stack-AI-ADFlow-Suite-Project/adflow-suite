@@ -1,353 +1,260 @@
-"""Script ufficiale di generazione e aggiornamento di CHANGELOG.md per AdFlow Suite.
+"""Aggiorna la sezione "Non rilasciato" di CHANGELOG.md dai messaggi dei commit.
 
-Estrae l'intera cronologia dei commit dal repository Git, cataloga ciascun commit
-con tag semantico ([FEAT], [FIX], [SECURITY], [DOCS], [TEST], [REFACTOR], [CHORE], [MERGE])
-e modulo/corsia di appartenenza, raggruppando le modifiche nelle fasi/sprint di progetto.
+Dalla radice del repository:
+
+    uv run python scripts/aggiorna_changelog.py                riscrive la sezione
+    uv run python scripts/aggiorna_changelog.py --controlla    esce con 1 se non è aggiornata
+    uv run python scripts/aggiorna_changelog.py --rilascia 0.3.0 --titolo "Notifiche"
+
+La sezione "Non rilasciato" elenca i commit arrivati dopo l'ultima versione
+del changelog (il suo tag ``v*``, o il commit del rilascio finché il tag manca),
+raggruppati per tipo secondo il prefisso del messaggio (``feat:``, ``fix:``,
+``refactor:``, ``docs:``, ``test:``, ``chore:``; senza prefisso, "Altro"). Non
+entrano i merge né i commit che toccano solo CHANGELOG.md, così l'aggiornamento
+del changelog non cambia il changelog. Non si scrivono autori né hash. Le
+versioni già rilasciate non si toccano: sono testo scritto da chi rilascia.
+
+``--controlla`` è il controllo delle PR (``.github/workflows/changelog.yml``).
+``--rilascia`` trasforma "Non rilasciato" nella sezione della versione, con la
+data di oggi, e ne apre una nuova vuota; poi si fa il tag ``vX.Y.Z``.
+
+Usa solo la libreria standard e git.
 """
 
 from __future__ import annotations
 
-import os
+import argparse
 import re
 import subprocess
 import sys
-from datetime import datetime
+from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
+RADICE = Path(__file__).resolve().parent.parent
+CHANGELOG = RADICE / "CHANGELOG.md"
+TITOLO_NON_RILASCIATO = "## Non rilasciato"
+VUOTA = "Niente, per ora."
 
-def trova_radice_repo() -> Path:
-    """Individua la radice del repository Git corrente."""
-    percorso_script = Path(__file__).resolve().parent
-    # Se lo script è in adflow-suite/scripts, la radice del repo è la cartella genitore
-    candidato = percorso_script.parent
-    if (candidato / ".git").exists():
-        return candidato
-    # Fallback con git rev-parse
-    try:
-        res = subprocess.run(
-            ["git", "rev-parse", "--show-toplevel"],
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-        return Path(res.stdout.strip())
-    except Exception:
-        return candidato
-
-
-REPO_PATH = trova_radice_repo()
-OUTPUT_CHANGELOG = REPO_PATH / "CHANGELOG.md"
+# Tipo del commit → titolo della sottosezione, nell'ordine in cui compaiono.
+GRUPPI = {
+    "feat": "Funzioni",
+    "fix": "Correzioni",
+    "refactor": "Struttura del codice",
+    "docs": "Documentazione",
+    "test": "Test",
+    "chore": "Manutenzione",
+    "": "Altro",
+}
+PREFISSO = re.compile(r"^(?P<tipo>[a-z]+)(?:\([^)]*\))?!?:\s*(?P<resto>.+)$")
+MESI = (
+    "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre "
+    "ottobre novembre dicembre"
+).split()
 
 
-def estrai_commits(repo_path: Path) -> list[dict[str, str]]:
-    """Estrae tutti i commit formattati dalla cronologia Git."""
-    cmd = [
-        "git",
-        "-C",
-        str(repo_path),
-        "log",
-        "--pretty=format:%h|||%cd|||%an|||%s",
-        "--date=iso",
-    ]
-    res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8")
-    if res.returncode != 0:
-        print(f"Errore durante l'esecuzione di git log: {res.stderr}", file=sys.stderr)
-        sys.exit(res.returncode)
+@dataclass(frozen=True)
+class Commit:
+    """Un commit come serve al changelog."""
 
-    righe = res.stdout.strip().splitlines()
-    commits = []
-    for r in righe:
-        p = r.split("|||")
-        if len(p) == 4:
-            data_str = p[1].strip()
-            dt_part = data_str[:19]
-            tz_part = data_str[20:]
-            commits.append(
-                {
-                    "hash": p[0].strip(),
-                    "data_ora": dt_part,
-                    "tz": tz_part,
-                    "autore": p[2].strip(),
-                    "messaggio": p[3].strip(),
-                }
-            )
-    return commits
+    istante: int
+    messaggio: str
+    file: tuple[str, ...]
 
 
-def determina_tag_e_corsia(messaggio: str) -> tuple[str, str]:
-    """Determina il tag descrittivo e la corsia/modulo di competenza dal messaggio."""
-    msg_low = messaggio.lower()
-
-    # Identificazione del tag
-    if msg_low.startswith("merge"):
-        tag = "MERGE"
-    elif msg_low.startswith("feat"):
-        tag = "FEAT"
-    elif msg_low.startswith("fix"):
-        tag = "FIX"
-    elif msg_low.startswith("docs"):
-        tag = "DOCS"
-    elif msg_low.startswith("test"):
-        tag = "TEST"
-    elif msg_low.startswith("chore"):
-        tag = "CHORE"
-    elif msg_low.startswith("refactor"):
-        tag = "REFACTOR"
-    elif any(
-        k in msg_low for k in ["sicurezza", "sast", "dast", "sanitizz", "anti-dos"]
-    ):
-        tag = "SECURITY"
-    elif "aggiung" in msg_low or "crea" in msg_low or "implement" in msg_low:
-        tag = "FEAT"
-    elif "corregg" in msg_low or "risolv" in msg_low:
-        tag = "FIX"
-    else:
-        tag = "CHORE"
-
-    # Identificazione della corsia / modulo
-    if any(
-        k in msg_low
-        for k in [
-            "foto",
-            "archivio",
-            "sistemazione",
-            "immagini",
-            "lato corto",
-            "t3-21",
-            "t3-22",
-            "t3-23",
-        ]
-    ):
-        corsia = "Corsia 2 · Campagne & Foto"
-    elif any(
-        k in msg_low
-        for k in [
-            "litellm",
-            "prompt",
-            "chiamata_ai",
-            "generazione",
-            "t3-31",
-            "t3-32",
-            "t3-33",
-            "t3-34",
-        ]
-    ):
-        corsia = "Corsia 3 · Motore AI & Testi"
-    elif any(
-        k in msg_low
-        for k in [
-            "meta",
-            "facebook",
-            "instagram",
-            "pubblicazione",
-            "tick",
-            "social",
-            "t3-42",
-            "t3-43",
-        ]
-    ):
-        corsia = "Corsia 4 · Meta & Pubblicazione"
-    elif any(
-        k in msg_low
-        for k in [
-            "frontend",
-            "vetrina",
-            "accesso",
-            "wordmark",
-            "react",
-            "vite",
-            "mantine",
-            "guscio",
-            "pagina",
-        ]
-    ):
-        corsia = "Corsia 5 · Frontend & Interfaccia"
-    elif any(
-        k in msg_low
-        for k in ["login", "session", "csrf", "auth", "utente", "ruolo", "artigiano"]
-    ):
-        corsia = "Corsia 1 · Accesso & Artigiani"
-    elif any(
-        k in msg_low
-        for k in [
-            "avvia",
-            "worker",
-            "procrastinate",
-            "coda",
-            "database",
-            "alembic",
-            "tabell",
-            "contratt",
-            "adr",
-        ]
-    ):
-        corsia = "Corsia 0 · Core, Coda & Architettura"
-    else:
-        corsia = "Comune / Sistema"
-
-    return tag, corsia
-
-
-def raggruppa_per_fase(commits: list[dict[str, str]]) -> list[dict]:
-    """Raggruppa i commit nelle fasi e negli sprint storici del progetto."""
-    fasi = [
-        {
-            "id": "fase-7",
-            "titolo": "Sviluppo Corrente, Risoluzione Bug e Rafforzamento Difese (Novembre 2026 - In corso)",
-            "filtro": lambda c: c["data_ora"] >= "2026-11-06",
-        },
-        {
-            "id": "fase-6",
-            "titolo": "Sprint 5 · Chiusura, Vetrina Pubblica, Orchestratore e Design (1–5 Novembre 2026)",
-            "filtro": lambda c: "2026-11-01" <= c["data_ora"] < "2026-11-06",
-        },
-        {
-            "id": "fase-5",
-            "titolo": "Sprint 4 · Accettazione, Hardening, Simulazione e Concorrenza (26–31 Ottobre 2026)",
-            "filtro": lambda c: "2026-10-26" <= c["data_ora"] < "2026-11-01",
-        },
-        {
-            "id": "fase-4",
-            "titolo": "Sprint 3 · MVP Base: AI Vera, Sistemazione Foto e Pubblicazione Meta (15–25 Ottobre 2026)",
-            "filtro": lambda c: "2026-10-15" <= c["data_ora"] < "2026-10-26",
-        },
-        {
-            "id": "fase-3",
-            "titolo": "Sprint 2b · Notifiche, Interventi e Macchina a Stati (11–14 Ottobre 2026)",
-            "filtro": lambda c: "2026-10-11" <= c["data_ora"] < "2026-10-15",
-        },
-        {
-            "id": "fase-2",
-            "titolo": "Sprint 2a · Profilo Bottega, Gruppi Foto e Invio Bozza (8–10 Ottobre 2026)",
-            "filtro": lambda c: "2026-10-08" <= c["data_ora"] < "2026-10-11",
-        },
-        {
-            "id": "fase-1",
-            "titolo": "Sprint 1 · Fondamenta Modulari, Tabelle PostgreSQL e Contratti (1–7 Ottobre 2026)",
-            "filtro": lambda c: "2026-10-01" <= c["data_ora"] < "2026-10-08",
-        },
-        {
-            "id": "fase-0",
-            "titolo": "Setup Iniziale, Architettura e Reset Documentale (25–30 Settembre 2026)",
-            "filtro": lambda c: c["data_ora"] < "2026-10-01",
-        },
-    ]
-
-    risultati = []
-    usati = set()
-    for f in fasi:
-        gruppo = []
-        for c in commits:
-            if c["hash"] not in usati and f["filtro"](c):
-                gruppo.append(c)
-                usati.add(c["hash"])
-        risultati.append(
-            {
-                "id": f["id"],
-                "titolo": f["titolo"],
-                "commits": gruppo,
-            }
-        )
-    return risultati
-
-
-def genera_markdown(commits: list[dict[str, str]], gruppi: list[dict]) -> str:
-    """Genera il documento Markdown completo e formattato."""
-    testo = []
-    testo.append("# Registro Ufficiale delle Modifiche al Software · AdFlow Suite\n\n")
-    testo.append(
-        "> **Documento Ufficiale di Progetto (`CHANGELOG.md`)**<br>\n"
-        "> Tracciamento storico dettagliato di tutte le modifiche, interventi, rilasci e integrazioni al software "
-        "dal primo commit del 25 Settembre 2026 ad oggi.<br>\n"
-        "> Ogni voce riporta data e ora esatta (`YYYY-MM-DD HH:MM:SS`), autore, identificativo commit, "
-        "etichetta di tipologia (`[FEAT]`, `[FIX]`, `[SECURITY]`, `[DOCS]`, `[TEST]`, `[REFACTOR]`, `[CHORE]`, `[MERGE]`) "
-        "e l'area di competenza architetturale.\n\n"
+def git(*argomenti: str, dove: Path = RADICE) -> str:
+    """Lancia git e restituisce ciò che scrive; un errore ferma lo script."""
+    esito = subprocess.run(
+        ["git", *argomenti],
+        cwd=dove,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
     )
-    testo.append("---\n\n")
-    testo.append("## 🏷️ Guida alle Etichette (Taxonomy)\n\n")
-    testo.append(
-        "| Etichetta | Significato | Descrizione Operativa |\n"
-        "|---|---|---|\n"
-        "| `[FEAT]` | Nuova Funzionalità | Nuovi endpoint API, moduli di dominio, pagine frontend o logiche applicative |\n"
-        "| `[FIX]` | Correzione Bug | Risoluzione di anomalie funzionali, difetti nei calcoli o test intermittenti (flaky) |\n"
-        "| `[SECURITY]` | Sicurezza & Hardening | Difese anti-DoS, sanitizzazione input, rate-limiting, audit SAST/DAST e crittografia |\n"
-        "| `[DOCS]` | Documentazione | Aggiornamento di ADR, specifiche funzionali (spec), piani tecnici e guide operative |\n"
-        "| `[TEST]` | Collaudo & QA | Test di unità, integrazione, confini di dominio, carico con Locust o guasti ordinati |\n"
-        "| `[REFACTOR]` | Refactoring | Riorganizzazione interna del codice senza modifiche al comportamento esterno |\n"
-        "| `[CHORE]` | Manutenzione & Setup | Manutenzione dipendenze, file di configurazione (`.gitignore`, linters, scripts) |\n"
-        "| `[MERGE]` | Integrazione PR | Fusione e approvazione formale di rami di lavoro su `origin/main` |\n\n"
+    if esito.returncode != 0:
+        raise SystemExit(f"git {' '.join(argomenti)}: {esito.stderr.strip()}")
+    return esito.stdout
+
+
+def ultima_versione(testo: str) -> str | None:
+    """La versione più recente già scritta nel changelog, per esempio «0.2.0»."""
+    trovata = re.search(
+        r"^## (\d+\.\d+\.\d+(?:-[\w.]+)?) · ", testo, flags=re.MULTILINE
     )
-    testo.append("---\n\n")
-    testo.append("## 📊 Indice Cronologico delle Fasi e degli Sprint\n\n")
-    testo.append(
-        "| Fase / Sprint | Periodo | N. Modifiche | Obiettivo Principale |\n"
-        "|---|---|:---:|---|\n"
-    )
-
-    for g in gruppi:
-        n_c = len(g["commits"])
-        periodo = (
-            g["titolo"].split(" (")[-1].rstrip(")") if " (" in g["titolo"] else "-"
-        )
-        nome_fase = g["titolo"].split(" (")[0]
-        testo.append(
-            f"| **{nome_fase}** | {periodo} | {n_c} commit | {g['titolo']} |\n"
-        )
-
-    testo.append("\n---\n\n")
-
-    # Corpo dettagliato per ciascuna fase
-    for g in gruppi:
-        if not g["commits"]:
-            continue
-        testo.append(f"## 🚀 {g['titolo']}\n\n")
-        testo.append(
-            f"Totale modifiche registrate nella fase: **{len(g['commits'])}**\n\n"
-        )
-        testo.append(
-            "| Data e Ora | Commit | Autore | Tipo | Corsia / Modulo | Descrizione Dettagliata della Modifica |\n"
-            "|---|:---:|---|:---:|---|---|\n"
-        )
-
-        for c in g["commits"]:
-            tag, corsia = determina_tag_e_corsia(c["messaggio"])
-            msg_pulito = c["messaggio"].replace("|", "\\|")
-            testo.append(
-                f"| `{c['data_ora']}` | `{c['hash']}` | {c['autore']} | `[{tag}]` | **{corsia}** | {msg_pulito} |\n"
-            )
-
-        testo.append("\n---\n\n")
-
-    return "".join(testo).strip() + "\n"
+    return trovata[1] if trovata else None
 
 
-def aggiorna_changelog(
-    repo_path: Path = REPO_PATH, output_path: Path = OUTPUT_CHANGELOG
-) -> bool:
-    """Estrae i commit e rigenera CHANGELOG.md se ci sono modifiche.
+def punto_di_partenza(testo: str, dove: Path = RADICE) -> str | None:
+    """Da dove contare i commit di "Non rilasciato".
 
-    Ritorna True se il file è stato creato o aggiornato, False se era già identico.
+    Il tag ``v<versione>`` dell'ultima versione del changelog, se esiste; se
+    non esiste ancora (la PR di rilascio, prima del tag), il commit che ha
+    scritto quella versione nel changelog. Senza versioni, tutta la storia.
     """
-    commits = estrai_commits(repo_path)
-    gruppi = raggruppa_per_fase(commits)
-    nuovo_contenuto = genera_markdown(commits, gruppi)
-
-    if output_path.exists():
-        vecchio_contenuto = output_path.read_text(encoding="utf-8").replace(
-            "\r\n", "\n"
-        )
-        if vecchio_contenuto == nuovo_contenuto:
-            print(
-                f"Nessuna nuova modifica: {output_path.name} e' gia' aggiornato ({len(commits)} commit)."
-            )
-            return False
-
-    output_path.write_text(nuovo_contenuto, encoding="utf-8", newline="\n")
-    print(
-        f"Aggiornato con successo {output_path} ({len(commits)} commit, {len(nuovo_contenuto)} byte)."
+    versione = ultima_versione(testo)
+    if versione is None:
+        return None
+    tag = f"v{versione}"
+    esiste = subprocess.run(
+        ["git", "rev-parse", "-q", "--verify", f"refs/tags/{tag}"],
+        cwd=dove,
+        capture_output=True,
     )
-    return True
+    if esiste.returncode == 0:
+        return tag
+    aggiunta = git(
+        "log",
+        "--reverse",
+        "--format=%H",
+        "-S",
+        f"## {versione} · ",
+        "--",
+        "CHANGELOG.md",
+        dove=dove,
+    )
+    return aggiunta.split()[0] if aggiunta.split() else None
+
+
+def commit_dopo(tag: str | None, dove: Path = RADICE) -> list[Commit]:
+    """I commit dopo ``tag`` (un tag o un commit; tutti, se manca), senza merge, dal più vecchio."""
+    intervallo = f"{tag}..HEAD" if tag else "HEAD"
+    testo = git(
+        "log",
+        "--no-merges",
+        "--name-only",
+        "--format=\x1e%at\x1f%s",
+        intervallo,
+        dove=dove,
+    )
+    commits = []
+    for blocco in testo.split("\x1e")[1:]:
+        righe = blocco.strip("\n").split("\n")
+        istante, messaggio = righe[0].split("\x1f", 1)
+        file = tuple(r for r in righe[1:] if r.strip())
+        commits.append(Commit(int(istante), messaggio.strip(), file))
+    return sorted(commits, key=lambda c: (c.istante, c.messaggio))
+
+
+def conta(commit: Commit) -> bool:
+    """Vero se il commit entra nel changelog: non tocca solo CHANGELOG.md."""
+    return any(f != "CHANGELOG.md" for f in commit.file)
+
+
+def classifica(messaggio: str) -> tuple[str, str]:
+    """Il tipo del commit (chiave di ``GRUPPI``) e la descrizione da mostrare."""
+    trovato = PREFISSO.match(messaggio)
+    if trovato and trovato["tipo"] in GRUPPI:
+        tipo, testo = trovato["tipo"], trovato["resto"]
+    else:
+        tipo, testo = "", messaggio
+    testo = testo.strip().rstrip(".")
+    return tipo, testo[:1].upper() + testo[1:]
+
+
+def corpo_non_rilasciato(commits: list[Commit]) -> str:
+    """Il testo della sezione "Non rilasciato", senza il titolo."""
+    per_tipo: dict[str, list[str]] = {tipo: [] for tipo in GRUPPI}
+    for commit in commits:
+        if conta(commit):
+            tipo, testo = classifica(commit.messaggio)
+            per_tipo[tipo].append(testo)
+    parti = [
+        f"### {GRUPPI[tipo]}\n" + "".join(f"- {voce}.\n" for voce in voci)
+        for tipo, voci in per_tipo.items()
+        if voci
+    ]
+    return "\n".join(parti) if parti else VUOTA + "\n"
+
+
+def dividi(testo: str) -> tuple[str, str, str]:
+    """Il changelog diviso in: prima della sezione, il suo corpo, dopo."""
+    inizio = testo.find(TITOLO_NON_RILASCIATO + "\n")
+    if inizio < 0:
+        raise SystemExit(f"In CHANGELOG.md manca la sezione «{TITOLO_NON_RILASCIATO}».")
+    corpo_da = inizio + len(TITOLO_NON_RILASCIATO) + 1
+    seguente = re.search(r"^## ", testo[corpo_da:], flags=re.MULTILINE)
+    fine = corpo_da + seguente.start() if seguente else len(testo)
+    return testo[:inizio], testo[corpo_da:fine], testo[fine:]
+
+
+def con_sezione(testo: str, corpo: str) -> str:
+    """Il changelog con il corpo di "Non rilasciato" sostituito da ``corpo``."""
+    prima, _, dopo = dividi(testo)
+    separatore = "\n" if dopo else ""
+    return f"{prima}{TITOLO_NON_RILASCIATO}\n\n{corpo}{separatore}{dopo}"
+
+
+def data_italiana(giorno: date) -> str:
+    """Per esempio «4 dicembre 2026»."""
+    return f"{giorno.day} {MESI[giorno.month - 1]} {giorno.year}"
+
+
+def rilascia(testo: str, versione: str, giorno: date, titolo: str = "") -> str:
+    """Trasforma "Non rilasciato" nella sezione della versione e ne apre una vuota."""
+    if not re.fullmatch(r"\d+\.\d+\.\d+(?:-[\w.]+)?", versione):
+        raise SystemExit(f"Versione non valida: {versione} (forma attesa: 0.3.0).")
+    if f"## {versione} · " in testo:
+        raise SystemExit(f"La versione {versione} è già nel changelog.")
+    prima, corpo, dopo = dividi(testo)
+    if corpo.strip() in ("", VUOTA):
+        raise SystemExit("Non c'è niente da rilasciare.")
+    intestazione = f"## {versione} · {data_italiana(giorno)}"
+    if titolo:
+        intestazione += f" · {titolo}"
+    return (
+        f"{prima}{TITOLO_NON_RILASCIATO}\n\n{VUOTA}\n\n"
+        f"{intestazione}\n{corpo.rstrip()}\n" + ("\n" + dopo if dopo else "")
+    )
+
+
+def atteso(testo: str, dove: Path = RADICE) -> str:
+    """Il changelog com'è dopo aver rigenerato "Non rilasciato" dai commit."""
+    partenza = punto_di_partenza(testo, dove)
+    return con_sezione(testo, corpo_non_rilasciato(commit_dopo(partenza, dove)))
+
+
+def main(argomenti: list[str]) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    azione = parser.add_mutually_exclusive_group()
+    azione.add_argument(
+        "--controlla",
+        action="store_true",
+        help="non scrive: esce con 1 se non è aggiornato",
+    )
+    azione.add_argument(
+        "--rilascia", metavar="VERSIONE", help="chiude la sezione come versione"
+    )
+    parser.add_argument(
+        "--titolo", default="", help="titolo breve della versione, con --rilascia"
+    )
+    scelte = parser.parse_args(argomenti)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+    testo = CHANGELOG.read_text("utf-8")
+    nuovo = atteso(testo)
+    if scelte.controlla:
+        if nuovo == testo:
+            print("CHANGELOG.md è aggiornato.")
+            return 0
+        print(
+            "CHANGELOG.md non è aggiornato: lancia `uv run python scripts/aggiorna_changelog.py` e fai commit."
+        )
+        print("Se main è andato avanti, prima `git merge origin/main`.")
+        return 1
+    if scelte.rilascia:
+        nuovo = rilascia(nuovo, scelte.rilascia, date.today(), scelte.titolo)
+    if nuovo != testo:
+        CHANGELOG.write_text(nuovo, "utf-8")
+        print("CHANGELOG.md aggiornato.")
+    else:
+        print("CHANGELOG.md era già aggiornato.")
+    if scelte.rilascia:
+        print(
+            f"Ora: commit, poi `git tag -a v{scelte.rilascia}` sul commit del rilascio."
+        )
+    return 0
 
 
 if __name__ == "__main__":
-    aggiorna_changelog()
+    sys.exit(main(sys.argv[1:]))

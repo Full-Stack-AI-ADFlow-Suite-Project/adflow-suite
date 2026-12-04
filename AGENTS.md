@@ -51,4 +51,6 @@ Da `backend/`:
 
 Da `frontend/`: `npm run lint` e `npm run build`.
 
+Prima della PR, dalla radice: `uv run python scripts/aggiorna_changelog.py` rigenera la sezione "Non rilasciato" di `CHANGELOG.md` dai commit.
+
 GitHub rilancia tutti i controlli a ogni PR (`.github/workflows/`).

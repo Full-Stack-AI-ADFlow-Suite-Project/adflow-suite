@@ -1,0 +1,27 @@
+# Controllo del changelog a ogni PR: la sezione "Non rilasciato" di CHANGELOG.md
+# deve essere quella che scripts/aggiorna_changelog.py genera dai commit.
+# Non scrive niente: se fallisce, si lancia lo script e si fa commit.
+name: Changelog
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  changelog:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Serve tutta la storia, con i tag, per contare i commit dall'ultima versione.
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: CHANGELOG.md aggiornato
+        run: python scripts/aggiorna_changelog.py --controlla
