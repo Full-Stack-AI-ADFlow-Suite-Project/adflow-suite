@@ -4,20 +4,22 @@ Monorepo: `backend/` (FastAPI + worker Procrastinate, PostgreSQL), `frontend/` (
 
 ## Stato
 
-Tutto è chiuso (ADR-123, 5 novembre 2026): gli sprint sono conclusi e non c'è una data di consegna. Non esiste un "prossimo task". I lavori si aprono uno alla volta, in modo chirurgico, quando la persona li sceglie in chat. Il blocco del codice dell'MVP (ADR-114) resta: ogni lavoro nuovo è una scelta esplicita della persona.
+Riordino in corso (ADR-127, dicembre 2026): il repository diventa la base per la revisione e lo sviluppo futuro; l'MVP com'era è il tag `v0.1.0-mvp`. Le fasi del riordino si aprono una alla volta quando la persona le sceglie in chat. Non esiste un "prossimo task": ogni lavoro nuovo è una scelta esplicita della persona.
 
 ## Come lavori
 
 - Fai ciò che la persona chiede in chat, e solo quello. Non proporre lavori presi dalla documentazione, non cercare in `tasks.md` che cosa fare, non riprendere le note di una sessione precedente. Se vedi altro da fare, dillo in una riga e lascia scegliere.
 - Se la richiesta non è chiara o manca un'informazione, fermati e chiedi. Non inventare requisiti.
 - Un lavoro alla volta, su un branch `feature/<breve>` (o quello che la persona indica), mai su `main`.
-- Il codice congelato porta il commento "Congelato per l'MVP, ADR-114": lo tocchi solo se la persona lo chiede.
+- Il codice con il commento "Congelato per l'MVP, ADR-114" è testato ma non attivo nell'MVP: non lo estendi e non lo togli senza richiesta. Il riordino sostituisce il commento con una nota che rimanda alla roadmap (ADR-127).
+- Nei documenti vivi e nel codice non si scrivono i nomi degli autori (ADR-127).
 - I dati di un altro modulo si leggono solo dal suo `service.py` (plan §6): niente SQL scritto a mano sulle sue tabelle e niente copie delle sue costanti.
 - Una libreria nuova entra in `backend/requirements.txt` con nome, motivo e licenza.
 - Nei test nessuna chiamata reale ad AI, Meta o email.
 - Se cambi composizione, `core/`, `alembic/`, `backend/requirements.txt` o un `domain.py`, scrivilo nella PR.
 - Commit in italiano all'imperativo: `feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`.
-- Non modificare `docs/archivio/`. Gli altri documenti si modificano solo se il lavoro lo chiede.
+- In `docs/archivio/` si aggiunge e non si modifica ciò che c'è, salvo la mappa `LEGGIMI.md` e i nomi degli autori (ADR-127). Prima di riscrivere un documento se ne copia l'originale in `docs/archivio/prima-del-riordino/`. Gli altri documenti si modificano solo se il lavoro lo chiede.
+- Dopo aver scritto o riscritto un documento, controlla che sia coerente con tutto ciò che vi è legato, nella storia e per il futuro (altri documenti, codice, test, archivio), e correggi dove serve.
 
 ## La documentazione
 

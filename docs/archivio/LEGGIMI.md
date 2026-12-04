@@ -1,6 +1,6 @@
 # Archivio
 
-Materiale che non serve più al lavoro di tutti i giorni: **non fa testo** (ADR-114, ADR-115, ADR-123). Vale il codice, poi i documenti fuori dall'archivio elencati in fondo. Si conserva per la storia del progetto e come fonte per i deliverable (proposta tecnica e pitch). Non si modifica.
+Materiale che non serve più al lavoro di tutti i giorni: **non fa testo** (ADR-114, ADR-115, ADR-123). Vale il codice, poi i documenti fuori dall'archivio elencati in fondo. Si conserva per la storia del progetto e come fonte per i deliverable (proposta tecnica e pitch). Dall'ADR-127 si aggiunge e non si modifica ciò che c'è, salvo questa mappa e i nomi degli autori; prima di riscrivere un documento vivo se ne copia qui l'originale.
 
 | Cosa | Da dove viene | Perché è qui |
 |---|---|---|
@@ -21,6 +21,7 @@ Materiale che non serve più al lavoro di tutti i giorni: **non fa testo** (ADR-
 | `sicurezza-accesso.md` | `docs/` | La procedura di sicurezza completa, con l'esempio di Nginx: la sintesi è in `backend/README.md` (In produzione), gli interventi aperti in `docs/ROADMAP.md` (Prima della produzione). ADR-123 |
 | `accettazione/sintesi.md` | `docs/accettazione.md` | L'esito della simulazione di accettazione (T4-108), al suo nome di prima: le correzioni fatte sono nello sprint 5 di `docs/agenti/tasks.md`, quelle no in `docs/ROADMAP.md`. ADR-123 |
 | `completi/tasks.md` | `docs/agenti/tasks.md` | Il testo intero al 5/11/2026, con le regole, l'ordine e le date degli sprint 3 e 4. ADR-123 |
+| `prima-del-riordino/` | radice, `docs/`, `docs/agenti/`, `backend/`, `frontend/` | Le copie dei documenti com'erano al tag `v0.1.0-mvp`, prima che il riordino li riscrivesse, ognuna al suo percorso di allora (il suo `LEGGIMI.md` spiega come). ADR-127 |
 
 Fuori dall'archivio: `docs/agenti/` (`constitution.md`, `spec.md`, `plan.md`, `tasks.md`), `docs/ADR.md`, `docs/ROADMAP.md`, `docs/proposta-tecnica.md`, `docs/pitch.md` e, per comandi, demo e produzione, `backend/README.md`.
 

@@ -2,7 +2,7 @@
 
 Repository del progetto di fine tirocinio Full Stack AI: prepara e pubblica le campagne social degli artigiani di un consorzio, con l'AI che scrive piano e testi e un operatore che rivede e approva.
 
-**Stato** (ADR-123): tutto chiuso dal 5 novembre 2026, senza una data di consegna. I lavori si aprono uno alla volta, su scelta del team.
+**Stato** (ADR-127): riordino in corso per la revisione e lo sviluppo futuro. L'MVP com'è stato consegnato è il tag `v0.1.0-mvp`. I lavori si aprono uno alla volta, su scelta del team.
 
 ## Si parte da qui
 
