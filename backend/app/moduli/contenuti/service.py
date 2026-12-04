@@ -50,7 +50,7 @@ def post_della_campagna(
 ) -> list[Post]:
     """Restituisce i post della campagna con versione corrente e storico.
 
-    La versione corrente è l'ultima (plan §2). Usata da ``revisione``
+    La versione corrente è l'ultima (architettura §2). Usata da ``revisione``
     per mostrare all'operatore il contenuto da approvare e lo storico
     delle versioni precedenti.
 
@@ -141,7 +141,7 @@ def post_dovuti(
 
     Riceve ``adesso`` come argomento e non chiama ``datetime.now()``
     internamente: questo permette di iniettare un'ora fissa nei test
-    (plan §7, ``core/orologio.py``).
+    (architettura §7, ``core/orologio.py``).
 
     Args:
         db: sessione del database (aperta e chiusa dal chiamante).
@@ -182,7 +182,7 @@ def segna_esito(
 
     Usata da ``pubblicazione`` dopo ogni chiamata all'adattatore social.
     Gli stati possibili come esito sono ``"pubblicato"`` o ``"fallito"``
-    (plan §2). Lo stato del post appartiene a ``contenuti`` (constitution §2.4):
+    (architettura §2). Lo stato del post appartiene a ``contenuti`` (constitution §2.4):
     per questo è ``contenuti`` a esporre questa funzione.
 
     Args:
@@ -474,7 +474,7 @@ def _intervento_attivo(post: Post, adesso: datetime) -> bool:
 def scarta_post_della_campagna(db: Session, campagna_id: int) -> list[Post]:
     """Porta a ``scartato`` tutti i post ``da_approvare`` della campagna.
 
-    Usata da ``revisione`` quando si respinge (plan §6, spec R-18). Ogni
+    Usata da ``revisione`` quando si respinge (architettura §6, R-18). Ogni
     cambio di stato passa da ``verifica_transizione()``. I post che non sono
     ``da_approvare`` restano come sono; l'ordine dei passaggi di campagna è di
     chi chiama.
@@ -488,7 +488,7 @@ def scarta_post_della_campagna(db: Session, campagna_id: int) -> list[Post]:
 def scarta_post_del_canale(db: Session, campagna_id: int, canale: str) -> list[Post]:
     """Porta a ``scartato`` i post ``da_approvare`` di un canale della campagna.
 
-    Usata da ``revisione`` quando si toglie un canale (plan §6, spec R-18,
+    Usata da ``revisione`` quando si toglie un canale (architettura §6, R-18,
     CA-53). Come ``scarta_post_della_campagna()``, ma solo per quel canale.
 
     Returns:
@@ -501,7 +501,7 @@ def scarta_post_del_canale(db: Session, campagna_id: int, canale: str) -> list[P
 def scadi_post(db: Session, campagna_id: int, adesso: datetime) -> list[Post]:
     """Porta a ``scaduto`` i post ``da_approvare`` con la data passata (R-06).
 
-    Usata da ``revisione.scadenze()`` a ogni tick (plan §6). Non decide se
+    Usata da ``revisione.scadenze()`` a ogni tick (architettura §6). Non decide se
     scade la campagna: questo lo guarda ``revisione``, sui post rimasti. Due
     chiamate di seguito con lo stesso ``adesso``: la seconda non cambia nulla.
 
@@ -578,7 +578,7 @@ def riprogramma_post(
 
 def sposta_post(
     db: Session, post_id: int, data_ora: datetime, adesso: datetime
-) -> tuple[Post, datetime]:
+) -> tuple[Post, datetime, list[tuple[Post, datetime]]]:
     """Sposta un post a un'altra data e ora, dove R-16 lo ammette (R-36, CA-72).
 
     Usata da ``revisione`` per ``POST /post/{id}/sposta``: in revisione su un
@@ -586,17 +586,28 @@ def sposta_post(
     tra almeno 15 minuti. Lo stato del post non cambia; la spunta cade. La
     decisione ``riprogrammato`` la registra chi chiama.
 
+    I post di un'uscita escono tutti nello stesso giorno (data di Roma): se il
+    giorno cambia, gli altri post ancora da fare della stessa uscita (``da_approvare``
+    e ``approvato``) vanno con lui, ciascuno alla sua ora. Se anche uno solo non
+    si può spostare, non si sposta niente. Cambiare solo l'ora non muove nessun
+    altro post. I post già usciti, falliti, annullati o scartati restano dove sono.
+
     Returns:
-        Il post e la data che aveva prima.
+        Il post, la data che aveva prima e gli altri post spostati con lui, ognuno
+        con la sua data di prima.
 
     Raises:
         NonTrovato: se non esiste nessun post con quell'id.
-        StatoNonValido: ``sposta`` non è ammesso sul post (409).
+        StatoNonValido: ``sposta`` non è ammesso sul post, o su un altro post
+            dell'uscita che dovrebbe seguirlo (409).
         DatiNonValidi: la nuova data non ha il fuso, è a meno di 15 minuti da
             ``adesso``, cade fuori dal periodo della campagna o è uguale a
-            quella di prima (422).
+            quella di prima (422); lo stesso vale per un post che lo segue.
     """
-    from .interventi import verifica_intervento  # interventi importa questo modulo
+    from .interventi import (  # interventi importa questo modulo
+        interventi_ammessi,
+        verifica_intervento,
+    )
 
     record = _post(db, post_id)
     campagna = verifica_intervento(db, record, SPOSTA, adesso)
@@ -604,10 +615,45 @@ def sposta_post(
     prima = record.data_ora
     if data_ora == prima:
         raise DatiNonValidi("La nuova data è uguale a quella di prima.")
+
+    nuovo_giorno = data_ora.astimezone(ROMA).date()
+    seguono: list[tuple[Post, datetime]] = []
+    if prima.astimezone(ROMA).date() != nuovo_giorno:
+        altri = db.scalars(
+            select(Post)
+            .where(Post.uscita_id == record.uscita_id, Post.id != record.id)
+            .order_by(Post.id)
+        ).all()
+        for altro in altri:
+            if altro.stato not in (DA_APPROVARE, APPROVATO):
+                continue
+            ora_sua = altro.data_ora.astimezone(ROMA).timetz().replace(tzinfo=None)
+            sua_data = datetime.combine(nuovo_giorno, ora_sua, tzinfo=ROMA)
+            if sua_data == altro.data_ora:
+                continue
+            if SPOSTA not in interventi_ammessi(altro, campagna.stato, adesso):
+                raise StatoNonValido(
+                    f"Il giorno cambia anche per il post su {altro.canale} della "
+                    f"stessa uscita, ma quel post non si può più spostare."
+                )
+            try:
+                _verifica_nuova_data(campagna, sua_data, adesso)
+            except DatiNonValidi as errore:
+                raise DatiNonValidi(
+                    f"Il giorno cambia anche per il post su {altro.canale} della "
+                    f"stessa uscita: {errore}"
+                ) from errore
+            seguono.append((altro, sua_data))
+
     record.data_ora = data_ora
     _azzera_spunta(record)
+    spostati = []
+    for altro, sua_data in seguono:
+        spostati.append((altro, altro.data_ora))
+        altro.data_ora = sua_data
+        _azzera_spunta(altro)
     db.flush()
-    return record, prima
+    return record, prima, spostati
 
 
 def annulla_un_post(db: Session, post_id: int, adesso: datetime) -> Post:
@@ -630,7 +676,7 @@ def annulla_un_post(db: Session, post_id: int, adesso: datetime) -> Post:
 
 
 def interventi_ammessi(post: Post, stato_campagna: str, adesso: datetime) -> list[str]:
-    """Gli interventi che l'operatore può fare adesso sul post (R-16, plan §6).
+    """Gli interventi che l'operatore può fare adesso sul post (R-16, architettura §6).
 
     Usata da ``revisione`` per riempire ``interventi`` di ogni post in Vedi
     campagna. Non apre il database: la campagna la dà chi chiama.
@@ -650,7 +696,7 @@ def segna_controllato(
 ) -> Post:
     """Mette o toglie la spunta «va bene» di un post (R-30, CA-65).
 
-    Usata da ``revisione`` (plan §6). Con ``valore`` vero salva ``utente_id`` in
+    Usata da ``revisione`` (architettura §6). Con ``valore`` vero salva ``utente_id`` in
     ``controllato_da`` e ``adesso`` in ``controllato_il``; con falso li svuota.
     La spunta si azzera da sola a ogni nuova versione e a ogni cambio di data.
 
@@ -688,7 +734,7 @@ def modifica_post(
 ) -> VersionePost:
     """Salva la modifica a mano dell'operatore come nuova versione (R-30, CA-64, CA-84).
 
-    Usata da ``revisione`` (plan §6), in revisione e dopo l'approvazione: lo
+    Usata da ``revisione`` (architettura §6), in revisione e dopo l'approvazione: lo
     dice ``interventi_ammessi()``. Nasce una versione
     ``modifica_operatore`` con ``utente_id`` come autore, le stesse foto della
     precedente, passata dal validatore (R-09). Non conta cicli (R-03) e
@@ -711,7 +757,7 @@ def modifica_post(
 def foto_possibili(db: Session, post_id: int, adesso: datetime) -> list:
     """Le foto con cui si può cambiare quella del post, la migliore in cima (R-36).
 
-    Usata da ``revisione`` per ``GET /post/{id}/foto-possibili`` (plan §6).
+    Usata da ``revisione`` per ``GET /post/{id}/foto-possibili`` (architettura §6).
     Restituisce coppie ``FotoPerPost(foto, provenienza)``: prima il gruppo
     dell'uscita, poi le altre foto della campagna, poi l'archivio della bottega
     (R-27). Restano fuori le non idonee e quelle già su un altro post vivo
@@ -737,7 +783,7 @@ def cambia_foto(
 ) -> VersionePost:
     """Cambia la foto di un post con una nuova versione ``cambio_foto`` (R-36, CA-71).
 
-    Usata da ``revisione`` per ``POST /post/{id}/cambia-foto`` (plan §6). Stesso
+    Usata da ``revisione`` per ``POST /post/{id}/cambia-foto`` (architettura §6). Stesso
     testo e hashtag della versione corrente (senza la dicitura se da
     un'immagine AI si passa a una foto vera), ``utente_id`` come autore, la
     foto scelta al posto della prima; la spunta cade. Non conta cicli (R-03).
@@ -759,7 +805,7 @@ def cambia_foto(
 def puo_rigenerare(db: Session, post_id: int, adesso: datetime) -> bool:
     """Vero se per il post si può chiedere una rigenerazione del testo (R-03, R-31).
 
-    Usata da ``revisione`` prima di accendere l'intervento (plan §6). Serve che
+    Usata da ``revisione`` prima di accendere l'intervento (architettura §6). Serve che
     la campagna sia ``in_revisione``, il post ``da_approvare``, senza un
     intervento in corso partito da meno di 10 minuti e con meno di 3
     rigenerazioni del testo.
@@ -775,7 +821,7 @@ def puo_rigenerare(db: Session, post_id: int, adesso: datetime) -> bool:
 def accendi_intervento(db: Session, post_id: int, tipo: str, adesso: datetime) -> Post:
     """Segna sul post che un intervento dell'AI è in corso (R-31).
 
-    Usata da ``revisione`` prima di accodare ``rigenera_post`` (plan §6).
+    Usata da ``revisione`` prima di accodare ``rigenera_post`` (architettura §6).
     Salva ``tipo`` (uno di ``TIPI_INTERVENTO_IN_CORSO``) in
     ``intervento_in_corso`` e ``adesso`` in ``intervento_dal``. Lo spegne il
     job quando nasce la versione o alla terza esecuzione fallita.
@@ -800,7 +846,7 @@ def accendi_rigenerazione_immagine(
     """Accende ``rigenera_immagine`` sui post che l'immagine tocca (R-49).
 
     Usata da ``revisione`` prima di accodare il job ``rigenera_immagine``
-    (plan §6). Controlla i limiti prima di cambiare qualcosa: 3 immagini per
+    (architettura §6). Controlla i limiti prima di cambiare qualcosa: 3 immagini per
     post, un intervento in corso, campagna in revisione, e con
     ``riscrivi_testo`` un ciclo di R-03 rimasto (409).
 
@@ -823,7 +869,7 @@ def ferma_generazione(db: Session, campagna_id: int, adesso: datetime) -> None:
     """Ferma una campagna rimasta bloccata in ``inviata`` o ``in_generazione`` (R-35).
 
     Usata da ``revisione.scadenze()`` per le campagne ferme da 30 minuti
-    (plan §6, CA-68). Salva un ``ErroreGenerazione`` di tipo ``temporaneo`` con
+    (architettura §6, CA-68). Salva un ``ErroreGenerazione`` di tipo ``temporaneo`` con
     un messaggio per l'operatore, poi porta la campagna a
     ``generazione_fallita`` con ``campagne.cambia_stato()``. L'errore sta qui
     perché ``errore_generazione`` è di ``contenuti``.

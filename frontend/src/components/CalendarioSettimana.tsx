@@ -1,6 +1,6 @@
 /**
  * La griglia del calendario settimanale (docs/archivio/pagine/AdFlow-calendario.html,
- * spec R-48, ADR-117, H5): sette colonne da lunedì a domenica, il giorno e la
+ * R-48, ADR-117, H5): sette colonne da lunedì a domenica, il giorno e la
  * data in testa, oggi evidenziato; in ogni colonna i post in ordine d'ora.
  * Fatta a mano, senza librerie. Sotto i 768 px diventa un elenco per giorno.
  * Serve l'artigiano e l'operatore: cambiano i dati e dove porta un clic.
@@ -68,7 +68,7 @@ export function CalendarioSettimana({
 }: {
   calendario: Settimana;
   lato: "artigiano" | "operatore";
-  /** Dove porta un clic su un post (brief-pagine.md §1.2). */
+  /** Dove porta un clic su un post. */
   link: (post: PostSettimana) => string;
   /** Solo i post di questa bottega; `null`: tutti. */
   bottega?: string | null;

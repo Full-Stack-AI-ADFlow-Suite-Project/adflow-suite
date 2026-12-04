@@ -182,15 +182,17 @@ def test_stampa_sicura_ripiega_su_ascii():
     assert "pronta" in flusso.getvalue() and "✓" not in flusso.getvalue()
 
 
-def test_banner_avvisa_se_l_orologio_e_spostato(tmp_path: Path):
+def test_banner_indica_indirizzi_log_e_registro(tmp_path: Path):
     servizi = avvia._servizi(con_web=True)
-    righe = avvia._righe_banner(servizi, {"OROLOGIO_GIORNI_AVANTI": "12"}, None, None)
+    righe = avvia._righe_banner(servizi, tmp_path / "app.log", tmp_path / "reg.log")
     testo = "\n".join(righe)
     assert "http://localhost:8000/docs" in testo
     assert "http://localhost:5173" in testo
-    assert "OROLOGIO_GIORNI_AVANTI=12" in testo
-    senza = avvia._righe_banner(servizi, {"OROLOGIO_GIORNI_AVANTI": "0"}, None, None)
-    assert "OROLOGIO_GIORNI_AVANTI" not in "\n".join(senza)
+    assert f"log: {tmp_path / 'app.log'}" in testo
+    assert f"registro: {tmp_path / 'reg.log'}" in testo
+    assert righe[-1] == "Ctrl+C per fermare tutto."
+    senza = avvia._righe_banner(servizi, None, None)
+    assert not any(r.startswith(("log:", "registro:")) for r in senza)
 
 
 def _prepara_main(monkeypatch, tmp_path: Path, comandi: dict[str, str]):

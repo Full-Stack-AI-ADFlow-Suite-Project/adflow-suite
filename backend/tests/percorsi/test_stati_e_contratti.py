@@ -1,4 +1,4 @@
-"""Stati, valori ammessi e contratti condivisi tra i moduli, su PostgreSQL (plan §2, §6)."""
+"""Stati, valori ammessi e contratti condivisi tra i moduli, su PostgreSQL (architettura §2, §6)."""
 
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone

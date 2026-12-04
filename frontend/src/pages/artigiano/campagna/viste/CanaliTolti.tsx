@@ -1,5 +1,5 @@
 /**
- * Il canale tolto dal consorzio (spec §4): la vista lo dice, con la nota
+ * Il canale tolto dal consorzio (prodotto §4): la vista lo dice, con la nota
  * dell'operatore. Le altre note interne l'artigiano non le vede mai: qui si
  * leggono solo le decisioni `canale_tolto`.
  */

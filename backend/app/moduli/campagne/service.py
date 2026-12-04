@@ -323,7 +323,7 @@ def aggiungi_foto(
     larghezza: int,
     altezza: int,
 ) -> Foto:
-    """Crea una foto senza gruppo per le cartoline, senza commit (plan §6)."""
+    """Crea una foto senza gruppo per le cartoline, senza commit (architettura §6)."""
     proprietaria = campagna(db, campagna_id)
     if origine not in ORIGINI_FOTO:
         raise DatiNonValidi("Origine della foto non valida.")
@@ -342,10 +342,20 @@ def aggiungi_foto(
     return record
 
 
+def prefisso_file(db: Session, campagna_id: int) -> str:
+    """Il nome della bottega della campagna, con cui si aprono i nomi dei file.
+
+    Usata da ``contenuti`` per salvare le immagini AI (architettura §6). Vuota se la
+    bottega non si trova: il file prende allora un nome senza prefisso.
+    """
+    bottega = artigiani_service.profilo(db, campagna(db, campagna_id).profilo_id)
+    return bottega.nome if bottega else ""
+
+
 def post_chiesti(post_a_settimana: int, inizio: date, fine: date) -> int:
     """Post chiesti su un canale: post/settimana × giorni ÷ 7, per difetto (R-05).
 
-    Funzione pura, senza ``db`` (plan §6): la usano il dettaglio della campagna
+    Funzione pura, senza ``db`` (architettura §6): la usano il dettaglio della campagna
     e ``contenuti`` per i limiti del piano, così la formula è scritta una volta.
     I giorni contano inizio e fine; un periodo rovesciato dà zero.
     """
@@ -354,7 +364,7 @@ def post_chiesti(post_a_settimana: int, inizio: date, fine: date) -> int:
 
 
 class FotoDiArchivio(NamedTuple):
-    """Una foto dell'archivio della bottega, vista da un canale (spec R-27).
+    """Una foto dell'archivio della bottega, vista da un canale (R-27).
 
     ``gruppo`` è il gruppo della foto, con la descrizione che serve all'AI.
     ``mai_uscita`` è vero se sul canale la foto non è mai stata pubblicata:
@@ -375,9 +385,9 @@ def foto_di_archivio(
 ) -> list[FotoDiArchivio]:
     """Le foto dell'archivio della bottega che si possono usare su un canale.
 
-    Usata da ``contenuti`` per il piano (plan §6). Sono le foto ``caricata``
+    Usata da ``contenuti`` per il piano (architettura §6). Sono le foto ``caricata``
     del profilo che stanno in una campagna chiusa oppure in un gruppo senza
-    campagna (spec R-27), ordinate per gruppo e per id. Restano fuori:
+    campagna (R-27), ordinate per gruppo e per id. Restano fuori:
 
     - le foto non idonee e quelle segnate in una decisione ``respinta``;
     - le foto uscite sul canale da meno di 90 giorni (``adesso`` meno
@@ -470,7 +480,7 @@ def segna_pubblicata(
     """Scrive sulla foto che è uscita su un canale (``foto.pubblicata_su``).
 
     Usata da ``pubblicazione`` dopo ogni ``ok``, per le foto caricate del post
-    (plan §6, spec R-27). Salva ``quando`` in UTC, in formato ISO 8601, sotto
+    (architettura §6, R-27). Salva ``quando`` in UTC, in formato ISO 8601, sotto
     la chiave del canale: gli altri canali restano come sono. Vale l'ultima
     pubblicazione: un istante precedente a quello già scritto non lo
     sostituisce, così richiamarla con gli stessi dati non cambia nulla.
@@ -514,7 +524,7 @@ def foto_per_id(db: Session, ids: Iterable[int]) -> list[Foto]:
     """Le foto con gli id indicati, di qualunque campagna, ordinate per id.
 
     Usata da ``contenuti``, ``revisione`` e ``pubblicazione`` per le foto di
-    una versione (plan §6): un post può avere una foto d'archivio,
+    una versione (architettura §6): un post può avere una foto d'archivio,
     che ``foto_della_campagna()`` non restituisce. Un id che non esiste non
     dà errore: la foto manca dall'elenco.
     """
@@ -533,7 +543,7 @@ def campagne_di(
 
     Usata da ``contenuti`` e ``revisione`` per gli orari occupati, il
     calendario settimanale e le letture dell'operatore su un artigiano
-    (plan §6). Ordinate dalla più recente: per ``inizio`` decrescente, poi per
+    (architettura §6). Ordinate dalla più recente: per ``inizio`` decrescente, poi per
     id decrescente. Con ``stati`` solo quelle in uno di quegli stati; senza,
     tutte, bozza compresa.
 
@@ -713,7 +723,7 @@ def elenca_campagne(
 
     L'artigiano visualizza solo le proprie campagne e ``artigiano`` non conta.
     L'operatore e l'admin visualizzano tutte le campagne del consorzio con
-    bottega e città; con ``artigiano`` (l'id dell'utente, spec R-38, CA-94)
+    bottega e città; con ``artigiano`` (l'id dell'utente, R-38, CA-94)
     solo quelle di quell'artigiano, nessuna se non ha un profilo.
     Supporta il filtro ripetibile per stati (CA-54).
     """
@@ -829,7 +839,7 @@ def dettaglio_campagna(
         for g in gruppi_db
     ]
 
-    # Calcolo post_chiesti_per_canale secondo spec R-05
+    # Calcolo post_chiesti_per_canale secondo R-05
     frequenza_val = rec.frequenza
     foto_policy_val = None
 
@@ -846,7 +856,7 @@ def dettaglio_campagna(
     canali = rec.canali or []
     post_chiesti_per_canale = {canale: chiesti for canale in canali}
 
-    # Calcolo avvisi informativi (spec R-25, CA-54)
+    # Calcolo avvisi informativi (R-25, CA-54)
     n_foto_caricate = sum(len(g.foto) for g in gruppi_db if g.origine == "caricate")
     avvisi: list[str] = []
     for _canale in canali:
@@ -1134,9 +1144,9 @@ def carica_foto(
     Verifiche di sicurezza e conformità:
     - Solo l'artigiano proprietario della bottega può caricare foto (CA-04).
     - La campagna deve essere nello stato 'bozza' (altrimenti StatoNonValido 409).
-    - Ispezione binaria e limiti dimensionali (R-13, CA-13): lato corto >= 1080 px,
-      max 8192x8192, max 36 MPixel, max 10 MB.
-    - La foto entra in un gruppo `caricate` già creato (plan §3): un gruppo
+    - Ispezione binaria e limiti dimensionali (R-13, CA-13): lato corto >= 480 px,
+      rapporto d'aspetto max 8:1, max 8192x8192, max 36 MPixel, max 10 MB.
+    - La foto entra in un gruppo `caricate` già creato (architettura §3): un gruppo
       `create_ai` solleva DatiNonValidi (CA-47).
     - Max 20 foto per gruppo (CA-13).
     - Compensazione atomica anti-TOCTOU: se il database fallisce o solleva eccezione,
@@ -1187,9 +1197,12 @@ def _salva_foto_caricata(
     """
     info = analizza_e_valida_immagine(contenuto)
 
+    bottega = artigiani_service.profilo(db, campagna.profilo_id)
     archivio = ottieni_archivio()
     try:
-        nome_file = archivio.salva(contenuto, info.estensione)
+        nome_file = archivio.salva(
+            contenuto, info.estensione, bottega.nome if bottega else ""
+        )
     except OSError as errore:
         if errore.errno == errno.ENOSPC:
             raise ServizioNonDisponibile(
@@ -1446,7 +1459,7 @@ def sistema_foto(
     proporzione: str | None = None,
     soggetto_box: dict[str, float] | None = None,
 ) -> bytes:
-    """Sistemazione locale di una foto (Pillow) secondo spec R-42, CA-81 e CA-114.
+    """Sistemazione locale di una foto (Pillow) secondo R-42, CA-81 e CA-114.
 
     Esegue: rotazione da metadati EXIF, rimozione GPS e metadati identificativi,
     adattamento proporzioni da 4:5 a 1,91:1 con ritaglio sul soggetto, al centro
@@ -1499,9 +1512,9 @@ def url_foto_pubblica(
     durata_secondi: int = DURATA_PREDEFINITA_SECONDI,
     url_base: str | None = None,
 ) -> str:
-    """Restituisce l'URL pubblico firmato a tempo per il canale (spec R-42, CA-81).
+    """Restituisce l'URL pubblico firmato a tempo per il canale (R-42, CA-81).
 
-    Usato da ``pubblicazione`` e dall'adattatore Meta per Instagram (plan §5, brief-meta §1).
+    Usato da ``pubblicazione`` e dall'adattatore Meta per Instagram (architettura §5).
     Verifica che la foto esista nel database prima di generare l'indirizzo.
 
     Raises:
@@ -1518,7 +1531,7 @@ def url_foto_pubblica(
     )
 
 
-# --- Richiesta all'artigiano (spec R-46, ADR-116) -----------------------------------
+# --- Richiesta all'artigiano (R-46, ADR-116) -----------------------------------
 
 
 def _richiesta_dalle_decisioni(
@@ -1551,7 +1564,7 @@ def _richiesta_dalle_decisioni(
 def richiesta_di(db: Session, campagna_id: int) -> RichiestaArtigiano | None:
     """La richiesta del consorzio all'artigiano, o ``None`` se non ce n'è (R-46).
 
-    Usata da ``revisione`` (Campagne da approvare, plan §6). Non è una tabella:
+    Usata da ``revisione`` (Campagne da approvare, architettura §6). Non è una tabella:
     la richiesta è l'ultima decisione ``integrazione`` (domanda nella nota,
     foto da sostituire in ``foto_segnate``); le decisioni ``integrazione_foto``
     seguenti danno le foto nuove, la prima ``integrazione_risposta`` risposta e

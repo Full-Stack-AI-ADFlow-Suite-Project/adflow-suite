@@ -16,9 +16,9 @@ arresto è una riga di `logs/registro_avvii.log`, legata al PID di `avvia.py`:
 un avvio rimasto senza arresto (processo ucciso, spegnimento) viene chiuso come
 "interrotto" al giro successivo. La cartella `logs/` è in `.gitignore`.
 
-Il worker esegue anche il tick di pubblicazione ogni minuto. Con
-`OROLOGIO_GIORNI_AVANTI` in `backend/.env` API e worker leggono la stessa ora
-spostata: dopo averlo cambiato basta riavviare con questo comando.
+Il worker esegue anche il tick di pubblicazione ogni minuto e i lavori messi in
+coda dalla riga di comando, come `app.cli pubblica-campagna` per la presentazione:
+non serve fermare niente.
 
 Usa solo la libreria standard.
 """
@@ -400,7 +400,6 @@ def _ferma(processo: subprocess.Popen) -> None:
 
 def _righe_banner(
     servizi: list[Servizio],
-    env: dict[str, str],
     file_log: Path | None,
     file_registro: Path | None,
 ) -> list[str]:
@@ -411,12 +410,6 @@ def _righe_banner(
     if any(s.nome == "api" and s.porta for s in servizi):
         porta_api = next(s.porta for s in servizi if s.nome == "api")
         righe.append(f"docs API: http://localhost:{porta_api}/docs")
-    giorni = env.get("OROLOGIO_GIORNI_AVANTI", "0")
-    if giorni not in ("", "0"):
-        righe.append(
-            f"ATTENZIONE: OROLOGIO_GIORNI_AVANTI={giorni}, "
-            "API e worker leggono l'ora spostata."
-        )
     if file_log:
         righe.append(f"log: {file_log}")
     if file_registro:
@@ -513,7 +506,7 @@ def main() -> int:
         if file_registro:
             registra_avvio(file_registro, servizi, {s.nome: p.pid for s, p in avviati})
             registrato = True
-        banner = _righe_banner(servizi, _leggi_env(), file_log, file_registro)
+        banner = _righe_banner(servizi, file_log, file_registro)
         for riga in banner:
             _stampa_sicura(riga)
             if logger is not None:

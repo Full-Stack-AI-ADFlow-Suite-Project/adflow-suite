@@ -1,4 +1,4 @@
-"""Stati, transizioni e valori ammessi del post (plan §2)."""
+"""Stati, transizioni e valori ammessi del post (architettura §2)."""
 
 DA_APPROVARE = "da_approvare"
 APPROVATO = "approvato"
@@ -58,7 +58,7 @@ TIPI_INTERVENTO_IN_CORSO = (
 )
 STATI_CHIUSI = (PUBBLICATO, FALLITO, ANNULLATO, SCARTATO, SCADUTO)
 
-# Interventi dell'operatore sul singolo post (spec R-16, R-30, R-34, R-36, R-49).
+# Interventi dell'operatore sul singolo post (R-16, R-30, R-34, R-36, R-49).
 MODIFICA = "modifica"
 RIGENERA = "rigenera"
 RIGENERA_IMMAGINE = "rigenera_immagine"
@@ -78,10 +78,10 @@ INTERVENTI = (
 # R-49: al massimo 3 rigenerazioni dell'immagine per post, contate a parte da R-03.
 MAX_RIGENERAZIONI_IMMAGINE = 3
 
-# (stato della campagna, stato del post) → interventi ammessi (spec R-16).
+# (stato della campagna, stato del post) → interventi ammessi (R-16).
 # Sui post APPROVATO vale anche il margine: il post esce tra almeno
 # MARGINE_SLOT_MINUTI da adesso. Mai con un intervento in corso (R-31).
-# Gli stati della campagna si scrivono per nome (plan §6).
+# Gli stati della campagna si scrivono per nome (architettura §6).
 INTERVENTI_AMMESSI: dict[tuple[str, str], frozenset[str]] = {
     ("in_revisione", DA_APPROVARE): frozenset(
         {MODIFICA, RIGENERA, RIGENERA_IMMAGINE, CAMBIA_FOTO, SPOSTA}

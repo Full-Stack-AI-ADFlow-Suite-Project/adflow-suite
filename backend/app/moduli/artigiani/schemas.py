@@ -36,7 +36,7 @@ class ArtigianoCreato(BaseModel):
 
 
 class SchedaArtigiano(BaseModel):
-    """``GET /artigiani/{id}``: account e profilo in sola lettura (spec R-38)."""
+    """``GET /artigiani/{id}``: account e profilo in sola lettura (R-38)."""
 
     id: int
     nome: str

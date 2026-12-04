@@ -1,5 +1,5 @@
 /**
- * Dati di esempio degli interventi sul post (plan §3, spec R-03, R-16, R-30,
+ * Dati di esempio degli interventi sul post (architettura §3, R-03, R-16, R-30,
  * R-31, R-36).
  * Lavorano sullo stesso magazzino di `esempi/revisione.ts` (stessa chiave di
  * localStorage), così Vedi campagna rilegge subito il risultato. La
@@ -26,7 +26,7 @@ const SCADENZA_INTERVENTO_MS = 10 * 60 * 1000;
 const RIGENERAZIONI = ["rigenera_totale", "rigenera_da_proposta"];
 const MARGINE_MINUTI = 15;
 
-/** (stato della campagna, stato del post) → interventi ammessi (spec R-16). */
+/** (stato della campagna, stato del post) → interventi ammessi (R-16). */
 const AMMESSI: Record<string, Intervento[]> = {
   "in_revisione|da_approvare": [
     "modifica",
@@ -48,7 +48,7 @@ const STATI_CHE_USANO_LA_FOTO = [
   "fallito",
 ];
 
-/** Limiti della scheda del canale (spec R-21): editoriali = avviso, piattaforma = blocco. */
+/** Limiti della scheda del canale (R-21): editoriali = avviso, piattaforma = blocco. */
 const SCHEDE: Record<
   string,
   {
@@ -137,7 +137,7 @@ function rigenerazioniFatte(post: PostVista): number {
 
 /**
  * Gli interventi ammessi adesso sul post, come `interventi_ammessi()` del
- * backend (spec R-16): la tabella per stato di campagna e di post, meno ciò
+ * backend (R-16): la tabella per stato di campagna e di post, meno ciò
  * che il singolo post non permette. Esportata: Vedi campagna la usa per
  * riempire `interventi` di ogni post.
  */

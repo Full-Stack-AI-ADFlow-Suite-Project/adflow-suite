@@ -1,4 +1,4 @@
-"""Guasti di Meta: errori temporanei e definitivi (T4-105, §7.4).
+"""Guasti di Meta: errori temporanei e definitivi (piano §7.4).
 
 L'adattatore vero (5xx, 190, 368, 4/17/32/613) è coperto dai suoi test
 (`tests/adapters/social/test_meta.py`): qui si prova il comportamento del

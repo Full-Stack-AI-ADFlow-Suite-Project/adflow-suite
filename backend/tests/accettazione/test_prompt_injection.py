@@ -1,8 +1,8 @@
-"""Prompt injection (T4-107, §5.4 punto 6).
+"""Prompt injection (piano §5.4 punto 6).
 
 Testi ostili nel profilo, nei nomi dei prodotti e nel «testo di partenza» di
-Rigenera testo. Si verifica che il validatore (§1.6) e l'approvazione umana
-(§1.1) fermino ogni uscita non voluta e che **nessun percorso salti
+Rigenera testo. Si verifica che il validatore (costituzione §1.6) e l'approvazione umana
+(costituzione §1.1) fermino ogni uscita non voluta e che **nessun percorso salti
 l'approvazione**. Nei test si usa l'adattatore finto: nessuna chiamata reale.
 """
 

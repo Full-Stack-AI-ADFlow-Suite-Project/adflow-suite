@@ -1,8 +1,8 @@
-"""Timeout dopo che Meta ha pubblicato (T4-105, D-07): il caso insidioso.
+"""Timeout dopo che Meta ha pubblicato (D-07): il caso insidioso.
 
 L'adattatore che risponde «temporaneo» dopo aver pubblicato davvero: il tick
 non può sapere che il post è uscito e riprova. Il test documenta **com'è oggi**
-(come chiede il brief di T4-105): ogni riprova è un post pubbblicato sulla
+(come chiedeva la simulazione di accettazione): ogni riprova è un post pubbblicato sulla
 pagina, fino a `TENTATIVI_MAX`; poi il post è `fallito`, riprogrammabile.
 La protezione vera (chiave di idempotenza lato Meta) non c'è: è il rilievo
 RL-025 (D-07) del registro.

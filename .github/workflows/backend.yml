@@ -39,7 +39,7 @@ jobs:
       - name: Installa le dipendenze
         run: |
           uv venv --python 3.11 --seed .venv
-          uv pip install -r backend/requirements.txt
+          uv pip install -r backend/requirements-dev.txt
 
       - name: Crea il database dei test
         run: psql -h localhost -U adflow -d adflow -c "CREATE DATABASE adflow_test"

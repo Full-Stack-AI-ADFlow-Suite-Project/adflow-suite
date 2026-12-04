@@ -1,4 +1,4 @@
-"""Calendario della campagna: permessi, stati, versioni, foto e giorni Europe/Rome (spec R-45, CA-56)."""
+"""Calendario della campagna: permessi, stati, versioni, foto e giorni Europe/Rome (R-45, CA-56)."""
 from datetime import date, datetime, timezone
 
 import pytest

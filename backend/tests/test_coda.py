@@ -119,14 +119,24 @@ def test_indirizzo_psycopg_toglie_il_driver():
 
 
 def test_ogni_nome_accodabile_ha_il_suo_job():
-    """I nomi di plan §4 dell'MVP, e per ognuno un job registrato nel worker."""
+    """I nomi di architettura §4 dell'MVP, e per ognuno un job registrato nel worker."""
     from app import worker  # noqa: F401  registra i job dei moduli
 
     assert modulo_coda._NOMI_JOB == {
         "genera_campagna",
         "tick_pubblicazione",
+        "pubblica_campagna",
         "rigenera_post",
         "rigenera_immagine",
         "invia_notifica",
     }
     assert modulo_coda._NOMI_JOB <= set(app.tasks)
+
+
+def test_solo_pubblica_campagna_prende_il_lock_del_tick(coda):
+    """Accodato per nome, senza importare il worker: il lock lo mette ``accoda``."""
+    pubblica = accoda("pubblica_campagna", campagna_id=1, canali=["facebook"])
+    genera = accoda(GENERA_CAMPAGNA, campagna_id=1)
+
+    assert coda.jobs[pubblica]["lock"] == "tick_pubblicazione"
+    assert coda.jobs[genera]["lock"] is None

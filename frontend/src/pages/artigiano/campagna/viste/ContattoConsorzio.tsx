@@ -1,5 +1,5 @@
 /**
- * "Qualcosa non va? Chiama il consorzio" (spec §4, R-29): in campagna attiva o
+ * "Qualcosa non va? Chiama il consorzio" (prodotto §4, R-29): in campagna attiva o
  * sospesa l'artigiano legge i post ma non ha pulsanti per chiedere modifiche.
  */
 import { Text } from "@mantine/core";

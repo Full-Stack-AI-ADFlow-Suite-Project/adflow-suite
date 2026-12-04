@@ -3,7 +3,7 @@ import layout from "../../../../components/Layout.module.css";
  * Vista per stato della campagna dopo l'invio
  * (docs/archivio/pagine/AdFlow-campagna-stati.html). L'artigiano vede
  * l'esito del lavoro, mai il lavoro in corso: niente piano né post fino
- * all'approvazione (spec §4); dopo, il piano approvato (R-45).
+ * all'approvazione (prodotto §4); dopo, il piano approvato (R-45).
  */
 import {
   Alert,
@@ -21,23 +21,18 @@ import {
 import { urlFotoFile } from "../../../../api/archivio";
 import type { CampagnaDettaglio } from "../../../../api/campagne";
 import { Riga } from "../Riga";
+import { postASettimana } from "../../../../api/abbonamento";
 import { CanaliTolti } from "./CanaliTolti";
 import { ContattoConsorzio } from "./ContattoConsorzio";
 import { RichiestaConsorzio } from "./RichiestaConsorzio";
 import { CalendarioCampagnaView } from "../../../../components/CalendarioCampagnaView";
 
-/** I motivi di una respinta come li legge l'artigiano (spec R-18). */
+/** I motivi di una respinta come li legge l'artigiano (R-18). */
 const MOTIVO: Record<string, string> = {
   foto: "foto da rifare",
   altro: "altro",
 };
 
-const POST_A_SETTIMANA: Record<string, number> = {
-  f1_2: 2,
-  f3_4: 3,
-  f5_piu: 5,
-  decidete_voi: 3,
-};
 
 function dataOraIT(iso: string | null): string {
   if (!iso) return "—";
@@ -82,7 +77,7 @@ function Passi({
 
 function RiepilogoLettura({ campagna }: { campagna: CampagnaDettaglio }) {
   const nFoto = campagna.gruppi.reduce((n, g) => n + g.foto.length, 0);
-  const postSett = POST_A_SETTIMANA[campagna.frequenza ?? ""] ?? 3;
+  const postSett = postASettimana(campagna.frequenza);
   const chiesti = Math.max(
     0,
     ...Object.values(campagna.post_chiesti_per_canale),

@@ -1,7 +1,7 @@
-"""Difetti trovati dalla linea di base della simulazione di accettazione (T4-101).
+"""Difetti trovati dalla linea di base della simulazione di accettazione.
 
-Ogni test di questo file descrive un difetto reale trovato dalla corsia 10
-(ADR-120): finché il difetto resta, il test fallisce e `xfail(strict=True)`
+Ogni test di questo file descrive un difetto reale trovato dalla simulazione di
+accettazione (ADR-120): finché il difetto resta, il test fallisce e `xfail(strict=True)`
 lo dichiara previsto, così la suite resta verde e il difetto resta documentato;
 il giorno in cui qualcuno corregge il difetto, il test passa e pytest lo
 segnala come XPASS strict, obbligando a togliere il marcatore e il rilievo
@@ -28,7 +28,7 @@ BACKEND = Path(__file__).resolve().parents[2]
     "finiscono nell'ambiente del processo",
 )
 def test_importare_litellm_non_esporta_il_file_env_nell_ambiente() -> None:
-    """Riproroduzione del difetto visto in T4-101.
+    """Riproduzione del difetto visto nella linea di base.
 
     Sotto `pytest --cov` la suite perdeva `test_instagram_meta_in_produzione_
     richiede_url_foto_https` (tests/test_sast_security.py): l'import di litellm

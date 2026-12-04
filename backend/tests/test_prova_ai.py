@@ -1,4 +1,4 @@
-"""T3-32: `prova-ai` genera una campagna e stampa cosa ha fatto e speso l'AI.
+"""`prova-ai` genera una campagna e stampa cosa ha fatto e speso l'AI.
 
 Con il provider finto: nessuna chiamata reale (la prova vera si lancia a mano,
 con `AI_PROVIDER=litellm` in `backend/.env`).

@@ -1,4 +1,4 @@
-"""Test di ``GET /archivio-foto``, l'archivio in sola lettura (T3-72, spec R-47, CA-95, CA-96)."""
+"""Test di ``GET /archivio-foto``, l'archivio in sola lettura (R-47, CA-95, CA-96)."""
 
 from datetime import datetime, timezone
 

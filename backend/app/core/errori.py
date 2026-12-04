@@ -5,6 +5,12 @@ from typing import Any
 
 
 class ErroreDominio(Exception):
+    """Errore di un service: ``main.py`` lo traduce nel suo codice HTTP.
+
+    I service sollevano solo queste classi, mai ``HTTPException``
+    (architettura §7); ``messaggio`` è la frase in italiano per l'utente.
+    """
+
     status_code: int = 500
 
     def __init__(self, messaggio: str) -> None:
@@ -13,26 +19,38 @@ class ErroreDominio(Exception):
 
 
 class NonAutenticato(ErroreDominio):
+    """401: nessuna sessione valida."""
+
     status_code = 401
 
 
 class NonPermesso(ErroreDominio):
+    """403: il ruolo non permette l'operazione."""
+
     status_code = 403
 
 
 class NonTrovato(ErroreDominio):
+    """404: la risorsa non esiste o è di un altro artigiano."""
+
     status_code = 404
 
 
 class StatoNonValido(ErroreDominio):
+    """409: lo stato attuale non ammette l'operazione (le regole R-xx)."""
+
     status_code = 409
 
 
 class DatiNonValidi(ErroreDominio):
+    """422: i dati ricevuti non sono validi."""
+
     status_code = 422
 
 
 class ServizioNonDisponibile(ErroreDominio):
+    """503: un servizio necessario (database, disco) non risponde."""
+
     status_code = 503
 
 

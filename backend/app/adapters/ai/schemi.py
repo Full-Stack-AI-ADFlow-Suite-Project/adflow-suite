@@ -1,4 +1,4 @@
-"""Le risposte strutturate che l'AI deve dare (brief-ai, T3-31).
+"""Le risposte strutturate che l'AI deve dare.
 
 Ogni modello è passato a LiteLLM come ``response_format``. Tutti i campi sono
 obbligatori (quelli che possono mancare sono ``... | None`` senza valore di
@@ -11,17 +11,19 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-# Le sei inquadrature della scena di un'immagine AI (R-43, ADR-119).
+# Le sei inquadrature della scena di un'immagine AI (R-43, ADR-119, ADR-125):
+# valgono per ogni attività, non solo per un laboratorio. Che cosa si vede in
+# ciascuna lo dice il contesto visivo del piano.
 INQUADRATURE = (
-    "dettaglio_materia",
-    "banco_dall_alto",
-    "attrezzi_still_life",
-    "bottega_campo_largo",
+    "dettaglio",
+    "ambiente_interno",
+    "ambiente_esterno",
     "materie_prime",
+    "momento_d_uso",
     "atmosfera_stagione",
 )
 
-# plan §2 (foto.analisi_ai.tipo): la copia sta qui perché un adattatore non
+# architettura §2 (foto.analisi_ai.tipo): la copia sta qui perché un adattatore non
 # importa i moduli; un test la confronta con quella di campagne.
 TipoFoto = Literal[
     "pezzo_finito", "dettaglio", "lavorazione", "persona", "ambientato", "evento"
@@ -114,12 +116,24 @@ class PostDelPiano(BaseModel):
 
 
 class Scena(BaseModel):
-    """Che cosa mostra l'immagine AI di un'uscita (R-43, T3-910)."""
+    """Che cosa mostra l'immagine AI di un'uscita (R-43)."""
 
     soggetto: str = Field(max_length=200)
     inquadratura: Literal[INQUADRATURE]
     luce: str = Field(max_length=100)
     colori: str = Field(max_length=100)
+
+
+class ContestoVisivo(BaseModel):
+    """Che cos'è l'attività e che cosa si fotografa in essa (R-43, ADR-125).
+
+    Lo scrive l'AI del piano dal profilo e dalle foto vere; vale per tutte le
+    immagini AI della campagna.
+    """
+
+    attivita: str = Field(max_length=200)
+    mondo_visivo: str = Field(max_length=400)
+    da_non_mostrare: str = Field(max_length=300)
 
 
 class UscitaDelPiano(BaseModel):
@@ -132,6 +146,7 @@ class UscitaDelPiano(BaseModel):
 
 class RispostaPiano(BaseModel):
     strategia: str
+    contesto_visivo: ContestoVisivo | None
     uscite: list[UscitaDelPiano]
 
 

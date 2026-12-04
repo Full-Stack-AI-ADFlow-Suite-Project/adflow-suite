@@ -1,9 +1,9 @@
-"""Nota interna, respingi e togli il canale (spec §2.3; R-15, R-18, R-32).
+"""Nota interna, respingi e togli il canale (prodotto §2.3; R-15, R-18, R-32).
 
 Gli endpoint di ``router.py`` chiamano queste funzioni: lo stato della
 campagna cambia solo con ``campagne.cambia_stato()``, i post solo con
 ``contenuti`` e le decisioni si scrivono solo con
-``campagne.registra_decisione()`` (plan §6, constitution §1). Ogni azione
+``campagne.registra_decisione()`` (architettura §6, constitution §1). Ogni azione
 registra la sua decisione; respingi manda anche la notifica
 ``campagna_respinta`` all'artigiano.
 """
@@ -21,7 +21,7 @@ from app.moduli.contenuti import service as contenuti
 from app.moduli.notifiche import service as notifiche
 
 
-# Congelato per l'MVP, ADR-114: non estendere.
+# Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
 def nota(db: Session, campagna_id: int, utente: accesso.Utente, testo: str) -> None:
     """Nota interna in ogni stato dopo l'invio: decisione ``nota`` (R-32).
 
@@ -116,7 +116,7 @@ def respingi(
         )
 
 
-# Congelato per l'MVP, ADR-114: non estendere.
+# Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
 def togli_canale(
     db: Session,
     campagna_id: int,
@@ -129,7 +129,7 @@ def togli_canale(
 
     Ammesso in ``generazione_fallita``, ``piano_da_rivedere`` e
     ``in_revisione``; da ``generazione_fallita`` la campagna riparte con la
-    generazione sui canali rimasti (plan §3). Togliere l'ultimo canale non è
+    generazione sui canali rimasti (architettura §3). Togliere l'ultimo canale non è
     possibile (409, CA-53): il controllo sta in ``campagne.togli_canale()``.
 
     Raises:

@@ -1,4 +1,4 @@
-"""Provider AI vero, via LiteLLM (plan §5, brief-ai T3-31).
+"""Provider AI vero, via LiteLLM (architettura §5).
 
 Ogni metodo fa una chiamata con risposta strutturata (un modello Pydantic di
 ``schemi.py`` passato come ``response_format``) e traduce gli errori del
@@ -57,7 +57,7 @@ TIMEOUT_SECONDI = 120
 LUNGHEZZA_ERRORE = 1000
 # Chiavi del provider che un messaggio d'errore potrebbe citare (R-50).
 _SEGRETI = re.compile(r"\b(?:sk|or)-[A-Za-z0-9_-]{8,}")
-# Le immagini AI sono sempre quadrate 1:1, di qualità media (brief-ai T3-34).
+# Le immagini AI sono sempre quadrate 1:1, di qualità media.
 DIMENSIONE_IMMAGINE = "1024x1024"
 QUALITA_IMMAGINE = "medium"
 FORMATI_IMMAGINE = {"PNG": "image/png", "JPEG": "image/jpeg"}
@@ -101,7 +101,7 @@ _FILTRO = ("content_policy", "moderation_blocked", "safety system")
 
 @lru_cache
 def _prompt(nome: str) -> str:
-    """Il testo di ``prompts/<nome>.md``; il nome porta la versione (``piano_v3``)."""
+    """Il testo di ``prompts/<nome>.md``; il nome porta la versione (``piano_v5``)."""
     return (CARTELLA_PROMPT / f"{nome}.md").read_text(encoding="utf-8")
 
 
@@ -115,7 +115,7 @@ def _json(valore: Any) -> str:
 
 
 def traduci_errore(errore: Exception, *, foto_id: int | None = None) -> ErroreAI:
-    """L'errore del provider come ``ErroreAI`` di R-35 (tabella di brief-ai).
+    """L'errore del provider come ``ErroreAI`` di R-35.
 
     ``foto_id`` va dato se la richiesta conteneva una sola foto: allora un
     errore di richiesta riguarda quella foto.
@@ -431,11 +431,11 @@ class AILiteLLM(AIAdapter):
             "analisi",
             self._modello_visione,
             [
-                {"role": "system", "content": _prompt("analisi_v3")},
+                {"role": "system", "content": _prompt("analisi_v4")},
                 {"role": "user", "content": contenuto},
             ],
             RispostaAnalisi,
-            versione_prompt="analisi_v3",
+            versione_prompt="analisi_v4",
             foto_id=gruppo.foto[0].id if len(gruppo.foto) == 1 else None,
         )
 
@@ -484,12 +484,12 @@ class AILiteLLM(AIAdapter):
         violazioni: Sequence[Mapping[str, Any]] | None = None,
     ) -> PianoAI:
         self.ultimo_uso = None
-        # All'AI le sole foto che i limiti ammettono (T3-33 ne passa già poche).
+        # All'AI le sole foto che i limiti ammettono (la generazione ne passa già poche).
         ammesse = {
             foto for limite in limiti.values() for foto in limite["foto_disponibili"]
         }
         richiesta: dict[str, Any] = {
-            "bottega": _del_profilo(snapshot),
+            "profilo": _del_profilo(snapshot),
             "campagna": {
                 "titolo": campagna.titolo,
                 "inizio": campagna.inizio,
@@ -530,17 +530,17 @@ class AILiteLLM(AIAdapter):
             "piano",
             self._modello_testo,
             [
-                {"role": "system", "content": _prompt("piano_v3")},
+                {"role": "system", "content": _prompt("piano_v5")},
                 {"role": "user", "content": _json(richiesta)},
             ],
             RispostaPiano,
-            versione_prompt="piano_v3",
+            versione_prompt="piano_v5",
         )
         return PianoAI(
             contenuto=risposta.model_dump(),
             provider=PROVIDER,
             modello=self._modello_testo,
-            versione_prompt="piano_v3",
+            versione_prompt="piano_v5",
         )
 
     def genera_post(
@@ -559,7 +559,7 @@ class AILiteLLM(AIAdapter):
     ) -> PostScritto:
         self.ultimo_uso = None
         richiesta: dict[str, Any] = {
-            "bottega": _del_profilo(snapshot),
+            "profilo": _del_profilo(snapshot),
             "campagna": {
                 "titolo": campagna.titolo,
                 "descrizione": campagna.descrizione,
@@ -594,11 +594,11 @@ class AILiteLLM(AIAdapter):
             "testo",
             self._modello_testo,
             [
-                {"role": "system", "content": _prompt("post_v3")},
+                {"role": "system", "content": _prompt("post_v4")},
                 {"role": "user", "content": _json(richiesta)},
             ],
             RispostaPost,
-            versione_prompt="post_v3",
+            versione_prompt="post_v4",
         )
         hashtag = [uno.strip().lstrip("#").strip() for uno in risposta.hashtag]
         return PostScritto(
@@ -606,7 +606,7 @@ class AILiteLLM(AIAdapter):
             hashtag=[uno for uno in hashtag if uno],
             provider=PROVIDER,
             modello=self._modello_testo,
-            versione_prompt="post_v3",
+            versione_prompt="post_v4",
         )
 
     def genera_immagine(self, prompt: str) -> ImmagineAI:

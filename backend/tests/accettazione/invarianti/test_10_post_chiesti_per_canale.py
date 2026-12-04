@@ -1,6 +1,6 @@
-"""§1.10 — Il piano ha, per ogni canale, esattamente i post chiesti.
+"""Costituzione §1.10 — Il piano ha, per ogni canale, esattamente i post chiesti.
 
-Attacco di §4.3: campagne con 0 foto, 1 foto, più foto che post: il numero
+Attacco del piano §4.3: campagne con 0 foto, 1 foto, più foto che post: il numero
 esatto di post per canale, quelli che le foto non coprono con un'immagine AI.
 """
 

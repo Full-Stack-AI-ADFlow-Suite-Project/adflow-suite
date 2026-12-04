@@ -1,10 +1,10 @@
-"""Macchina a stati della campagna (T4-104, §6): gli invarianti di §1 reggono.
+"""Macchina a stati della campagna (piano §6): gli invarianti della costituzione §1 reggono.
 
 Le sequenze casuali di `hypothesis` provano le transizioni della campagna con i
 suoi invarianti: lo stato resta tra quelli ammessi, una campagna attiva non ha
 post da approvare, una respinta ha tutti i post scartati, il numero dei post
 non cala mai. Si salta se `hypothesis` non è installato
-(requirements-accettazione.txt). Per la corsa lunga:
+(requirements-dev.txt). Per la corsa lunga:
 `pytest --hypothesis-profile=accettazione` (10 000 sequenze).
 """
 
@@ -179,7 +179,7 @@ class MacchinaCampagna(RuleBasedStateMachine):
 
 
 def test_macchina_campagna(db, utente_di_prova):
-    """Sequenze casuali di transizioni della campagna, con gli invarianti (T4-104)."""
+    """Sequenze casuali di transizioni della campagna, con gli invarianti."""
     MacchinaCampagna.db = db
     MacchinaCampagna.operatore = utente_di_prova("operatore")
     run_state_machine_as_test(

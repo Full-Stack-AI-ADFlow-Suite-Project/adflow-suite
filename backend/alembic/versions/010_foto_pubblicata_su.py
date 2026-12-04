@@ -1,4 +1,4 @@
-"""010: dove è uscita una foto, canale per canale (T2a-01, spec R-27).
+"""010: dove è uscita una foto, canale per canale (R-27).
 
 ``foto.pubblicata_su`` è un JSON ``{canale: istante dell'ultima pubblicazione}``;
 le foto che ci sono già partono da ``{}``: mai pubblicate.

@@ -1,4 +1,4 @@
-"""Immagini AI dei post di rimpiazzo (spec R-28, R-43, R-44; brief-ai T3-34).
+"""Immagini AI dei post di rimpiazzo (R-28, R-43, R-44).
 
 Un'uscita senza foto ha un'immagine sola, la stessa su tutti i canali: la crea
 il primo dei suoi post che si scrive, gli altri la trovano già fatta. Così una
@@ -61,7 +61,7 @@ def senza_dicitura(testo: str) -> str:
 
 
 def stile_delle_foto(db: Session, campagna_id: int) -> str | None:
-    """Ciò che le descrizioni delle foto vere dicono di luce, sfondi e colori (T3-920).
+    """Ciò che le descrizioni delle foto vere dicono di luce, sfondi e colori.
 
     Al massimo 400 caratteri; ``None`` se la campagna non ha foto vere
     analizzate. Le immagini AI restano fuori: lo stile è quello delle foto
@@ -81,7 +81,7 @@ def stile_delle_foto(db: Session, campagna_id: int) -> str | None:
 
 
 def scena_dell_uscita(db: Session, uscita: Any) -> dict[str, Any] | None:
-    """La scena dell'uscita dal piano corrente, se c'è e è ben formata (T3-910).
+    """La scena dell'uscita dal piano corrente, se c'è e è ben formata.
 
     La scena sta dentro ``piano.contenuto``, accanto ai post dell'uscita:
     nessuna colonna nuova. Una scena mancante, malformata o con
@@ -107,6 +107,29 @@ def scena_dell_uscita(db: Session, uscita: Any) -> dict[str, Any] | None:
             return None
         return scena
     return None
+
+
+def contesto_della_campagna(db: Session, campagna_id: int) -> dict[str, Any] | None:
+    """Il contesto visivo del piano corrente, se c'è ed è ben formato (ADR-125).
+
+    Dice che attività è e che cosa si fotografa in essa; sta dentro
+    ``piano.contenuto`` come le scene. Un piano senza contesto (scritto prima
+    di ADR-125) o con un contesto malformato vale ``None``: il prompt ricava
+    l'attività dal profilo.
+    """
+    piano = service.piano_corrente(db, campagna_id)
+    if piano is None or not isinstance(piano.contenuto, dict):
+        return None
+    contesto = piano.contenuto.get("contesto_visivo")
+    if not isinstance(contesto, dict):
+        return None
+    for campo in ("attivita", "mondo_visivo"):
+        valore = contesto.get(campo)
+        if not isinstance(valore, str) or not valore.strip():
+            return None
+    if not isinstance(contesto.get("da_non_mostrare", ""), str):
+        return None
+    return contesto
 
 
 def blocco_immagine_non_creata(errore: str) -> dict[str, str]:
@@ -148,7 +171,7 @@ def descrizione_immagine(db: Session, campagna: Any, post: Post, tema: str) -> s
 
     Va a chi scrive il testo, che non vede l'immagine ma deve richiamarla. È lo
     stesso prompt della generazione, con la scena, la campagna e lo stile delle
-    foto vere (T3-920).
+    foto vere.
     """
     snapshot = campagna.profilo_snapshot
     snapshot = snapshot if isinstance(snapshot, dict) else {}
@@ -159,11 +182,12 @@ def descrizione_immagine(db: Session, campagna: Any, post: Post, tema: str) -> s
         campagna=_campagna_immagine(campagna),
         scena=_scena_del_post(db, post),
         stile=stile_delle_foto(db, campagna.id),
+        contesto=contesto_della_campagna(db, campagna.id),
     )
 
 
 def _campagna_immagine(campagna: Any) -> dict[str, str]:
-    """Titolo, descrizione e obiettivo della campagna per il prompt (T3-920)."""
+    """Titolo, descrizione e obiettivo della campagna per il prompt."""
     return {
         "titolo": campagna.titolo or "",
         "descrizione": campagna.descrizione or "",
@@ -203,6 +227,7 @@ def immagine_del_post(
     scena = _scena_del_post(db, post)
     stile = stile_delle_foto(db, campagna.id)
     dati_campagna = _campagna_immagine(campagna)
+    contesto = contesto_della_campagna(db, campagna.id)
 
     ultimo: ErroreAI | None = None
     for semplice in (False, True):
@@ -214,6 +239,7 @@ def immagine_del_post(
             campagna=dati_campagna,
             scena=scena,
             stile=stile,
+            contesto=contesto,
         )
         try:
             with service.contesto_chiamata_ai(
@@ -261,6 +287,7 @@ def immagine_rigenerata(
     scena = _scena_del_post(db, post)
     stile = stile_delle_foto(db, campagna.id)
     dati_campagna = _campagna_immagine(campagna)
+    contesto = contesto_della_campagna(db, campagna.id)
 
     ultimo: ErroreAI | None = None
     for semplice in (False, True):
@@ -274,6 +301,7 @@ def immagine_rigenerata(
             campagna=dati_campagna,
             scena=scena,
             stile=stile,
+            contesto=contesto,
         )
         try:
             with service.contesto_chiamata_ai(
@@ -318,7 +346,11 @@ def _salva(
     with Image.open(BytesIO(immagine.contenuto)) as aperta:
         larghezza, altezza = aperta.size
     archivio = ottieni_archivio()
-    file = archivio.salva(immagine.contenuto, ESTENSIONI[immagine.mime])
+    file = archivio.salva(
+        immagine.contenuto,
+        ESTENSIONI[immagine.mime],
+        f"{campagne.prefisso_file(db, campagna_id)} ai",
+    )
     try:
         foto = campagne.aggiungi_foto(
             db, campagna_id, ORIGINE, file, immagine.mime, larghezza, altezza

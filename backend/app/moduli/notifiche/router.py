@@ -1,4 +1,4 @@
-# Congelato per l'MVP, ADR-114: non estendere.
+# Congelato: attivo ma fermo al perimetro dell'MVP, non si estende (docs/roadmap.md).
 """Endpoint del modulo notifiche: chiamano service.py, senza logica di business."""
 
 from fastapi import APIRouter

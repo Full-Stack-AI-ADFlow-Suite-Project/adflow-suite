@@ -1,5 +1,5 @@
 /**
- * Barra di avanzamento della campagna (brief-richieste §1.1, T3-915).
+ * Barra di avanzamento della campagna.
  * Mostra i 5 passi: Inviata → Preparazione → Revisione → Pubblicazione → Conclusa.
  * inviata accende il passo 1, in_generazione il 2, in_revisione il 3, attiva il 4, conclusa il 5.
  * generazione_fallita mostra il passo 2 in errore; sospesa il passo 4 in pausa;

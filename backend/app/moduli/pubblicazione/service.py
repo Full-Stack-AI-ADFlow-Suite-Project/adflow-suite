@@ -1,5 +1,6 @@
 """Logica del modulo pubblicazione: l'unica parte che gli altri moduli possono importare."""
 
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -8,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.adapters.social import ottieni_social
 from app.adapters.social.base import EsitoPubblicazione
-from app.core.errori import DatiNonValidi, NonTrovato
+from app.core.errori import DatiNonValidi, NonTrovato, StatoNonValido
 from app.moduli.artigiani import service as artigiani
 from app.moduli.campagne import service as campagne
 from app.moduli.contenuti import service as contenuti
@@ -17,7 +18,7 @@ from app.moduli.notifiche import service as notifiche
 from .models import Pubblicazione
 
 # Dopo questo numero di tentativi un errore temporaneo diventa fallimento
-# (spec §2.4: "errori temporanei ritentati", CA-38).
+# (prodotto §2.4: "errori temporanei ritentati", CA-38).
 TENTATIVI_MAX = 3
 
 
@@ -56,7 +57,7 @@ class RichiestaSocial:
 
 
 def prepara_tentativi(db: Session, adesso: datetime) -> list[int]:
-    """Prima fase: registra i tentativi dei post dovuti e ne torna gli id.
+    """Prima fase del tick: registra i tentativi dei post dovuti e ne torna gli id.
 
     Il chiamante fa commit subito dopo (constitution §2.6): da qui in poi il
     tentativo esiste nel database, qualunque cosa succeda al processo.
@@ -65,8 +66,82 @@ def prepara_tentativi(db: Session, adesso: datetime) -> list[int]:
     il post diventa ``fallito`` e **non si richiama il social** (RL-025,
     ADR-121: meglio un post non uscito che uscito due volte).
     """
+    return _prepara(db, contenuti.post_dovuti(db, adesso), adesso)
+
+
+def post_da_pubblicare_subito(
+    db: Session, campagna_id: int, canali: Collection[str]
+) -> list:
+    """I post ``approvato`` della campagna su quei canali, qualunque sia la data.
+
+    Servono alla presentazione (``app.cli pubblica-campagna``): escono subito,
+    senza aspettare la loro data. La campagna deve essere ``attiva``, come per
+    il tick; gli altri canali e le altre campagne non si toccano.
+
+    Raises:
+        NonTrovato: la campagna non esiste.
+        StatoNonValido: la campagna non è ``attiva``.
+        DatiNonValidi: nessun canale indicato.
+    """
+    if not canali:
+        raise DatiNonValidi("Indica almeno un canale.")
+    campagna = campagne.campagna(db, campagna_id)
+    if campagna.stato != "attiva":
+        raise StatoNonValido(
+            f"La campagna {campagna_id} non è attiva (stato: {campagna.stato}): "
+            "si pubblica solo una campagna approvata."
+        )
+    return [
+        post
+        for post in contenuti.post_della_campagna(db, campagna_id)
+        if post.stato == "approvato" and post.canale in canali
+    ]
+
+
+def campagne_da_pubblicare_subito(db: Session, canali: Collection[str]) -> list[int]:
+    """Gli id delle campagne ``attiva`` con post ``approvato`` su quei canali.
+
+    Per ``app.cli pubblica-tutte``: le campagne già uscite del tutto (o con i
+    post solo su altri canali) non ci sono. In ordine di id.
+
+    Raises:
+        DatiNonValidi: nessun canale indicato.
+    """
+    if not canali:
+        raise DatiNonValidi("Indica almeno un canale.")
+    return sorted(
+        campagna.id
+        for campagna in campagne.campagne_in_stato(db, ["attiva"])
+        if post_da_pubblicare_subito(db, campagna.id, canali)
+    )
+
+
+def prepara_tentativi_subito(
+    db: Session, campagna_id: int, canali: Collection[str], adesso: datetime
+) -> list[int]:
+    """Prima fase della pubblicazione subito: come ``prepara_tentativi``, ma sui
+    post di ``post_da_pubblicare_subito`` invece che su quelli dovuti.
+
+    Le date registrate sono quelle vere (``adesso``); la data prevista del post
+    non cambia. Il chiamante fa commit subito dopo, come per il tick.
+    """
+    return _prepara(db, post_da_pubblicare_subito(db, campagna_id, canali), adesso)
+
+
+def ultimo_tentativo(db: Session, post_id: int) -> Pubblicazione | None:
+    """L'ultimo tentativo di pubblicazione del post, ``None`` se non ce n'è."""
+    return db.scalar(
+        select(Pubblicazione)
+        .where(Pubblicazione.post_id == post_id)
+        .order_by(Pubblicazione.n_tentativo.desc(), Pubblicazione.id.desc())
+        .limit(1)
+    )
+
+
+def _prepara(db: Session, posts, adesso: datetime) -> list[int]:
+    """Registra un tentativo per ogni post da pubblicare e ne torna gli id."""
     ids: list[int] = []
-    for post in contenuti.post_dovuti(db, adesso):
+    for post in posts:
         gia_ok = db.scalar(
             select(Pubblicazione.id)
             .where(Pubblicazione.post_id == post.id, Pubblicazione.stato == "ok")
@@ -129,10 +204,11 @@ def avvia_chiamata(
         return None
 
     try:
-        # Congelato per l'MVP, ADR-114: non estendere. Nell'MVP un post ha
-        # una foto sola; la pubblicazione con più foto (caroselli, A8) resta.
-        # Byte della foto sistemata per il canale (R-42, T3-21) e suo
-        # indirizzo pubblico firmato (T3-23): li usa l'adattatore Meta.
+        # Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
+        # Nell'MVP un post ha una foto sola; la pubblicazione con più foto
+        # (caroselli, A8) resta.
+        # Byte della foto sistemata per il canale (R-42) e suo
+        # indirizzo pubblico firmato: li usa l'adattatore Meta.
         byte_foto = [
             campagne.foto_sistemata(db, legame.foto_id, canale=post.canale)[0]
             for legame in versione.legami_foto
@@ -222,10 +298,7 @@ def chiudi_campagne(db: Session, adesso: datetime) -> None:
             campagne.cambia_stato(db, campagna, "conclusa", ora=adesso)
 
 
-def pubblica_dovuti(
-    db: Session,
-    adesso: datetime,
-) -> None:
+def pubblica_dovuti(db: Session, adesso: datetime) -> None:
     """Pubblica sui social tutti i post approvati con data raggiunta, in una sessione sola.
 
     Compone le fasi senza commit, come i service (constitution §2.6): serve ai
@@ -235,7 +308,7 @@ def pubblica_dovuti(
     1. ``prepara_tentativi`` · 2. per ogni tentativo ``avvia_chiamata``,
     ``chiama_social``, ``registra_esito`` · 3. ``chiudi_campagne``.
 
-    Riceve ``adesso`` come argomento (plan §7, ``core/orologio.py``).
+    Riceve ``adesso`` come argomento (architettura §7, ``core/orologio.py``).
     """
     for tentativo_id in prepara_tentativi(db, adesso):
         richiesta = avvia_chiamata(db, tentativo_id, adesso)

@@ -14,6 +14,7 @@ if not logger.handlers:
 
 
 def id_richiesta(request) -> str:
+    """L'id della richiesta generato dal server; lo crea se manca."""
     valore = getattr(request.state, "request_id", None)
     if valore is None:
         valore = uuid4().hex
@@ -22,6 +23,11 @@ def id_richiesta(request) -> str:
 
 
 def registra(event_type: str, request_id: str) -> None:
+    """Scrive un evento di sicurezza come riga JSON su ``adflow.sicurezza``.
+
+    Solo tipo, esito, ora e id della richiesta: mai corpo, URL, IP, email,
+    password, token o cookie. Un guasto del log non cambia la risposta.
+    """
     try:
         logger.info(
             json.dumps(
@@ -41,6 +47,12 @@ def registra(event_type: str, request_id: str) -> None:
 
 
 class CorrelazioneRichieste:
+    """Middleware ASGI: un id nuovo per ogni richiesta HTTP.
+
+    L'id va in ``request.state.request_id`` e nell'intestazione
+    ``X-Request-ID`` della risposta, al posto di quella del client.
+    """
+
     def __init__(self, app):
         self.app = app
 

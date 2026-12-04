@@ -1,7 +1,7 @@
-"""Interventi dell'operatore sul singolo post (spec §3, plan §3).
+"""Interventi dell'operatore sul singolo post (prodotto §3, architettura §3).
 
 Gli endpoint di ``router.py`` chiamano queste funzioni: stati e versioni del
-post e intervento in corso sono di ``contenuti`` (plan §6), la decisione è di
+post e intervento in corso sono di ``contenuti`` (architettura §6), la decisione è di
 ``campagne`` e il job ``rigenera_post`` si accoda per nome. Regole: R-03, R-16
 (solo in ``in_revisione``; in attiva o sospesa solo la riprogrammazione),
 R-30, R-31, R-34, R-36.
@@ -31,7 +31,7 @@ MODALITA_RIGENERAZIONE = {
 
 
 def _approva_se_approvata(db: Session, versione, utente: accesso.Utente) -> None:
-    """Dopo l'approvazione la versione dell'operatore nasce approvata (spec R-16)."""
+    """Dopo l'approvazione la versione dell'operatore nasce approvata (R-16)."""
     campagna = campagne.campagna(db, versione.post.campagna_id)
     if campagna.stato in ("attiva", "sospesa"):
         db.add(
@@ -121,13 +121,20 @@ def sposta(
     """Sposta il post a un'altra data e ora, con la decisione ``riprogrammato`` (R-36, CA-72).
 
     I controlli (``sposta`` ammesso, data nel periodo e dopo il margine, data
-    diversa) sono in ``contenuti.sposta_post()``. La nota dice da quando a quando.
+    diversa) sono in ``contenuti.sposta_post()``. La nota dice da quando a quando,
+    e quali altri post della stessa uscita sono andati con lui nello stesso giorno.
     """
-    post, prima = contenuti.sposta_post(db, post_id, data_ora, adesso)
+    post, prima, seguiti = contenuti.sposta_post(db, post_id, data_ora, adesso)
     nota = (
         f"Spostato dal {prima.astimezone(ROMA).strftime(FORMATO_DATA)} "
         f"al {post.data_ora.astimezone(ROMA).strftime(FORMATO_DATA)}"
     )
+    for altro, era in seguiti:
+        nota += (
+            f"; con lui il post su {altro.canale}, dal "
+            f"{era.astimezone(ROMA).strftime(FORMATO_DATA)} al "
+            f"{altro.data_ora.astimezone(ROMA).strftime(FORMATO_DATA)}"
+        )
     campagne.registra_decisione(
         db,
         campagne.campagna(db, post.campagna_id),
@@ -166,7 +173,7 @@ def annulla(db: Session, post_id: int, utente_id: int, nota: str, adesso: dateti
     return post
 
 
-# Congelato per l'MVP, ADR-114: non estendere.
+# Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
 def controllato(
     db: Session, post_id: int, utente_id: int, valore: bool, adesso: datetime
 ):

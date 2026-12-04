@@ -1,4 +1,4 @@
-# Congelato per l'MVP, ADR-114: non estendere.
+# Congelato: attivo ma fermo al perimetro dell'MVP, non si estende (docs/roadmap.md).
 """Implementazione finta dell'adattatore email per sviluppo e test."""
 
 from .base import Email, EmailAdapter, ErroreInvio

@@ -21,7 +21,7 @@ from app.moduli.contenuti.service import (
 from tests.moduli.campagne.fabbrica import campagna_attiva, campagna_in_revisione
 from tests.moduli.contenuti.fabbrica import post_approvato, post_da_approvare
 
-# Le transizioni di plan §2, scritte qui una seconda volta apposta.
+# Le transizioni di architettura §2, scritte qui una seconda volta apposta.
 AMMESSE = {
     ("da_approvare", "approvato"),
     ("approvato", "pubblicato"),

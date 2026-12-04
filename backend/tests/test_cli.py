@@ -2,17 +2,17 @@
 import json
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 from PIL import Image
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app import cli
+from app import cli, worker
 from app.adapters.archivio import ArchivioFinto, usa_archivio
+from app.core.coda import app as coda_app
 from app.core.errori import DatiNonValidi, StatoNonValido
 from app.core.security import verifica_password
 from app.moduli.accesso.models import Utente
@@ -23,6 +23,14 @@ from app.moduli.campagne.domain import BOZZA
 from app.moduli.campagne.models import Campagna
 from app.moduli.campagne.service import foto_della_campagna
 from tests.moduli.accesso.fabbrica import utente
+from tests.moduli.artigiani.fabbrica import account_social
+from tests.moduli.campagne.fabbrica import campagna_attiva, campagna_in_revisione
+from tests.moduli.contenuti.fabbrica import post_approvato
+from tests.moduli.pubblicazione.test_service import (  # noqa: F401 (fixture)
+    _archivia_foto,
+    archivio,
+    social,
+)
 
 PASSWORD = "PasswordDelSeed!2026"
 
@@ -170,7 +178,7 @@ def test_password_non_confermata(monkeypatch: pytest.MonkeyPatch) -> None:
         cli.main(["seed"])
 
 
-# --- demo (T3-06) -----------------------------------------------------------
+# --- demo -----------------------------------------------------------
 
 ORA_DEMO = datetime(2030, 1, 10, 9, 0, tzinfo=timezone.utc)
 
@@ -184,7 +192,7 @@ def cartella_demo(tmp_path: Path) -> Iterator[Path]:
     """Tre foto valide, una troppo piccola e un file che non è un'immagine."""
     for nome in ("a.jpg", "c.jpg", "e.jpg"):
         _jpeg(tmp_path / nome, 1200)
-    _jpeg(tmp_path / "b-piccola.jpg", 800)
+    _jpeg(tmp_path / "b-piccola.jpg", 400)
     (tmp_path / "d-nota.txt").write_text("non è una foto")
     with usa_archivio(ArchivioFinto()):
         yield tmp_path
@@ -298,32 +306,236 @@ def test_comando_demo(
     assert PASSWORD not in uscita
 
 
-@pytest.mark.parametrize(
-    ("esiti", "codice"), [(["pubblicato"] * 2, 0), (["pubblicato", "fallito"], 1)]
-)
-def test_comando_pubblica_ora(
+# --- pubblica-campagna -------------------------------------------------------
+
+FUTURO = datetime(2030, 1, 9, 12, tzinfo=timezone.utc)
+
+
+@pytest.fixture
+def worker_sul_db_di_test(
+    db: Session, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[None]:
+    """Il worker lavora sulla sessione del test e gira quando la CLI aspetta."""
+
+    @contextmanager
+    def transazione() -> Iterator[Session]:
+        try:
+            yield db
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+
+    monkeypatch.setattr(worker, "transazione", transazione)
+    monkeypatch.setattr(coda_app.periodic_registry, "periodic_tasks", {})
+    yield
+
+
+def _worker_acceso(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Ogni pausa dell'attesa è un giro del worker, come se fosse acceso."""
+    monkeypatch.setattr(
+        cli.time,
+        "sleep",
+        lambda _secondi: coda_app.run_worker(
+            wait=False, install_signal_handlers=False, listen_notify=False
+        ),
+    )
+
+
+def _campagna_con_due_canali(db: Session, archivio: ArchivioFinto, con_foto=True):
+    campagna = campagna_attiva(db)
+    account_social(db, db.get(ProfiloBottega, campagna.profilo_id))
+    su_facebook = post_approvato(
+        db, campagna_id=campagna.id, data_ora=FUTURO, canale="facebook"
+    )
+    su_instagram = post_approvato(
+        db, campagna_id=campagna.id, data_ora=FUTURO, canale="instagram"
+    )
+    if con_foto:
+        _archivia_foto(db, archivio, campagna.id)
+    db.commit()
+    return campagna, su_facebook, su_instagram
+
+
+def test_pubblica_campagna_accoda_e_riporta_l_esito(
+    db: Session,
+    coda,
     cli_sul_db_di_test: None,
+    worker_sul_db_di_test: None,
+    social,
+    archivio,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
-    esiti: list[str],
-    codice: int,
 ) -> None:
-    ora = datetime(2026, 10, 28, 12, tzinfo=timezone.utc)
-    posts = [SimpleNamespace(stato="approvato") for _ in esiti]
-    chiamate: list[datetime] = []
+    campagna, su_facebook, su_instagram = _campagna_con_due_canali(db, archivio)
+    _worker_acceso(monkeypatch)
 
-    def pubblica(_db: Session, adesso: datetime) -> None:
-        chiamate.append(adesso)
-        for post, esito in zip(posts, esiti):
-            post.stato = esito
+    codice = cli.main(
+        ["pubblica-campagna", "--campagna", str(campagna.id), "--canale", "facebook"]
+    )
 
-    monkeypatch.setattr(cli, "adesso", lambda: ora)
-    monkeypatch.setattr(cli, "post_dovuti", lambda _db, _ora: posts)
-    monkeypatch.setattr(cli, "pubblica_dovuti", pubblica)
+    uscita = capsys.readouterr().out
+    assert codice == 0
+    assert f"Campagna {campagna.id}: 1 post da pubblicare subito su facebook." in uscita
+    assert f"post {su_facebook.id} (facebook): pubblicato, id " in uscita
+    assert "Pubblicati 1 post su 1." in uscita
+    [job] = coda.jobs.values()
+    assert (job["task_name"], job["status"]) == ("pubblica_campagna", "succeeded")
+    db.expire_all()
+    assert (su_facebook.stato, su_instagram.stato) == ("pubblicato", "approvato")
+    assert su_facebook.data_ora == FUTURO
+    assert [p["canale"] for p in social.pubblicazioni] == ["facebook"]
 
-    assert cli.main(["pubblica-ora"]) == codice
 
-    # Tutti i post approvati, anche quelli con la data lontana.
-    assert chiamate[0] - ora > timedelta(days=365)
-    pubblicati = esiti.count("pubblicato")
-    assert f"Pubblicati {pubblicati} post su 2." in capsys.readouterr().out
+def test_pubblica_campagna_con_post_fallito_esce_con_1(
+    db: Session,
+    cli_sul_db_di_test: None,
+    worker_sul_db_di_test: None,
+    social,
+    archivio,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Senza il file della foto il post non esce: il comando lo dice e torna 1."""
+    campagna, su_facebook, _ = _campagna_con_due_canali(db, archivio, con_foto=False)
+    _worker_acceso(monkeypatch)
+
+    codice = cli.main(
+        ["pubblica-campagna", "--campagna", str(campagna.id), "--canale", "facebook"]
+    )
+
+    uscita = capsys.readouterr().out
+    assert codice == 1
+    assert f"post {su_facebook.id} (facebook): fallito: File della foto" in uscita
+    assert "Pubblicati 0 post su 1." in uscita
+    assert social.pubblicazioni == []
+
+
+def test_pubblica_campagna_a_worker_spento_annulla_il_lavoro(
+    db: Session,
+    coda,
+    cli_sul_db_di_test: None,
+    social,
+    archivio,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Il lavoro non resta in coda a pubblicare più tardi, a sorpresa."""
+    campagna, su_facebook, _ = _campagna_con_due_canali(db, archivio)
+
+    assert cli.esegui_pubblica_campagna(campagna.id, ["facebook"], attesa=0) == 1
+
+    [job] = coda.jobs.values()
+    assert job["status"] == "cancelled"
+    assert "annullato, nessun post è uscito" in capsys.readouterr().err
+    db.expire_all()
+    assert su_facebook.stato == "approvato"
+    assert social.pubblicazioni == []
+
+
+def test_pubblica_campagna_senza_post_da_pubblicare_non_accoda(
+    db: Session, coda, cli_sul_db_di_test: None, capsys: pytest.CaptureFixture[str]
+) -> None:
+    campagna = campagna_attiva(db)
+    post_approvato(db, campagna_id=campagna.id, data_ora=FUTURO, canale="instagram")
+
+    codice = cli.main(
+        ["pubblica-campagna", "--campagna", str(campagna.id), "--canale", "facebook"]
+    )
+
+    assert codice == 1
+    assert "Nessun post approvato da pubblicare su facebook" in capsys.readouterr().out
+    assert coda.jobs == {}
+
+
+def test_pubblica_campagna_non_attiva_si_ferma_prima_della_coda(
+    db: Session, coda, cli_sul_db_di_test: None, capsys: pytest.CaptureFixture[str]
+) -> None:
+    campagna = campagna_in_revisione(db)
+
+    codice = cli.main(
+        ["pubblica-campagna", "--campagna", str(campagna.id), "--canale", "facebook"]
+    )
+
+    assert codice == 1
+    assert "non è attiva" in capsys.readouterr().err
+    assert coda.jobs == {}
+
+
+def test_pubblica_tutte_pubblica_ogni_campagna_attiva_da_pubblicare(
+    db: Session,
+    coda,
+    cli_sul_db_di_test: None,
+    worker_sul_db_di_test: None,
+    social,
+    archivio,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    prima, fb_prima, ig_prima = _campagna_con_due_canali(db, archivio)
+    seconda, fb_seconda, _ = _campagna_con_due_canali(db, archivio)
+    in_revisione = campagna_in_revisione(db)
+    fuori = post_approvato(
+        db, campagna_id=in_revisione.id, data_ora=FUTURO, canale="facebook"
+    )
+    db.commit()
+    _worker_acceso(monkeypatch)
+
+    codice = cli.main(["pubblica-tutte", "--canale", "facebook"])
+
+    uscita = capsys.readouterr().out
+    assert codice == 0
+    assert "2 campagne attive, 2 post da pubblicare subito." in uscita
+    assert f"post {fb_prima.id} (facebook): pubblicato" in uscita
+    assert f"post {fb_seconda.id} (facebook): pubblicato" in uscita
+    assert "Pubblicati 2 post su 2." in uscita
+    assert sorted(job["args"]["campagna_id"] for job in coda.jobs.values()) == [
+        prima.id,
+        seconda.id,
+    ]
+    assert {job["status"] for job in coda.jobs.values()} == {"succeeded"}
+    db.expire_all()
+    assert (fb_prima.stato, fb_seconda.stato) == ("pubblicato", "pubblicato")
+    assert (ig_prima.stato, fuori.stato) == ("approvato", "approvato")
+    assert [p["canale"] for p in social.pubblicazioni] == ["facebook", "facebook"]
+
+    # Rilanciato: è già uscito tutto, non c'è niente da accodare.
+    assert cli.main(["pubblica-tutte", "--canale", "facebook"]) == 1
+    assert "Nessuna campagna attiva con post approvati" in capsys.readouterr().out
+    assert len(coda.jobs) == 2
+
+
+def test_pubblica_tutte_a_worker_spento_annulla_tutti_i_lavori(
+    db: Session,
+    coda,
+    cli_sul_db_di_test: None,
+    social,
+    archivio,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _campagna_con_due_canali(db, archivio)
+    _campagna_con_due_canali(db, archivio)
+
+    assert cli.esegui_pubblica_tutte(["facebook"], attesa=0) == 1
+
+    assert [job["status"] for job in coda.jobs.values()] == ["cancelled"] * 2
+    errori = capsys.readouterr().err
+    assert errori.count("annullato, nessun post è uscito") == 1
+    assert social.pubblicazioni == []
+
+
+@pytest.mark.parametrize(
+    "argomenti",
+    [
+        ["pubblica-tutte"],
+        ["pubblica-tutte", "--canale", "tiktok"],
+        ["pubblica-campagna", "--campagna", "1"],
+        ["pubblica-campagna", "--campagna", "1", "--canale", "tiktok"],
+        ["pubblica-campagna", "--canale", "facebook"],
+        ["pubblica-ora"],
+    ],
+)
+def test_pubblica_campagna_vuole_campagna_e_canale(
+    cli_sul_db_di_test: None, argomenti: list[str]
+) -> None:
+    with pytest.raises(SystemExit):
+        cli.main(argomenti)

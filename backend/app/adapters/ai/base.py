@@ -1,16 +1,20 @@
-"""Interfaccia dell'adattatore AI (plan §5, spec §2.2).
+"""Interfaccia dell'adattatore AI (architettura §5, prodotto §2.2).
 
 L'adattatore non conosce i moduli: riceve e restituisce dati semplici. Il
 piano ha la forma che ``contenuti`` controlla (``piano.contenuto``):
 
     {"strategia": "...",
+     "contesto_visivo": {"attivita": "...", "mondo_visivo": "...",
+                         "da_non_mostrare": "..."},
      "uscite": [{"numero": 1, "tema": "...", "gruppo_id": 3,
                  "post": [{"canale": "facebook", "formato": "singola",
                            "foto": [12], "riempitivo": null,
                            "data_ora": "2030-01-07T10:00:00+01:00"}]}]}
 
 ``riempitivo`` è vuoto (un post con la sua foto) o ``"immagine_ai"`` (senza
-foto: la sua immagine nasce dopo il piano, R-28).
+foto: la sua immagine nasce dopo il piano, R-28). ``contesto_visivo`` (ADR-125)
+dice che attività è e che cosa si fotografa in essa: è ``null`` se nessuna uscita
+ha un'immagine AI; ogni uscita con immagine AI ha anche la sua ``scena``.
 """
 
 from abc import ABC, abstractmethod
@@ -132,7 +136,7 @@ class ImmagineAI:
 
 @dataclass
 class UsoAI:
-    """Che cosa è costata una chiamata (spec R-44).
+    """Che cosa è costata una chiamata (R-44).
 
     ``immagini`` conta le immagini create; i token sono vuoti se il provider
     non li dice. ``costo_usd`` è 0 se il prezzo del modello non si conosce, e
@@ -220,7 +224,7 @@ class AIAdapter(ABC):
             orari_occupati: i post già in programma delle altre campagne della
                 bottega che cadono nel periodo (``{"canale", "data_ora"}``):
                 il piano non mette un post nella stessa ora dello stesso
-                canale (R-12, T3-922). Il controllo non lo verifica.
+                canale (R-12). Il controllo non lo verifica.
             piano_precedente, violazioni: nelle riscritture, il piano che non
                 ha passato il controllo e le regole che non rispettava (R-09).
         """

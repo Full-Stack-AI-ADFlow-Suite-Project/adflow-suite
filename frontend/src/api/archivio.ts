@@ -1,5 +1,5 @@
 /**
- * Modulo archivio della bottega (plan §3, spec R-13, R-27).
+ * Modulo archivio della bottega (architettura §3, R-13, R-27).
  * Gestisce l'archivio permanente della bottega.
  */
 import { ApiErrore, leggiDettaglio, richiesta } from "./http";

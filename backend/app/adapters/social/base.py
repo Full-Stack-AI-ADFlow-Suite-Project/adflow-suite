@@ -1,4 +1,4 @@
-"""Interfaccia dell'adattatore social (plan §5)."""
+"""Interfaccia dell'adattatore social (architettura §5)."""
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -47,11 +47,11 @@ class SocialAdapter(ABC):
             testo: testo del post.
             hashtag: hashtag del post, senza il simbolo ``#``.
             foto: contenuto dei file delle foto (già sistemate per il canale,
-                spec R-42), almeno una, nell'ordine in cui devono uscire.
+                R-42), almeno una, nell'ordine in cui devono uscire.
                 Servono alle piattaforme che accettano l'upload, come Facebook.
             url_foto: indirizzi pubblici delle stesse foto, nello stesso
                 ordine. Servono alle piattaforme che scaricano la foto da
-                un URL, come Instagram (T3-23).
+                un URL, come Instagram.
 
         Returns:
             ``EsitoPubblicazione`` con il risultato del tentativo.

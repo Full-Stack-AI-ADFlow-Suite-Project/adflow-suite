@@ -1,4 +1,4 @@
-"""Tabelle del modulo artigiani (plan §2)."""
+"""Tabelle del modulo artigiani (architettura §2)."""
 from datetime import datetime
 from typing import Any
 
@@ -63,7 +63,7 @@ class ProfiloBottega(Base):
 
 
 class AccountSocial(Base):
-    """Account social collegato al profilo della bottega (plan §2)."""
+    """Account social collegato al profilo della bottega (architettura §2)."""
 
     __tablename__ = "account_social"
     __table_args__ = (

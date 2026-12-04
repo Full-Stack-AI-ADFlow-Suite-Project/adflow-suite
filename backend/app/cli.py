@@ -8,28 +8,35 @@ Da ``backend/``::
     python -m app.cli prova-ai --campagna ID
     python -m app.cli prova-prompt --da-campagna ID
     python -m app.cli demo --foto CARTELLA [--quante N]
-    python -m app.cli pubblica-ora
+    python -m app.cli pubblica-campagna --campagna ID --canale facebook
+    python -m app.cli pubblica-tutte --canale facebook
 
 La password si chiede a terminale: non passa dagli argomenti né finisce in git.
 
 ``prova-ai`` genera una campagna `inviata` con il provider scelto in
 ``backend/.env`` (``AI_PROVIDER=litellm`` per quello vero) e stampa cosa ha
-fatto e speso l'AI: è la prova su 10 post di T3-32, da ripetere per ogni modello.
+fatto e speso l'AI: è la prova su 10 post, da ripetere per ogni modello.
 
-``prova-prompt`` (T3-925) clona una campagna di prova (stessa bottega, canali,
+``prova-prompt`` clona una campagna di prova (stessa bottega, canali,
 descrizione, durata, gruppi e foto vere), la invia e la genera come ``prova-ai``,
 poi mette a confronto il suo riepilogo con quello della campagna di partenza.
 Va lanciato a worker fermo: l'invio mette in coda anche il job di generazione.
 
-``demo`` prepara da database vuoto i dati della demo (T3-06, percorso della demo in backend/README.md): il
+``demo`` prepara da database vuoto i dati della demo (percorso della demo in backend/README.md): il
 seed, la bottega della demo con il profilo e una campagna in bozza pronta da
 inviare, con le foto vere prese dalla cartella. Profilo e testi si cambiano con
 un ``demo.json`` nella stessa cartella. Le foto non entrano in git.
 
-``pubblica-ora`` è per le prove a mano: pubblica subito tutti i post approvati
-delle campagne attive, senza aspettare la loro data, con il provider social di
-``backend/.env`` (``SOCIAL_PROVIDER=meta`` per la pagina vera). Non prende il
-lock del tick: va lanciato a worker fermo.
+``pubblica-campagna`` è il comando della presentazione, dopo la generazione e
+l'approvazione: fa uscire subito i post approvati di una campagna attiva sui
+canali indicati, senza aspettare la loro data, con il provider social di
+``backend/.env`` (``SOCIAL_PROVIDER=meta`` per la pagina vera). Mette il lavoro
+in coda al worker, che non lo esegue mai insieme al tick, e ne aspetta l'esito: il
+worker deve essere acceso e non serve fermare niente. Le date registrate sono
+quelle vere; i post degli altri canali restano approvati per il loro turno.
+
+``pubblica-tutte`` fa lo stesso, senza id, per ogni campagna attiva che ha
+ancora post approvati su quei canali: un lavoro per campagna, uno alla volta.
 """
 
 import argparse
@@ -49,6 +56,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.adapters.archivio import ottieni_archivio
+from app.core.coda import PUBBLICA_CAMPAGNA, accoda
+from app.core.coda import app as coda_app
 from app.core.config import leggi_impostazioni
 from app.core.db import transazione
 from app.core.errori import DatiNonValidi, ErroreDominio, StatoNonValido
@@ -56,6 +65,7 @@ from app.core.orologio import ROMA, adesso
 from app.core.security import hash_password
 from app.moduli.accesso.models import Utente
 from app.moduli.accesso.service import crea_utente, cambia_password
+from app.moduli.artigiani.domain import CANALI
 from app.moduli.artigiani.models import ProfiloBottega, AccountSocial
 from app.moduli.artigiani.profilo_schemas import ProfiloScrittura
 from app.moduli.artigiani.service import post_a_settimana, salva_profilo_personale
@@ -64,8 +74,8 @@ from app.moduli.campagne.domain import INVIATA, IN_GENERAZIONE
 from app.moduli.campagne.schemas import CampagnaCrea, GruppoCrea
 from app.moduli.contenuti import generazione
 from app.moduli.contenuti.schemas import RiepilogoAI
-from app.moduli.contenuti.service import post_dovuti, riepilogo_ai_della_campagna
-from app.moduli.pubblicazione.service import pubblica_dovuti
+from app.moduli.contenuti.service import post_per_id, riepilogo_ai_della_campagna
+from app.moduli.pubblicazione import service as pubblicazione
 
 UTENTI_SEED = (
     ("artigiano@example.com", "Marta Bianchi", "artigiano"),
@@ -73,7 +83,7 @@ UTENTI_SEED = (
     ("admin@example.com", "Amministratore", "admin"),
 )
 
-# Profilo completo dell'artigiano del seed, con i valori ammessi di plan §2.
+# Profilo completo dell'artigiano del seed, con i valori ammessi di architettura §2.
 PROFILO_SEED = dict(
     nome="Ceramiche Bianchi",
     referente="Marta Bianchi",
@@ -160,7 +170,7 @@ def esegui_seed(db: Session, password: str) -> list[str]:
     return creati
 
 
-# La bottega della demo (T3-06). Profilo, campagna e descrizione del gruppo
+# La bottega della demo. Profilo, campagna e descrizione del gruppo
 # si possono sostituire con un file demo.json nella cartella delle foto:
 #   {"profilo": {...campi da cambiare...}, "campagna": {"titolo": ..., "descrizione": ...},
 #    "gruppo": "descrizione delle foto"}
@@ -209,7 +219,7 @@ def esegui_demo(
     """Seed, bottega della demo e campagna in bozza con le foto della cartella.
 
     Le foto passano per ``campagne.carica_foto()``, con i suoi controlli: quelle
-    che non li superano (formato, lato corto sotto i 1080 px, troppi pixel) si
+    che non li superano (formato, lato corto sotto i 480 px, troppi pixel) si
     scartano con il motivo. ``quante`` = None o 0 carica tutte quelle valide: i
     post che le foto non coprono hanno un'immagine AI, quanti che siano.
     La demo si prepara una volta sola, da database vuoto.
@@ -425,7 +435,7 @@ class EsitoClone:
 
 
 def clona_e_invia(db: Session, da_campagna_id: int, ora: datetime) -> EsitoClone:
-    """Copia una campagna in una bozza nuova, con le foto vere, e la invia (T3-925).
+    """Copia una campagna in una bozza nuova, con le foto vere, e la invia.
 
     Stessa bottega, canali, descrizione e durata; inizio tra 4 giorni (uno più
     dell'anticipo minimo), gruppi con la loro descrizione e le foto caricate,
@@ -486,7 +496,7 @@ def clona_e_invia(db: Session, da_campagna_id: int, ora: datetime) -> EsitoClone
 
 
 def rapporto_confronto(prima: RiepilogoAI, dopo: RiepilogoAI) -> str:
-    """Due campagne a confronto per tipo di chiamata, da riportare nella PR (T3-925)."""
+    """Due campagne a confronto per tipo di chiamata, da riportare nella PR."""
 
     def riga(riepilogo: RiepilogoAI, tipo: str):
         return next((r for r in riepilogo.per_tipo if r.tipo == tipo), None)
@@ -518,6 +528,179 @@ def rapporto_confronto(prima: RiepilogoAI, dopo: RiepilogoAI) -> str:
         f"Post con blocchi o avvisi:  {len(prima.post_segnalati)} · {len(dopo.post_segnalati)}",
     ]
     return "\n".join(righe)
+
+
+# pubblica-campagna: quanto aspettare il worker e quando ricordare di accenderlo.
+ATTESA_PUBBLICAZIONE_SECONDI = 600
+AVVISO_WORKER_SECONDI = 20
+STATI_FINALI_DEL_JOB = {"succeeded", "failed", "cancelled", "aborted"}
+
+
+def _attendi_job(job_id: int, attesa: float, pausa: float) -> str:
+    """Lo stato del job quando è finito, o quello che ha allo scadere dell'attesa."""
+    inizio = time.monotonic()
+    avvisato = False
+    while True:
+        stato = coda_app.job_manager.get_job_status(job_id).value
+        trascorsi = time.monotonic() - inizio
+        if stato in STATI_FINALI_DEL_JOB or trascorsi >= attesa:
+            return stato
+        if stato == "todo" and not avvisato and trascorsi >= AVVISO_WORKER_SECONDI:
+            print(
+                "Il worker non l'ha ancora preso: è acceso (avvia.py)? Se sta "
+                "generando una campagna, lo prende appena finisce."
+            )
+            avvisato = True
+        time.sleep(pausa)
+
+
+def esegui_pubblica_campagna(
+    campagna_id: int,
+    canali: Sequence[str],
+    attesa: float = ATTESA_PUBBLICAZIONE_SECONDI,
+    pausa: float = 1.0,
+) -> int:
+    """Accoda la pubblicazione subito della campagna, ne aspetta l'esito e lo stampa.
+
+    Torna 0 solo se il worker ha finito e ogni post scelto è ``pubblicato``.
+    Se il worker non prende il lavoro entro ``attesa`` secondi, il lavoro si
+    annulla: non resta in coda a pubblicare più tardi, a sorpresa.
+    """
+    canali = sorted(set(canali))
+    with transazione() as db:
+        scelti = _post_scelti(db, campagna_id, canali)
+    if not scelti:
+        print(
+            f"Nessun post approvato da pubblicare su {', '.join(canali)} "
+            f"nella campagna {campagna_id}."
+        )
+        return 1
+    return _pubblica_e_riporta({campagna_id: scelti}, canali, attesa, pausa)
+
+
+def esegui_pubblica_tutte(
+    canali: Sequence[str],
+    attesa: float = ATTESA_PUBBLICAZIONE_SECONDI,
+    pausa: float = 1.0,
+) -> int:
+    """Come ``esegui_pubblica_campagna``, per ogni campagna attiva con post da pubblicare.
+
+    Prende tutte le campagne approvate (``attiva``) che hanno ancora post
+    ``approvato`` su quei canali; quelle già uscite del tutto non ci sono.
+    """
+    canali = sorted(set(canali))
+    with transazione() as db:
+        scelte = {
+            campagna_id: _post_scelti(db, campagna_id, canali)
+            for campagna_id in pubblicazione.campagne_da_pubblicare_subito(db, canali)
+        }
+    if not scelte:
+        print(
+            "Nessuna campagna attiva con post approvati da pubblicare su "
+            f"{', '.join(canali)}."
+        )
+        return 1
+    totale = sum(len(post) for post in scelte.values())
+    print(f"{len(scelte)} campagne attive, {totale} post da pubblicare subito.")
+    return _pubblica_e_riporta(scelte, canali, attesa, pausa)
+
+
+def _post_scelti(
+    db: Session, campagna_id: int, canali: Sequence[str]
+) -> list[tuple[int, str, datetime]]:
+    return [
+        (post.id, post.canale, post.data_ora)
+        for post in pubblicazione.post_da_pubblicare_subito(db, campagna_id, canali)
+    ]
+
+
+def _pubblica_e_riporta(
+    scelte: dict[int, list[tuple[int, str, datetime]]],
+    canali: Sequence[str],
+    attesa: float,
+    pausa: float,
+) -> int:
+    """Un job per campagna, poi l'attesa e l'esito post per post.
+
+    Il worker li esegue uno alla volta. Se un lavoro non viene preso entro
+    ``attesa`` secondi il worker è spento: si annullano anche quelli dopo.
+    """
+    for campagna_id, scelti in scelte.items():
+        print(
+            f"Campagna {campagna_id}: {len(scelti)} post da pubblicare subito "
+            f"su {', '.join(canali)}."
+        )
+        for post_id, canale, data_ora in scelti:
+            print(
+                f"  post {post_id} ({canale}), "
+                f"previsto il {data_ora.astimezone(ROMA):%d/%m/%Y %H:%M}"
+            )
+
+    lavori = {
+        campagna_id: accoda(PUBBLICA_CAMPAGNA, campagna_id=campagna_id, canali=canali)
+        for campagna_id in scelte
+    }
+    print(f"{len(lavori)} lavori in coda: li esegue il worker, uno alla volta.")
+
+    stati: dict[int, str] = {}
+    worker_spento = False
+    for campagna_id, job_id in lavori.items():
+        stato = "todo" if worker_spento else _attendi_job(job_id, attesa, pausa)
+        if stato == "todo":
+            if coda_app.job_manager.cancel_job_by_id(job_id):
+                if not worker_spento:
+                    print(
+                        f"Il worker non ha preso il lavoro in {attesa:.0f} s: "
+                        "annullato, nessun post è uscito. Accendi il worker e "
+                        "rilancia il comando.",
+                        file=sys.stderr,
+                    )
+                worker_spento = True
+                stati[campagna_id] = "annullato"
+                continue
+            stato = _attendi_job(job_id, attesa, pausa)
+        if stato not in STATI_FINALI_DEL_JOB:
+            print(
+                f"Campagna {campagna_id}: il worker sta ancora pubblicando dopo "
+                f"{attesa:.0f} s: guarda le righe [worker] e Vedi campagna.",
+                file=sys.stderr,
+            )
+        elif stato != "succeeded":
+            print(
+                f"Campagna {campagna_id}: il lavoro è finito con stato {stato}: "
+                "guarda le righe [worker].",
+                file=sys.stderr,
+            )
+        stati[campagna_id] = stato
+
+    pubblicati = 0
+    totale = 0
+    with transazione() as db:
+        for campagna_id, scelti in scelte.items():
+            if len(scelte) > 1:
+                print(f"Campagna {campagna_id}:")
+            for post_id, canale, _ in scelti:
+                totale += 1
+                post = post_per_id(db, post_id)
+                tentativo = pubblicazione.ultimo_tentativo(db, post_id)
+                if post.stato == "pubblicato":
+                    pubblicati += 1
+                    esterno = tentativo.id_esterno if tentativo is not None else "?"
+                    print(f"  post {post_id} ({canale}): pubblicato, id {esterno}")
+                elif post.stato == "fallito":
+                    motivo = tentativo.errore if tentativo is not None else None
+                    print(
+                        f"  post {post_id} ({canale}): fallito: "
+                        f"{motivo or 'motivo non registrato'}"
+                    )
+                else:
+                    print(
+                        f"  post {post_id} ({canale}): non uscito ({post.stato}); "
+                        "se è un errore temporaneo, rilancia il comando"
+                    )
+    print(f"Pubblicati {pubblicati} post su {totale}.")
+    tutti_finiti = all(stato == "succeeded" for stato in stati.values())
+    return 0 if tutti_finiti and pubblicati == totale else 1
 
 
 def _chiedi_password(etichetta: str) -> str:
@@ -569,9 +752,30 @@ def _parser() -> argparse.ArgumentParser:
         default=None,
         help="foto da caricare (default e 0: tutte quelle valide della cartella)",
     )
-    comandi.add_parser(
-        "pubblica-ora",
-        help="pubblica subito i post approvati delle campagne attive (prove a mano)",
+    pubblica = comandi.add_parser(
+        "pubblica-campagna",
+        help="pubblica subito i post approvati di una campagna (presentazione)",
+    )
+    pubblica.add_argument(
+        "--campagna", required=True, type=int, help="id della campagna attiva"
+    )
+    pubblica.add_argument(
+        "--canale",
+        action="append",
+        required=True,
+        choices=CANALI,
+        help="canale da pubblicare (obbligatorio, si ripete per averne più d'uno)",
+    )
+    tutte = comandi.add_parser(
+        "pubblica-tutte",
+        help="pubblica subito i post approvati di tutte le campagne attive",
+    )
+    tutte.add_argument(
+        "--canale",
+        action="append",
+        required=True,
+        choices=CANALI,
+        help="canale da pubblicare (obbligatorio, si ripete per averne più d'uno)",
     )
     return parser
 
@@ -612,14 +816,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 prima = riepilogo_ai_della_campagna(db, argomenti.da_campagna)
             print("\n" + rapporto_confronto(prima, esito.riepilogo))
             return 0 if esito.errore is None else 1
-        elif argomenti.comando == "pubblica-ora":
-            ora = adesso() + timedelta(days=366)
-            with transazione() as db:
-                dovuti = post_dovuti(db, ora)
-                pubblica_dovuti(db, ora)
-                pubblicati = sum(1 for post in dovuti if post.stato == "pubblicato")
-            print(f"Pubblicati {pubblicati} post su {len(dovuti)}.")
-            return 0 if pubblicati == len(dovuti) else 1
+        elif argomenti.comando == "pubblica-campagna":
+            return esegui_pubblica_campagna(argomenti.campagna, argomenti.canale)
+        elif argomenti.comando == "pubblica-tutte":
+            return esegui_pubblica_tutte(argomenti.canale)
         elif argomenti.comando == "cambia-password":
             password = _chiedi_password("Nuova password")
             with transazione() as db:

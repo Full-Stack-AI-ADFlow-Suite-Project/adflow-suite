@@ -1,4 +1,4 @@
-"""006: tabelle pubblicazione dello sprint 1."""
+"""006: tabelle del modulo pubblicazione."""
 from alembic import op
 import sqlalchemy as sa
 

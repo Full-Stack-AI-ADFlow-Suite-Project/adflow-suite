@@ -1,4 +1,4 @@
-# Congelato per l'MVP, ADR-114: non estendere.
+# Congelato: attivo ma fermo al perimetro dell'MVP, non si estende (docs/roadmap.md).
 """Job del modulo notifiche: chiamano service.py, senza logica di business."""
 
 import logging
@@ -13,7 +13,7 @@ from . import service
 
 logger = logging.getLogger(__name__)
 
-# Tre tentativi in tutto (plan §4): il primo più due riprove.
+# Tre tentativi in tutto (architettura §4): il primo più due riprove.
 TENTATIVI = 3
 ATTESA_SECONDI = 30
 
@@ -68,7 +68,7 @@ def esegui_invio(notifica_id: int, contenuto: dict | None, tentativo: int) -> bo
 def invia_notifica(
     context: JobContext, notifica_id: int, contenuto: dict | None = None
 ) -> None:
-    """Manda l'email di una notifica, con 3 tentativi (plan §4).
+    """Manda l'email di una notifica, con 3 tentativi (architettura §4).
 
     ``contenuto`` arriva dagli argomenti del job: lo prepara chi crea la
     notifica, perché ``notifiche`` non conosce campagne né post.

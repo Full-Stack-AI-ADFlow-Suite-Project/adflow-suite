@@ -1,0 +1,17 @@
+# Documenti per il cliente
+
+I documenti scritti per il consorzio, non per chi sviluppa: descrivono il prodotto, i costi e la proposta con il linguaggio del cliente. Per capire il codice servono gli altri documenti di `docs/` (mappa nel [README](../../README.md)).
+
+| Documento | Che cosa | Stato |
+|---|---|---|
+| [`proposta-tecnica.md`](proposta-tecnica.md) | La proposta per il consorzio: analisi dei requisiti, architettura e piano con costi e tempi | Versione 1.0 del 30/10/2026, da rivedere: date, ore e costi sono quelli di allora |
+| [`pitch.md`](pitch.md) | La scaletta della presentazione dell'MVP del 6/11/2026, con le prove cronometrate | Storico: le slide sono in `../archivio/pagine/AdFlow-pitch.html` |
+| [`studio-economico.md`](studio-economico.md) | La valutazione economica per decidere se portare il software in produzione: costi, prezzo, rientro, rischi | Del 7/11/2026, sul codice di allora |
+
+La proposta tecnica e il pitch sono rimasti com'erano prima del riordino (ADR-127); nel pitch sono stati corretti solo i link, perché funzionino dal nuovo posto. I percorsi scritti nel testo sono quelli di allora. Per ritrovarli:
+- `docs/agenti/spec.md` oggi è `docs/prodotto.md`;
+- `docs/agenti/plan.md` è `docs/architettura.md`;
+- `docs/agenti/constitution.md` è `docs/sdd/constitution.md`;
+- `docs/agenti/tasks.md` è `docs/archivio/tasks-sprint-3-5.md`;
+- `docs/ROADMAP.md` è `docs/roadmap.md`;
+- `docs/proposta-tecnica.md` e `docs/pitch.md` sono in questa cartella.

@@ -1,4 +1,4 @@
-"""001: tabelle accesso dello sprint 1."""
+"""001: tabelle del modulo accesso."""
 from alembic import op
 import sqlalchemy as sa
 

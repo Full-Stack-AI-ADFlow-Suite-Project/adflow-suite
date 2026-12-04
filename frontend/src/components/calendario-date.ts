@@ -1,5 +1,5 @@
 /**
- * Date del calendario settimanale (spec R-48). Si lavora in UTC sulla sola
+ * Date del calendario settimanale (R-48). Si lavora in UTC sulla sola
  * data AAAA-MM-GG: nel browser non c'è nessun fuso da calcolare.
  */
 

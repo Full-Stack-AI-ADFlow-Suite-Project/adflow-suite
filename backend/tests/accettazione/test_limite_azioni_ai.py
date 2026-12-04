@@ -1,4 +1,4 @@
-"""Il limite di frequenza delle azioni che fanno spendere l'AI (T4-102, R-15).
+"""Il limite di frequenza delle azioni che fanno spendere l'AI (rischio R-15).
 
 Invio, Rigenera testo, Rigenera immagine e Rifai il post fanno partire
 chiamate AI a pagamento. L'atteso, per un'app che espone queste azioni a un

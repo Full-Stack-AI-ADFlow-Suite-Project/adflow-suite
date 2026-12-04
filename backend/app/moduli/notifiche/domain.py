@@ -1,5 +1,5 @@
-# Congelato per l'MVP, ADR-114: non estendere.
-"""Tipi di notifica, destinatari e stati di invio (plan §2, spec R-32)."""
+# Congelato: attivo ma fermo al perimetro dell'MVP, non si estende (docs/roadmap.md).
+"""Tipi di notifica, destinatari e stati di invio (architettura §2, R-32)."""
 
 ARTIGIANO = "artigiano"
 OPERATORI = "operatori"
@@ -7,14 +7,14 @@ OPERATORI = "operatori"
 # tipo → chi la riceve. Il tipo decide il destinatario: chi chiama
 # ``notifiche.crea()`` non lo sceglie, indica solo l'artigiano se serve.
 DESTINATARI: dict[str, str] = {
-    # Sprint 2b
+    # Generazione, pubblicazione e chiusura della campagna
     "campagna_pronta": OPERATORI,
     "piano_da_rivedere": OPERATORI,
     "generazione_fallita": OPERATORI,
     "post_fallito": OPERATORI,
     "campagna_respinta": ARTIGIANO,
     "campagna_scaduta": ARTIGIANO,
-    # Sprint 3 (sospensione per account scaduto, R-07) e 4 (riepilogo, R-39)
+    # Fuori dall'MVP: sospensione per account scaduto (R-07) e riepilogo (R-39)
     "campagna_sospesa": OPERATORI,
     "campagna_conclusa": ARTIGIANO,
 }

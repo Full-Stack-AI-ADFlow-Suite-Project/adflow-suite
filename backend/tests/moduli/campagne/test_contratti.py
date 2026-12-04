@@ -26,7 +26,7 @@ from tests.moduli.campagne.fabbrica import (
     foto,
 )
 
-# Le transizioni di plan §2, scritte qui una seconda volta apposta:
+# Le transizioni di architettura §2, scritte qui una seconda volta apposta:
 # il test fallisce se il domain.py si allontana dal piano.
 AMMESSE = {
     ("bozza", "inviata"),

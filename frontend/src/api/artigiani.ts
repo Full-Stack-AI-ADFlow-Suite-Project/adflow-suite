@@ -8,7 +8,7 @@ import {
   USA_ESEMPI,
 } from "./esempi/artigiani";
 
-/** POST /artigiani: crea l'artigiano e restituisce la password provvisoria (spec R-37). */
+/** POST /artigiani: crea l'artigiano e restituisce la password provvisoria (R-37). */
 export interface NuovoArtigiano {
   email: string;
   nome: string;

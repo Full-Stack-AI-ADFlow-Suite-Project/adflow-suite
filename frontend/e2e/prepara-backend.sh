@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Backend del percorso E2E di T4-106: database dedicato adflow_e2e, migrazioni,
+# Backend del percorso E2E: database dedicato adflow_e2e, migrazioni,
 # seed con una password di prova fissa, poi Uvicorn con i provider finti.
 # Il database della demo e delle prove (adflow, adflow_test) non si tocca.
 set -u

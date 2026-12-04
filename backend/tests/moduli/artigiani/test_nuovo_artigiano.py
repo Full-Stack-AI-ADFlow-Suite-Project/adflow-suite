@@ -1,4 +1,4 @@
-"""Nuovo artigiano: onboarding e password restituita una volta sola (spec R-37, CA-79)."""
+"""Nuovo artigiano: onboarding e password restituita una volta sola (R-37, CA-79)."""
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from uuid import uuid4

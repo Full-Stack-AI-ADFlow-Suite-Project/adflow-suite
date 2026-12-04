@@ -1,5 +1,5 @@
 /**
- * L'archivio foto di un artigiano visto dall'operatore (spec R-47, CA-96): lo
+ * L'archivio foto di un artigiano visto dall'operatore (R-47, CA-96): lo
  * stesso componente dell'artigiano, con il nome della bottega, il ritorno alla
  * pagina dell'artigiano e anche le immagini AI delle campagne non ancora
  * approvate. Sola lettura.

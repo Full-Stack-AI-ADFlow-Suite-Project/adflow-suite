@@ -1,4 +1,4 @@
-"""Archivio della bottega: `foto.pubblicata_su`, firme di plan §6 e fabbriche (archivio congelato, ADR-114)."""
+"""Archivio della bottega: `foto.pubblicata_su`, firme di architettura §6 e fabbriche (archivio congelato, ADR-114)."""
 import inspect
 from datetime import datetime, timezone
 
@@ -52,7 +52,7 @@ def test_pubblicata_su_non_resta_vuota_nel_database(db):
     ],
 )
 def test_firme_dell_archivio_e_di_foto_per_id(funzione, parametri):
-    """Le firme di plan §6: chi le scrive e chi le usa parte da queste."""
+    """Le firme di architettura §6: chi le scrive e chi le usa parte da queste."""
     firma = inspect.signature(getattr(campagne, funzione))
     assert list(firma.parameters) == parametri
 

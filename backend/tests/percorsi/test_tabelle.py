@@ -1,4 +1,4 @@
-"""Migrazioni e vincoli delle tabelle, verificati su PostgreSQL reale (plan §2)."""
+"""Migrazioni e vincoli delle tabelle, verificati su PostgreSQL reale (architettura §2)."""
 from datetime import datetime, timezone
 from hashlib import sha256
 

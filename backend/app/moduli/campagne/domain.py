@@ -1,4 +1,4 @@
-"""Stati, transizioni e valori ammessi della campagna (plan §2)."""
+"""Stati, transizioni e valori ammessi della campagna (architettura §2)."""
 
 BOZZA = "bozza"
 INVIATA = "inviata"
@@ -46,9 +46,9 @@ TIPI_CONTENUTO = (
 ESITO_APPROVATA = "approvata"
 ESITO_NOTA = "nota"
 ESITO_RESPINTA = "respinta"
-# Dopo l'approvazione, un post annullato dall'operatore (spec R-16).
+# Dopo l'approvazione, un post annullato dall'operatore (R-16).
 ESITO_POST_ANNULLATO = "post_annullato"
-# La richiesta all'artigiano e le sue risposte (spec R-46).
+# La richiesta all'artigiano e le sue risposte (R-46).
 ESITO_INTEGRAZIONE = "integrazione"
 ESITO_INTEGRAZIONE_FOTO = "integrazione_foto"
 ESITO_INTEGRAZIONE_RISPOSTA = "integrazione_risposta"

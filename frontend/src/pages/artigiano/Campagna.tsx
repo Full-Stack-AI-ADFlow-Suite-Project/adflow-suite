@@ -2,7 +2,7 @@
  * Pagina Campagna (docs/archivio/pagine/AdFlow-campagna*.html):
  * niente campagne → Bentornato; una bozza → passi 10–12; dopo l'invio
  * una vista per stato. Una campagna alla volta: con più campagne si apre
- * quella che chiede qualcosa e in cima c'è la riga di scelta (spec §4).
+ * quella che chiede qualcosa e in cima c'è la riga di scelta (prodotto §4).
  */
 import { useCallback, useEffect, useState } from "react";
 import { Center, Loader } from "@mantine/core";

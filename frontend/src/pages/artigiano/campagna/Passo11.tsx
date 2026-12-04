@@ -2,7 +2,7 @@ import layout from "../../../components/Layout.module.css";
 /**
  * Passo 11 · Foto della campagna: gruppi `caricate` con descrizione e
  * data facoltativa (R-13). I gruppi `create_ai` restano nascosti
- * (spec §7). Le foto sono facoltative: quelle che mancano diventano
+ * (docs/archivio/fuori-mvp.md). Le foto sono facoltative: quelle che mancano diventano
  * immagini AI (R-28), senza un minimo all'invio.
  */
 import { useRef, useState } from "react";
@@ -11,6 +11,7 @@ import {
   Button,
   Divider,
   Group,
+  Image,
   Paper,
   Stack,
   Text,
@@ -19,6 +20,7 @@ import {
   Title,
 } from "@mantine/core";
 
+import { urlFotoFile } from "../../../api/archivio";
 import {
   aggiornaGruppo,
   caricaFoto,
@@ -32,12 +34,12 @@ import {
 import { ApiErrore } from "../../../api/http";
 
 const MAX_MB = 10;
-const MIN_LATO = 1080;
+const MIN_LATO = 480;
 const TIPI_AMMESSI = ["image/jpeg", "image/png", "image/webp"];
 
 function latoCorto(file: File): Promise<number> {
   return new Promise((risolvi) => {
-    const img = new Image();
+    const img = new window.Image();
     img.onload = () => {
       risolvi(Math.min(img.width, img.height));
       URL.revokeObjectURL(img.src);
@@ -309,14 +311,14 @@ function Thumb({
       p={4}
       style={{ position: "relative", overflow: "hidden" }}
     >
-      <Text
-        ff="monospace"
-        size="10px"
-        ta="center"
-        style={{ wordBreak: "break-all", lineHeight: 1.3 }}
-      >
-        {foto.file}
-      </Text>
+      <Image
+        src={urlFotoFile(foto.file, foto.id)}
+        alt={`Foto ${foto.id}`}
+        h={74}
+        w={74}
+        fit="cover"
+        radius="xs"
+      />
       <Text
         component="button"
         aria-label="Rimuovi foto"

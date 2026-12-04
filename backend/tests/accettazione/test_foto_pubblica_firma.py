@@ -1,4 +1,4 @@
-"""Attacchi all'indirizzo pubblico delle foto (T4-102, §5.4 punto 5).
+"""Attacchi all'indirizzo pubblico delle foto (piano §5.4 punto 5).
 
 Firma scaduta, alterata, presa da un'altra foto, tagliata, con l'id cambiato o
 inesistente: sempre 404, senza distinguere i motivi (enumerazione resistente).
@@ -67,7 +67,7 @@ def test_la_firma_alterata_dà_404(due_foto, client):
 
 
 def test_la_firma_di_un_altra_foto_dà_404(due_foto, client):
-    """La firma di B usata per la foto di A non vale (R-13: firma per foto)."""
+    """La firma di B usata per la foto di A non vale (rischio R-13: firma per foto)."""
     scadenza = int((datetime.now(timezone.utc) + timedelta(minutes=30)).timestamp())
     firma_di_b = foto_pubblica.componi_firma(due_foto["b"], "instagram", scadenza)
     assert client.get(_url(due_foto["a"], firma_di_b)).status_code == 404
@@ -97,7 +97,8 @@ def test_id_inesistente_o_canale_sconosciuto_dà_404(due_foto, client):
 
 def test_i_tempi_dei_404_non_si_distinguono(due_foto, client):
     """Tutte le varianti rifiutate rispondono 404: i tempi non rivelano quale
-    controllo ha fermato la richiesta (i numeri finiscono nel report T4-102)."""
+    controllo ha fermato la richiesta (i numeri sono nei report della simulazione di accettazione).
+    """
     scadenza = int((datetime.now(timezone.utc) + timedelta(minutes=30)).timestamp())
     firma_valida = foto_pubblica.componi_firma(due_foto["a"], "instagram", scadenza)
     casi = {

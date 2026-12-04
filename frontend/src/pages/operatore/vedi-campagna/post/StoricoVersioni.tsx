@@ -1,4 +1,4 @@
-/** Lo storico delle versioni di un post, con l'autore di ognuna (spec §3, R-02). */
+/** Lo storico delle versioni di un post, con l'autore di ognuna (prodotto §3, R-02). */
 import {
   Badge,
   Group,

@@ -1,6 +1,6 @@
-"""§1.9 — Nella stessa campagna una foto non esce due volte sullo stesso canale.
+"""Costituzione §1.9 — Nella stessa campagna una foto non esce due volte sullo stesso canale.
 
-Attacco di §4.3: Cambia foto combinato con Sposta per far uscire due volte la
+Attacco del piano §4.3: Cambia foto combinato con Sposta per far uscire due volte la
 stessa foto sullo stesso canale. Il caso in sequenza (seriale) è qui; il caso
 in parallelo è in `tests/accettazione/concorrenza/test_interventi.py` ed è il
 rilievo RL-023 (confermato, 50/50).

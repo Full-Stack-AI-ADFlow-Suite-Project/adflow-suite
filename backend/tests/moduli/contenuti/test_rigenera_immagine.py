@@ -1,4 +1,4 @@
-"""T3-908: rigenera l'immagine AI di un post (spec R-49, CA-102, CA-103)."""
+"""Rigenera l'immagine AI di un post (R-49, CA-102, CA-103)."""
 from datetime import datetime, timezone
 from decimal import Decimal
 

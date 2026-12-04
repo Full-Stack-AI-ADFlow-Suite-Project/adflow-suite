@@ -2,7 +2,7 @@
  * Provider della sessione e guard delle rotte. Un 401 riporta all'accesso
  * con l'avviso di sessione scaduta; dopo l'accesso si riapre la pagina
  * di partenza (state.from di react-router). Chi apre una pagina di un
- * altro ruolo torna alla propria pagina di partenza (spec R-29).
+ * altro ruolo torna alla propria pagina di partenza (R-29).
  */
 import {
   useCallback,

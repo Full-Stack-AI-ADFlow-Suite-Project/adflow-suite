@@ -1,4 +1,4 @@
-"""Corpo di ``revisione.scadenze()``: il tick la chiama ogni minuto (plan §4).
+"""Corpo di ``revisione.scadenze()``: il tick la chiama ogni minuto (architettura §4).
 
 Tre cose, tutte idempotenti (R-06, R-35, CA-30, CA-68):
 
@@ -28,7 +28,7 @@ FERMA_MINUTI = 30
 # Oltre la fine dei tempi: scadi_post() con questo istante scade anche i post
 # con la data nel futuro, come vuole la campagna che diventa scaduta (CA-30).
 OLTRE_LA_FINE = datetime.max.replace(tzinfo=timezone.utc)
-# Stati dai quali la campagna può passare a scaduta (plan §2).
+# Stati dai quali la campagna può passare a scaduta (architettura §2).
 SCADIBILI = (
     "inviata",
     "in_generazione",

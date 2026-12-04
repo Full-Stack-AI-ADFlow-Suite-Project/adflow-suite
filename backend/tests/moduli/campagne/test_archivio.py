@@ -1,4 +1,4 @@
-"""Test per l'archivio della bottega e le funzioni di archivio (spec R-13, R-27, CA-76).
+"""Test per l'archivio della bottega e le funzioni di archivio (R-13, R-27, CA-76).
 
 Copre:
 - `foto_di_archivio()` secondo R-27 e CA-76 con ogni singola esclusione/inclusione;
@@ -195,7 +195,7 @@ def test_ca76_inclusione_r27_uscita_da_almeno_90_giorni_ha_mai_uscita_false(
 def test_ca76_inclusione_r27_foto_non_ancora_analizzata_ha_mai_uscita_true(
     db: Session,
 ):
-    """Una foto d'archivio ancora da analizzare (analisi_ai=None) è compresa con mai_uscita=True (plan §6)."""
+    """Una foto d'archivio ancora da analizzare (analisi_ai=None) è compresa con mai_uscita=True (architettura §6)."""
     bottega = profilo(db)
     mazzo = gruppo_di_archivio(db, profilo_id=bottega.id, n_foto=0)
     da_analizzare = foto(db, gruppo=mazzo, analisi_ai=None)
@@ -230,7 +230,7 @@ def test_ca76_esclusione_campagne_non_chiuse(db: Session):
 
 
 def test_ca76_foto_di_archivio_ordinamento_per_gruppo_e_foto_id(db: Session):
-    """Le foto restituite sono ordinate per gruppo_id e per Foto.id (plan §6)."""
+    """Le foto restituite sono ordinate per gruppo_id e per Foto.id (architettura §6)."""
     bottega = profilo(db)
     g1 = gruppo_di_archivio(db, profilo_id=bottega.id, n_foto=2)
     g2 = gruppo_di_archivio(db, profilo_id=bottega.id, n_foto=2)
@@ -300,7 +300,7 @@ def test_ca76_segna_pubblicata_inesistente_solleva_non_trovato(db: Session):
 def test_api_get_archivio_successo_e_isolamento(
     client: TestClient, utente_di_prova, db: Session
 ):
-    """GET /api/archivio elenca i soli gruppi senza campagna dell'artigiano (plan §3)."""
+    """GET /api/archivio elenca i soli gruppi senza campagna dell'artigiano (architettura §3)."""
     artigiano = utente_di_prova("artigiano")
     bottega = profilo(db, utente_id=artigiano.id)
 
@@ -339,7 +339,7 @@ def test_api_get_archivio_senza_gruppi_restituisce_lista_vuota(
 def test_api_get_archivio_senza_profilo_da_404(
     client: TestClient, utente_di_prova, db: Session
 ):
-    """GET /api/archivio risponde 404 se l'artigiano non ha ancora salvato il profilo (plan §3)."""
+    """GET /api/archivio risponde 404 se l'artigiano non ha ancora salvato il profilo (architettura §3)."""
     utente_di_prova("artigiano")
     r = client.get("/api/archivio")
     assert r.status_code == 404
@@ -357,7 +357,7 @@ def test_api_get_archivio_richiede_ruolo_artigiano(
 def test_api_post_archivio_gruppi_successo(
     client: TestClient, utente_di_prova, db: Session
 ):
-    """POST /api/archivio/gruppi crea un gruppo caricate senza campagna (plan §3)."""
+    """POST /api/archivio/gruppi crea un gruppo caricate senza campagna (architettura §3)."""
     artigiano = utente_di_prova("artigiano")
     profilo(db, utente_id=artigiano.id)
 
@@ -388,7 +388,7 @@ def test_api_post_archivio_gruppi_validazioni_descrizione_da_422(
 def test_api_post_archivio_foto_successo_e_controlli_r13(
     client: TestClient, utente_di_prova, db: Session
 ):
-    """POST /api/archivio/foto carica l'immagine convalidandola secondo R-13 (plan §3)."""
+    """POST /api/archivio/foto carica l'immagine convalidandola secondo R-13 (architettura §3)."""
     artigiano = utente_di_prova("artigiano")
     bottega = profilo(db, utente_id=artigiano.id)
     mazzo = gruppo_di_archivio(db, profilo_id=bottega.id, n_foto=0)
@@ -407,21 +407,44 @@ def test_api_post_archivio_foto_successo_e_controlli_r13(
     assert dati["mime"] == "image/png"
 
 
-def test_api_post_archivio_foto_lato_corto_sotto_1080_da_422(
+def test_api_post_archivio_foto_lato_corto_sotto_minimo_da_422(
     client: TestClient, utente_di_prova, db: Session
 ):
-    """POST /api/archivio/foto rifiuta immagini con lato corto < 1080 px (R-13)."""
+    """POST /api/archivio/foto rifiuta immagini con lato corto < 480 px (R-13)."""
     artigiano = utente_di_prova("artigiano")
     bottega = profilo(db, utente_id=artigiano.id)
     mazzo = gruppo_di_archivio(db, profilo_id=bottega.id, n_foto=0)
 
-    png_piccolo = _crea_png(800, 1200)
+    png_piccolo = _crea_png(400, 600)
     r = client.post(
         "/api/archivio/foto",
         data={"gruppo_id": str(mazzo.id)},
         files={"file": ("piccola.png", BytesIO(png_piccolo), "image/png")},
     )
     assert r.status_code == 422
+
+
+def test_api_post_archivio_foto_risoluzione_web_800x1200_accettata(
+    client: TestClient, utente_di_prova, db: Session, tmp_path: Path
+):
+    """POST /api/archivio/foto accetta immagini web legittime (es. 800x1200, lato corto 800 >= 480)."""
+    from app.adapters.archivio import ArchivioDisco, usa_archivio
+
+    archivio_test = ArchivioDisco(tmp_path)
+    with usa_archivio(archivio_test):
+        artigiano = utente_di_prova("artigiano")
+        bottega = profilo(db, utente_id=artigiano.id)
+        mazzo = gruppo_di_archivio(db, profilo_id=bottega.id, n_foto=0)
+
+        png_web = _crea_png(800, 1200)
+        r = client.post(
+            "/api/archivio/foto",
+            data={"gruppo_id": str(mazzo.id)},
+            files={"file": ("web.png", BytesIO(png_web), "image/png")},
+        )
+        assert r.status_code == 201
+        assert r.json()["larghezza"] == 800
+        assert r.json()["altezza"] == 1200
 
 
 def test_api_post_archivio_foto_gruppo_altrui_o_con_campagna_da_404(
@@ -476,7 +499,7 @@ def test_api_post_archivio_foto_limite_20_foto_da_422(
 def test_api_get_foto_file_per_foto_di_archivio(
     client: TestClient, utente_di_prova, db: Session
 ):
-    """GET /api/foto/{id}/file funziona anche per le foto d'archivio (plan §3)."""
+    """GET /api/foto/{id}/file funziona anche per le foto d'archivio (architettura §3)."""
     artigiano = utente_di_prova("artigiano")
     bottega = profilo(db, utente_id=artigiano.id)
     mazzo = gruppo_di_archivio(db, profilo_id=bottega.id, n_foto=0)
