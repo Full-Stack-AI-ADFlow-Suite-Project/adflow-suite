@@ -2,7 +2,7 @@
 
 AdFlow Suite è stato costruito con lo sviluppo guidato da specifiche (spec-driven development): prima si scrive che cosa deve fare il prodotto, poi come costruirlo, poi i task, e il codice segue. Questa cartella contiene il processo: le regole comuni, il registro delle decisioni e un ciclo di lavoro per cartella.
 
-Chi vuole solo capire il sistema com'è oggi non ha bisogno di questa cartella: bastano [`../architettura.md`](../architettura.md), [`../prodotto.md`](../prodotto.md), [`../decisioni.md`](../decisioni.md) e [`../roadmap.md`](../roadmap.md).
+Chi vuole solo capire il sistema com'è oggi ha bisogno di questa cartella solo per la costituzione, che il codice cita spesso; per il resto bastano [`../architettura.md`](../architettura.md), [`../prodotto.md`](../prodotto.md), [`../decisioni.md`](../decisioni.md) e [`../roadmap.md`](../roadmap.md).
 
 ## Che cosa c'è
 

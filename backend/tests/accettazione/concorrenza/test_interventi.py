@@ -1,12 +1,12 @@
 """Interventi in parallelo: approva/respingi, richiesta, cambio foto.
 
-Scenari di §7.3:
+Scenari del piano §7.3:
 - approva e respingi insieme: un solo esito, l'altro 409;
 - approva e richiesta all'artigiano insieme: la richiesta non blocca
   l'approvazione (R-14, R-46) e la campagna resta coerente;
 - la stessa foto su due post della stessa campagna sullo stesso canale
   (costituzione §1.9): uno solo dei due cambi foto deve passare;
-- quattro rigenerazioni dello stesso post in parallelo con il limite a 3 (R-04):
+- quattro rigenerazioni dello stesso post in parallelo con il limite a 3 (rischio R-04):
   l'accensione dell'intervento deve restare una alla volta (R-31) e il
   contatore non deve superare il limite.
 """
@@ -109,7 +109,7 @@ def test_approva_mentre_l_operatore_chiede_all_artigiano(
 
 
 def test_cambia_foto_insieme_sulla_stessa_foto(motore_concorrenza, mondo_concorrenza):
-    """§1.9: la stessa foto non può finire su due post dello stesso canale.
+    """Costituzione §1.9: la stessa foto non può finire su due post dello stesso canale.
 
     Entrambi i post sono su Instagram nella stessa campagna; i due operatori
     cambiano foto insieme scegliendo la stessa immagine libera.
@@ -159,7 +159,7 @@ def test_cambia_foto_insieme_sulla_stessa_foto(motore_concorrenza, mondo_concorr
 
 
 def test_rigenerazioni_insieme_col_limite_a_tre(motore_concorrenza, mondo_concorrenza):
-    """R-04, R-31: post a due rigenerazioni su tre, due accensioni in parallelo.
+    """Rischio R-04 e R-31: post a due rigenerazioni su tre, due accensioni in parallelo.
 
     Il primo controllo che deve reggere è R-31 (una rigenerazione alla volta):
     una sola accensione passa, l'altra trova l'intervento in corso (409).
@@ -201,7 +201,7 @@ def test_rigenerazioni_insieme_col_limite_a_tre(motore_concorrenza, mondo_concor
         assert contatore <= 3, f"contatore a {contatore} su un limite di 3"
     assert doppie == 0, (
         f"due rigenerazioni partono insieme in {doppie}/{RIPETIZIONI} ripetizioni "
-        "(R-31 e R-04)"
+        "(R-31 e rischio R-04)"
     )
 
 

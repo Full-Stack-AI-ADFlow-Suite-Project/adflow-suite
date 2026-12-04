@@ -2,7 +2,7 @@
 
 Ciò che non c'è ancora o non è finito: le funzioni rimaste fuori dall'MVP, ciò che manca per andare in produzione, i limiti noti, il debito tecnico e le idee. Non è un piano con date: ogni voce si sceglie e, se è grande, diventa un ciclo in [`sdd/`](sdd/LEGGIMI.md).
 
-- **Da riattivare**: il codice esiste ed è testato, ma nell'MVP è congelato; l'interfaccia lo nasconde e nel codice porta un commento che comincia con "Congelato" e rimanda a questa pagina.
+- **Da riattivare**: il codice esiste ed è testato, ma nell'MVP è congelato: l'interfaccia lo nasconde e nel codice porta un commento che comincia con "Congelato". Notifiche ed email al catcher locale portano lo stesso commento ma sono attive: non si estendono finché non arrivano le email vere (Operatore e account).
 - **Da costruire**: ci sono solo l'analisi e, a volte, le tabelle già pronte. Le regole (R-xx) e i criteri (CA-xx) di ciò che è da costruire sono in `archivio/fuori-mvp.md`.
 - **Origine**: la riga del perimetro dell'MVP (A…J, in `archivio/perimetro-mvp.md`), l'ADR, le regole e i criteri.
 
@@ -40,7 +40,7 @@ Ciò che non c'è ancora o non è finito: le funzioni rimaste fuori dall'MVP, ci
 | Indicatore di recuperabilità della campagna in revisione (chiedere all'artigiano o respingere) | Da costruire | ADR-116 |
 | Motivi codificati della sospensione e misure per motivo (nell'MVP una nota libera) | Da costruire | ADR-116; R-33 |
 | Ingresso dell'operatore con "Da sistemare"; nell'elenco artigiani codice, iscrizione e stato degli account per canale; pagina a parte delle campagne chiuse (elenco, pagina e campagne dell'artigiano sono nell'MVP, ADR-117) | Da costruire | R-29, R-38 |
-| Archivio foto modificabile: caricare, eliminare e organizzare le foto della bottega (nell'MVP in sola lettura, ADR-117) | Da costruire | R-27, R-47 |
+| Archivio foto modificabile: caricare, eliminare e organizzare le foto della bottega (nell'MVP in sola lettura, ADR-117); rotte `/archivio` e pagina del profilo già scritte | Da riattivare | R-27, R-47 |
 | Anagrafica completa: codice ART, codice consorzio, telefono, iscrizione sospesa | Da costruire | R-37 |
 | Cambio password obbligato al primo accesso | Da costruire | R-37; CA-73 |
 | Collegamento degli account social di ogni artigiano (OAuth), con Advanced Access, App Review e verifica aziendale di Meta | Da costruire | D3 |
@@ -64,7 +64,7 @@ Ciò che la valutazione di sicurezza del 30/10/2026 (`archivio/valutazione-sicur
 
 | Voce | Rilievi |
 |---|---|
-| Prova finale del percorso della demo con AI e Meta veri, da database vuoto, con il costo registrato (era la voce P-01 della corsia della presentazione) | — |
+| Prova finale del percorso della demo con AI e Meta veri, da database vuoto, con il costo registrato (era la voce P-01 della corsia della presentazione, in `archivio/tasks-sprint-3-5.md`) | — |
 | Rilascio e staging: container, compose, proxy, rollback; la prova di TLS e proxy (oggi solo locale) ripetuta su uno staging vero, backend raggiungibile solo dal proxy, redirect HTTPS e HSTS, access log senza query string | RL-032, RL-033, issue #17 |
 | Segreti in un secret manager, con rotazione e revoca coordinate; chiave dedicata per le foto firmate, distinta da quella dei contatori del login; token Meta con i permessi minimi; utente del database con privilegi minimi; backup cifrati con un ripristino provato | RL-038 |
 | CSRF e CORS: caso del sottodominio non autorizzato, API same-origin o allowlist esatta | — |
@@ -96,7 +96,7 @@ Trovati durante la simulazione di accettazione e la corsia rapida, e non corrett
 
 ## Interfaccia
 
-Rilievi dell'audit dell'interfaccia del 4/11/2026 ancora aperti (RL-047, RL-048 e RL-049 sono corretti nella PR #170). Il report con gli screenshot è nel tag `v0.1.0-mvp`, in `.impeccable/critique/`.
+Rilievi dell'audit dell'interfaccia del 4/11/2026 ancora aperti (RL-047, RL-048 e RL-049 sono corretti nella PR #170). Continuano la numerazione dei 44 rilievi della simulazione di accettazione ma non sono nel suo registro: il loro elenco è questo. Il report con gli screenshot è nel tag `v0.1.0-mvp`, in `.impeccable/critique/`.
 
 Da correggere:
 

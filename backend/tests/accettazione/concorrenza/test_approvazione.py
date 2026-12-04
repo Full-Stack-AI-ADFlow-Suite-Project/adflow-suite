@@ -1,8 +1,8 @@
 """Due operatori approvano la stessa campagna insieme (rischio R-03).
 
-Atteso (§7.3 e R-14): la campagna passa una volta sola; la seconda richiesta
+Atteso (piano §7.3 e R-14): la campagna passa una volta sola; la seconda richiesta
 trova lo stato cambiato e riceve 409. Se passano entrambe, la campagna ha due
-decisioni `approvata` e i post due approvazioni: R-03 è confermato.
+decisioni `approvata` e i post due approvazioni: il rischio R-03 è confermato.
 """
 
 from __future__ import annotations
@@ -54,5 +54,5 @@ def test_due_operatori_approvano_insieme(motore_concorrenza, mondo_concorrenza):
                     )
     assert doppie == 0, (
         f"approvazione doppia in {doppie}/{RIPETIZIONI} ripetizioni "
-        f"(errori visti: {errori_visti}): R-03 confermato"
+        f"(errori visti: {errori_visti}): rischio R-03 confermato"
     )

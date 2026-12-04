@@ -1,6 +1,6 @@
-"""§1.3 — La foto originale non si modifica e non si perde mai.
+"""Costituzione §1.3 — La foto originale non si modifica e non si perde mai.
 
-Attacchi di §4.3: dopo sistemazione, ritaglio, pubblicazione e cambio foto
+Attacchi del piano §4.3: dopo sistemazione, ritaglio, pubblicazione e cambio foto
 l'hash del file originale resta identico.
 """
 
@@ -31,7 +31,7 @@ def _sha(dati: bytes) -> str:
 def test_l_originale_resta_identico_attraverso_tutte_le_lavorazioni(
     db, utente_di_prova, tmp_path
 ):
-    """Hash uguale prima e dopo sistemazione, cambio foto e pubblicazione (§1.3)."""
+    """Hash uguale prima e dopo sistemazione, cambio foto e pubblicazione (costituzione §1.3)."""
     archivio = ArchivioDisco(tmp_path)
     with usa_archivio(archivio):
         artigiano = utente_di_prova("artigiano")

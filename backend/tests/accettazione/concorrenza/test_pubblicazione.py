@@ -1,8 +1,8 @@
 """Pubblicazione concorrente (costituzione §1.7, guasto D-07).
 
-Scenari di §7.3:
+Scenari del piano §7.3:
 - due worker (tick) sullo stesso database, con lo stesso post dovuto: il post
-  **non** deve uscire due volte (blocco assoluto della §8);
+  **non** deve uscire due volte (blocco assoluto del piano §8);
 - annulla di un post mentre il tick lo pubblica: al massimo uno dei due passa,
   e lo stato finale resta coerente.
 
@@ -75,7 +75,7 @@ def archivio_e_social(tmp_path):
 def test_due_worker_pubblicano_lo_stesso_post(
     motore_concorrenza, mondo_concorrenza, archivio_e_social
 ):
-    """50 volte: due tick insieme, il social riceve **una** sola chiamata (§1.7)."""
+    """50 volte: due tick insieme, il social riceve **una** sola chiamata (costituzione §1.7)."""
     archivio, social = archivio_e_social
     doppie = 0
     esiti = {}

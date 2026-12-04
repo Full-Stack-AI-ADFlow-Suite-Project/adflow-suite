@@ -1,7 +1,7 @@
-"""PostgreSQL fermo: 503 senza dati incoerenti (§7.4).
+"""PostgreSQL fermo: 503 senza dati incoerenti (piano §7.4).
 
 Si sostituisce la sessione con una che punta a una porta chiusa, come un
-database fermo; l'atteso di §7.4 è «503 senza dati incoerenti; il worker
+database fermo; l'atteso del piano §7.4 è «503 senza dati incoerenti; il worker
 riparte». Il worker riparte perché il tick è un job idempotente: la prova è
 che il tick successivo, con il database tornato su, non trova lavoro a metà.
 """

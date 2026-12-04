@@ -70,7 +70,7 @@ def test_le_risposte_di_errore_hanno_id_e_niente_cache(client: TestClient):
 def test_i_file_delle_foto_portano_nosniff(
     db: Session, client: TestClient, tmp_path, utente_di_prova
 ):
-    """L'unica difesa presente oggi: nosniff sui file delle foto (R-01)."""
+    """L'unica difesa presente oggi: nosniff sui file delle foto (rischio R-01)."""
     archivio = ArchivioDisco(tmp_path)
     with usa_archivio(archivio):
         artigiano = utente_di_prova("artigiano")

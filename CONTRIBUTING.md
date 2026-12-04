@@ -31,7 +31,7 @@ Le regole per chi sviluppa. Le regole che il codice deve rispettare (invarianti,
 - Su PostgreSQL vero, nel database `adflow_test`, che la suite svuota e riporta all'ultima migrazione a ogni esecuzione. Mai SQLite.
 - Nessuna chiamata reale ad AI, Meta o email: si usano gli adattatori finti.
 - L'ora si inietta (`core/orologio.py`); i dati di un altro modulo si preparano con la sua `fabbrica.py`.
-- Un criterio di accettazione ha un test con l'ID nel nome (`test_ca09_…`).
+- Un criterio di accettazione nuovo ha un test con l'ID nel nome (`test_ca117_…`).
 - `tests/test_confini.py` controlla che un modulo importi solo i `service` dei moduli che lo precedono: deve restare verde.
 
 ## I documenti

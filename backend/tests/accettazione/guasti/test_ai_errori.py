@@ -1,4 +1,4 @@
-"""Guasti dell'AI: i cinque tipi di errore (§7.4, R-35).
+"""Guasti dell'AI: i cinque tipi di errore (piano §7.4, R-35).
 
 Atteso: ogni guasto produce uno dei cinque tipi d'errore, **nessuna campagna
 resta bloccata a metà** (né `inviata` né `in_generazione`), la chiamata si
@@ -71,7 +71,7 @@ def _genera(campagna_id: int) -> None:
 
 @pytest.mark.parametrize("tipo", TIPI)
 def test_un_guasto_dell_ai_non_lascia_mai_la_campagna_a_meta(db, utente_di_prova, tipo):
-    """Per ogni tipo d'errore la campagna arriva a uno stato finale (§7.4)."""
+    """Per ogni tipo d'errore la campagna arriva a uno stato finale (piano §7.4)."""
     artigiano = utente_di_prova("artigiano")
     campagna_id = _campagna_inviata(db, artigiano)
     finto = AIFinto()

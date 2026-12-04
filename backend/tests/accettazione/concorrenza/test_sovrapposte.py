@@ -1,6 +1,6 @@
 """Campagne sovrapposte della stessa bottega (R-12, R-25, CA-115).
 
-Scenari di §7.3: due campagne sovrapposte della stessa bottega inviate
+Scenari del piano §7.3: due campagne sovrapposte della stessa bottega inviate
 insieme. `invia_campagna` non genera il piano (lo fa il job con l'AI): qui si
 prova che l'invio della bozza e un intervento sull'altra campagna in corso non
 si bloccano e che lo stato resta coerente. Il rispetto degli orari occupati

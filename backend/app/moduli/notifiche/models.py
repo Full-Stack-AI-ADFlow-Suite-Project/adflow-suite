@@ -1,4 +1,4 @@
-# Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
+# Congelato: attivo ma fermo al perimetro dell'MVP, non si estende (docs/roadmap.md).
 """Tabelle del modulo notifiche (architettura §2)."""
 from datetime import datetime
 

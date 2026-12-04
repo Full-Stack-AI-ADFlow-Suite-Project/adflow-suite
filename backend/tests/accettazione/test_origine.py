@@ -1,6 +1,6 @@
 """Il controllo di Origin sulle operazioni che cambiano stato (rischio R-02).
 
-L'ipotesi R-01 di §3 («nessun controllo di Origin o Sec-Fetch-Site») va provata
+Il rischio R-02 del piano §3 («nessun controllo di Origin o Sec-Fetch-Site») va provata
 **in produzione**, perché `ProtezioneCSRF` è attiva solo con
 `AMBIENTE=produzione`: si avvia quindi un server Uvicorn vero, su un porto
 libero, con l'ambiente di produzione, e si mandano richieste TCP con `Origin`

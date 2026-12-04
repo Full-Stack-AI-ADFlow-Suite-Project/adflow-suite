@@ -1,4 +1,4 @@
-# Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
+# Congelato: attivo ma fermo al perimetro dell'MVP, non si estende (docs/roadmap.md).
 """Logica del modulo notifiche: l'unica parte che gli altri moduli possono importare."""
 
 from datetime import datetime, timezone

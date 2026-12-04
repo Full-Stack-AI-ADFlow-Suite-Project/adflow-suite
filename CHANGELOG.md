@@ -33,7 +33,8 @@ Il repository diventa la base per la revisione e lo sviluppo futuro (ADR-127). N
 - I test dei percorsi hanno il nome della funzione che provano, non della corsia.
 - `test_perimetro_mvp.py` passa in archivio: controllava che le funzioni tolte dall'MVP restassero tolte, e avrebbe bloccato chi le riattiva.
 - Docstring sulle classi e funzioni pubbliche di `core/` che non l'avevano.
-- Tolti gli strumenti di design AI (Impeccable, Devin) e la loro configurazione.
+- Tolti gli strumenti di design AI (Impeccable, Devin), la loro configurazione e `PRODUCT.md`, un loro file; `DESIGN.md` resta come `docs/design.md`.
+- Cambiano solo come testi, non come comportamento: le descrizioni delle rotte in `/docs` (vengono dalle docstring), una chiave di prova e un messaggio di asserzione nei test di accettazione.
 
 ## 0.1.0-mvp · 4 dicembre 2026 · MVP
 

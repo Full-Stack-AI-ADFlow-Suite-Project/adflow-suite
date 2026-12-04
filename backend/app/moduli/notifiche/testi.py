@@ -1,4 +1,4 @@
-# Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
+# Congelato: attivo ma fermo al perimetro dell'MVP, non si estende (docs/roadmap.md).
 """Testi delle email delle notifiche (prodotto §4, R-18).
 
 ``notifiche`` precede ``campagne``: qui non arrivano dati di dominio, solo il

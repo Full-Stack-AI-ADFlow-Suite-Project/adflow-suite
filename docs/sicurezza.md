@@ -9,7 +9,7 @@ Le difese che il codice ha oggi, come si verificano e che cosa manca prima di un
 | Accesso | Password con scrypt; sessione lato server con cookie `adflow_sessione` httpOnly, `SameSite=Lax`, Secure in produzione; nel database solo l'hash del token; scadenza senza uso, 7 giorni per l'artigiano e 12 ore per operatore e admin (R-29); nessun recupero password per email | `core/security.py`, `moduli/accesso/` |
 | Permessi | Controllati sul server a ogni richiesta: 401 senza sessione, 403 per ruolo, 404 per le risorse di un altro artigiano | `accesso.service.richiede_ruolo` |
 | Tentativi di accesso | 5 per IP e 5 per account ogni 15 minuti, poi 429 con `Retry-After`; contatori con chiavi HMAC, senza IP né email in chiaro | `core/limite_login.py` |
-| Richieste da altre origini | Le richieste che cambiano stato (POST, PUT, PATCH, DELETE) da un'origine diversa sono rifiutate | `core/protezione_csrf.py` |
+| Richieste da altre origini | Con `AMBIENTE=produzione` le richieste che cambiano stato (POST, PUT, PATCH, DELETE) da un'origine diversa sono rifiutate; in sviluppo il controllo è spento | `core/protezione_csrf.py` |
 | Dimensione delle richieste | Oltre 12 MiB, 413 | `core/limite_richiesta.py` |
 | Upload delle foto | Tipo controllato sui byte reali, peso e dimensioni; nome del file generato dal server | `moduli/campagne/` |
 | Foto per Instagram | Indirizzo pubblico firmato con HMAC per canale; senza firma valida, 404 | `GET /foto/{id}/pubblica` |

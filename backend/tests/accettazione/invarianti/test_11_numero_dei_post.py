@@ -1,6 +1,6 @@
-"""§1.11 — Ogni azione di revisione e ogni intervento: il numero dei post non cala.
+"""Costituzione §1.11 — Ogni azione di revisione e ogni intervento: il numero dei post non cala.
 
-Attacco di §4.3: modifica, rigenera, cambia foto, sposta e respingi non
+Attacco del piano §4.3: modifica, rigenera, cambia foto, sposta e respingi non
 tolgono post; i post calano solo con un canale tolto, con la scadenza o, dopo
 l'approvazione, con l'annullamento di un post (R-16, R-33).
 """
@@ -94,7 +94,7 @@ def test_togliere_un_canale_toglie_i_suoi_post_e_lascia_gli_altri(db, utente_di_
     assert sorted(rimasti) == [
         "facebook",
         "instagram",
-    ], "niente si cancella: i post scartati restano in tabella (§1.2)"
+    ], "niente si cancella: i post scartati restano in tabella (costituzione §1.2)"
     ancora_vivi = db.scalars(
         select(Post.canale).where(
             Post.campagna_id == campagna.id, Post.stato != "scartato"

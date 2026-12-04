@@ -1,4 +1,4 @@
-# Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
+# Congelato: attivo ma fermo al perimetro dell'MVP, non si estende (docs/roadmap.md).
 """Implementazione finta dell'adattatore email per sviluppo e test."""
 
 from .base import Email, EmailAdapter, ErroreInvio

@@ -1,4 +1,4 @@
-# Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
+# Congelato: attivo ma fermo al perimetro dell'MVP, non si estende (docs/roadmap.md).
 """Interfaccia dell'adattatore email (architettura §5)."""
 
 from abc import ABC, abstractmethod

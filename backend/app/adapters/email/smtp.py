@@ -1,4 +1,4 @@
-# Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
+# Congelato: attivo ma fermo al perimetro dell'MVP, non si estende (docs/roadmap.md).
 """Implementazione SMTP dell'adattatore email: in sviluppo spedisce al catcher
 locale (Mailpit), in produzione al server configurato (architettura §1)."""
 

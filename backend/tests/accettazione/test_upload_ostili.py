@@ -1,4 +1,4 @@
-"""Caricamenti ostili (§5.4 punto 4 della simulazione).
+"""Caricamenti ostili (piano §5.4 punto 4 della simulazione).
 
 File provati: poliglotti JPEG+HTML, PNG da 1 × 100 000 pixel, file troncati,
 EXIF da 1 MB con GPS, HEIC rinominato JPEG, JPEG con peso oltre il limite.
@@ -125,7 +125,8 @@ def test_exif_da_un_megabyte_con_gps_amesso_e_la_copia_pubblica_e_pulita(
     bottega_in_bozza, client, db
 ):
     """L'EXIF enorme non è un limite di R-13: la foto entra. La copia sistemata
-    per l'indirizzo pubblico perde ogni metadato, GPS compreso (R-42, §1.3)."""
+    per l'indirizzo pubblico perde ogni metadato, GPS compreso (R-42, costituzione §1.3).
+    """
     originale = _jpeg_con_exif_grande_e_gps()
     assert len(originale) > 1024 * 1024  # l'EXIF supera davvero il megabyte
 

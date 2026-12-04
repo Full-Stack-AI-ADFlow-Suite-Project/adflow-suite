@@ -1,4 +1,4 @@
-"""Macchina a stati della campagna (§6): gli invarianti della costituzione §1 reggono.
+"""Macchina a stati della campagna (piano §6): gli invarianti della costituzione §1 reggono.
 
 Le sequenze casuali di `hypothesis` provano le transizioni della campagna con i
 suoi invarianti: lo stato resta tra quelli ammessi, una campagna attiva non ha

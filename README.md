@@ -8,7 +8,7 @@ Il progetto è nato come lavoro di fine tirocinio Full Stack AI, costruito con l
 
 ## Si parte da qui
 
-Servono [uv](https://docs.astral.sh/uv/getting-started/installation/), PostgreSQL 16 con i database `adflow` e `adflow_test` e Node 22+; Python 3.11 lo scarica uv. Dalla radice, ogni volta che riapri il progetto:
+Servono [uv](https://docs.astral.sh/uv/getting-started/installation/), PostgreSQL 16 e Node 22+; Python 3.11 lo scarica uv. I due database si creano una volta sola con `createdb adflow` e `createdb adflow_test`. Dalla radice, ogni volta che riapri il progetto:
 
 ```bash
 uv run python allinea.py

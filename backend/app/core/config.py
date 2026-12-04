@@ -12,8 +12,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Impostazioni(BaseSettings):
     """La configurazione dell'applicazione, letta da ``backend/.env``.
 
-    Ogni variabile di ``.env.example`` è un campo; il codice la legge solo
-    da qui, mai da ``os.environ`` (architettura §7).
+    Ogni campo si imposta con la variabile dello stesso nome in maiuscolo; le
+    variabili che non corrispondono a un campo si ignorano. Il codice legge la
+    configurazione solo da qui, mai da ``os.environ`` (architettura §7).
     """
 
     model_config = SettingsConfigDict(

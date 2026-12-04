@@ -329,7 +329,7 @@ export function SezioneArchivio() {
 
             <Text size="xs" c="dimmed">
               Requisiti foto: JPG, PNG o WEBP, fino a 10 MB, lato corto ≥ 480
-              px, massimo 20 foto per gruppo (R-13).
+              px, massimo 20 foto per gruppo (spec R-13).
             </Text>
           </Stack>
         )}

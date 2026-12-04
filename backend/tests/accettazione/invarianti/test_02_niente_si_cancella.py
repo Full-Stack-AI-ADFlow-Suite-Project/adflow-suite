@@ -1,6 +1,6 @@
-"""§1.2 — Niente si cancella: versioni, foto, decisioni, campagne restano.
+"""Costituzione §1.2 — Niente si cancella: versioni, foto, decisioni, campagne restano.
 
-Attacchi di §4.3: le 4 DELETE (`/foto/{id}`, gruppi, archivio) solo in bozza,
+Attacchi del piano §4.3: le 4 DELETE (`/foto/{id}`, gruppi, archivio) solo in bozza,
 mai su foto già usate in una versione; cercare `db.delete` e DELETE su tabelle
 con storico.
 """
@@ -41,7 +41,7 @@ def test_le_uniche_delete_sono_le_quattro_su_foto_e_gruppi():
 
 
 def test_una_foto_usata_in_una_versione_non_si_cancella(db, utente_di_prova):
-    """La foto di un post non si elimina: 409, la riga resta (R-13, §1.2)."""
+    """La foto di un post non si elimina: 409, la riga resta (R-13, costituzione §1.2)."""
     artigiano = utente_di_prova("artigiano")
     bottega = profilo(db, utente_id=artigiano.id)
     campagna = campagna_in_revisione(db, profilo_id=bottega.id)
@@ -63,7 +63,7 @@ def test_una_foto_usata_in_una_versione_non_si_cancella(db, utente_di_prova):
 
 
 def test_un_gruppo_con_una_foto_usata_non_si_cancella(db, utente_di_prova):
-    """Il gruppo della campagna con la foto usata resta: 409 (§1.2)."""
+    """Il gruppo della campagna con la foto usata resta: 409 (costituzione §1.2)."""
     artigiano = utente_di_prova("artigiano")
     bottega = profilo(db, utente_id=artigiano.id)
     campagna = campagna_in_revisione(db, profilo_id=bottega.id)

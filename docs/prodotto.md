@@ -2,7 +2,7 @@
 
 Che cosa fa il prodotto oggi: flusso, attori, regole (R-xx) e criteri di accettazione (CA-xx). Dove questa pagina non torna con il codice, vale il codice. Com'è fatto è in [`architettura.md`](architettura.md); ciò che non c'è ancora è nella [roadmap](roadmap.md), con le regole e i criteri di ciò che è da costruire in `archivio/fuori-mvp.md`.
 
-Il codice cita le regole per ID (`R-27`, "spec R-27" nei commenti più vecchi) e i criteri nel nome dei test (`test_ca09_…`). I numeri stanno nelle regole (§5); i numeri delle sezioni sono quelli del testo completo della specifica al 5/11/2026, con ogni dettaglio delle regole e il testo di tutti i criteri: `archivio/completi/spec.md`.
+Il codice cita le regole per ID (`R-27`) e i criteri nei test, di norma nel nome (`test_ca09_…`). I numeri stanno nelle regole (§5); i numeri delle sezioni sono quelli del testo completo della specifica al 5/11/2026, con ogni dettaglio delle regole e il testo di tutti i criteri: `archivio/completi/spec.md`. È fermo a quella data: dopo sono cambiate R-43 (ADR-125) e l'ora, sempre quella vera (ADR-126); vale questa pagina.
 
 ## 0–1. Perimetro e attori
 AdFlow prepara e pubblica le campagne social degli artigiani di un consorzio. L'artigiano descrive la bottega una volta (profilo) e per ogni campagna sceglie periodo, canali (Facebook, Instagram) e, se vuole, carica foto a gruppi. L'AI analizza le foto, scrive il piano e i testi; le foto che mancano diventano immagini AI. L'operatore del consorzio rivede, sistema, chiede all'artigiano ciò che può dare solo lui, approva o respinge. Il worker pubblica i post approvati alla loro data, nell'MVP su una sola pagina di prova Meta.
@@ -75,7 +75,7 @@ AdFlow prepara e pubblica le campagne social degli artigiani di un consorzio. L'
 | R-50 | Storico dell'AI: ogni chiamata, riuscita o fallita, con prompt, richiesta (foto come id), risposta, esito, durata; numeri per versione del prompt e voto da 1 a 5. Mai nei log. |
 
 ## 6. Criteri di accettazione
-Ogni criterio è un test che porta l'ID nel nome (`test_ca09_…`): il test è il contratto, il testo completo di ogni criterio è in `archivio/completi/spec.md` §6.
+Ogni criterio ha un test, che di norma porta l'ID nel nome (`test_ca09_…`; qualcuno lo porta nel docstring, come CA-83): il test è il contratto, il testo completo di ogni criterio è in `archivio/completi/spec.md` §6.
 
 | Area | Criteri |
 |---|---|
