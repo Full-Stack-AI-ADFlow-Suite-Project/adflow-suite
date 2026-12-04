@@ -2,7 +2,7 @@
 
 **Tutto chiuso (ADR-123, 5 novembre 2026).** È la storia degli sprint 3, 4 e 5, con le caselle com'erano, e la [Corsia della presentazione](#corsia-della-presentazione): ciò che serve per presentare il progetto, voci che si aprono su scelta del team come ogni altro lavoro. Gli sprint 1, 2a e 2b sono in `docs/archivio/tasks-sprint-1-2.md`; il testo intero di questa pagina, con le regole e le date degli sprint, in `docs/archivio/completi/tasks.md`. Nelle righe i file hanno il nome di allora: i brief della colonna *Leggi* sono in `docs/archivio/brief/`, i report della simulazione in `docs/archivio/accettazione/`, `perimetro-mvp.md` e `converge.md` in `docs/archivio/` (mappa in `docs/archivio/LEGGIMI.md`).
 
-`allinea.py` legge questa pagina: lo stato dei task che stampa è questa storia.
+Fino all'ADR-127 `allinea.py` leggeva questa pagina e ne stampava lo stato dei task; oggi prepara solo l'ambiente.
 
 | Area | Chi | Di cosa si occupa |
 |---|---|---|
@@ -21,7 +21,7 @@
 | 12 · Corsia rapida: concorrenza e guasti | Sviluppatore B | ADR-121: corse tra operatori, guasti ordinati, limite delle azioni AI (`brief-corsia-rapida.md`) |
 | 13 · Corsia rapida: demo e sicurezza | Sviluppatore C | ADR-121: immagini AI, foto della demo, dipendenze, intestazioni, input estremi, contrasto (`brief-corsia-rapida.md`) |
 
-Nelle tabelle le aree si chiamano ancora "Corsia", perché `allinea.py` le legge così.
+Nelle tabelle le aree si chiamano "Corsia", il nome che `allinea.py` leggeva fino all'ADR-127.
 
 ## Sprint 3 · MVP (AI vera, immagini AI, pubblicazione su Meta, calendario, deliverable)
 
@@ -239,7 +239,7 @@ Ciò che serve per presentare il progetto (ADR-123). Il codice è considerato pr
 
 ## Follow-up aperti
 
-Le issue di GitHub seguite; `allinea.py` mostra quelle senza la casella spuntata. Quelle chiuse sono in `docs/archivio/tasks-sprint-1-2.md`.
+Le issue di GitHub seguite; fino all'ADR-127 `allinea.py` mostrava quelle senza la casella spuntata. Quelle chiuse sono in `docs/archivio/tasks-sprint-1-2.md`.
 
 | Issue | Corsia | Task / fatto quando | Preparato |
 |---|---|---|---|

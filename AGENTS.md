@@ -38,5 +38,5 @@ Riordino in corso (ADR-127, dicembre 2026): il repository diventa la base per la
 ## Comandi
 
 Serve `uv`: `uv run` usa `.venv` senza attivarlo, così i comandi sono gli stessi su Windows, macOS e Linux. Si lanciano uno alla volta (`&&` non funziona in ogni shell).
-Dalla radice: `uv run python allinea.py` prepara l'ambiente, anche la prima volta (aggiorna `main` senza toccare il lavoro in corso, crea `.venv`, installa le dipendenze, copia `backend/.env.example` in `backend/.env`, porta il database all'ultima migrazione). Lo stato dei task che stampa è storia.
+Dalla radice: `uv run python allinea.py` prepara l'ambiente, anche la prima volta (aggiorna `main` senza toccare il lavoro in corso, crea `.venv`, installa le dipendenze, copia `backend/.env.example` in `backend/.env`, porta il database all'ultima migrazione); `uv run python allinea.py --stato` mostra branch, ambiente e migrazione senza toccare nulla.
 Da `backend/`: `uv run uvicorn app.main:app --reload` avvia l'API; `uv run alembic upgrade head`, poi `uv run pytest`, poi `uv run black --check .` sono il controllo prima della PR; da `frontend/` `npm run lint` e `npm run build`. GitHub li rilancia a ogni PR (`.github/workflows/`).
