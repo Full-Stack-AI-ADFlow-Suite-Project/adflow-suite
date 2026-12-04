@@ -1,6 +1,6 @@
 # Changelog
 
-Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. Una modifica entra qui nella PR che la porta, sotto "Non rilasciato"; al rilascio quella sezione prende il numero e la data. Il dettaglio di ogni modifica è nella storia dei commit e delle PR; le decisioni sono nel registro `docs/sdd/ADR.md`.
+Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La sezione "Non rilasciato" si genera dai messaggi dei commit con `uv run python scripts/aggiorna_changelog.py` e una PR non passa i controlli se non è aggiornata; al rilascio `--rilascia X.Y.Z` le dà numero e data, poi si fa il tag. Le sezioni delle versioni si possono ritoccare a mano. Il dettaglio di ogni modifica è nella storia dei commit e delle PR; le decisioni sono nel registro `docs/sdd/ADR.md`.
 
 ## Non rilasciato
 
