@@ -24,7 +24,7 @@ Elenco completo nella nota dello sprint 5 in `docs/agenti/tasks.md`. Uno per sch
 
 Ciò che resta oltre la PR #170: ritocchi d'uso e di stile, pagine che la prova con le persone ha segnalato, telefono. Si può fermare a singole pagine. *Stato: idea.*
 
-Rilievi dell'audit UI (critique Impeccable del 4/11/2026, report in `.impeccable/critique/`) ancora aperti. RL-047, RL-048 e RL-049 erano difetti delle pagine pubbliche e sono corretti nella PR #170.
+Rilievi dell'audit UI (critique Impeccable del 4/11/2026; il report con gli screenshot è nel tag `v0.1.0-mvp`, in `.impeccable/critique/`, tolto dal repository con l'ADR-127) ancora aperti. RL-047, RL-048 e RL-049 erano difetti delle pagine pubbliche e sono corretti nella PR #170.
 
 Da correggere:
 
