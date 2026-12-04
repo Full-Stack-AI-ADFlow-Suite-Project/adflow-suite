@@ -9,7 +9,7 @@ Ciò che non entra nell'MVP (ADR-114; il perimetro com'era deciso è in `docs/ar
 |---|---|---|
 | Caroselli: più foto in un post | Da riattivare | A8; R-21, R-28 |
 | Foto d'archivio della bottega come rimpiazzo, prima dell'immagine AI | Da riattivare | A10; R-27 |
-| Ritocco delle foto con l'AI, versioni delle foto, "ritocca di nuovo" e scelta della versione | Da costruire | C4; R-03, R-17 |
+| Ritocco delle foto con l'AI, versioni delle foto, "ritocca di nuovo" e scelta della versione. Un'implementazione mai unita è nel tag `archivio/ritocco-modifiche-locali` (`docs/archivio/branch.md`) | Da costruire | C4; R-03, R-17 |
 | Analisi AI della foto che l'artigiano carica con una richiesta del consorzio (oggi la giudica l'operatore) | Da costruire | ADR-116; R-46 |
 | Immagini AI chieste dall'artigiano con un gruppo `create_ai` | Da costruire | A4; R-19 |
 | Immagini AI che partono da una foto vera (prodotto ambientato, sfondo nuovo) | Da costruire | proposta del team del 12/10 |

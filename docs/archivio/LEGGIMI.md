@@ -22,6 +22,7 @@ Materiale che non serve più al lavoro di tutti i giorni: **non fa testo** (ADR-
 | `accettazione/sintesi.md` | `docs/accettazione.md` | L'esito della simulazione di accettazione (T4-108), al suo nome di prima: le correzioni fatte sono nello sprint 5 di `docs/agenti/tasks.md`, quelle no in `docs/ROADMAP.md`. ADR-123 |
 | `completi/tasks.md` | `docs/agenti/tasks.md` | Il testo intero al 5/11/2026, con le regole, l'ordine e le date degli sprint 3 e 4. ADR-123 |
 | `prima-del-riordino/` | radice, `docs/`, `docs/agenti/`, `backend/`, `frontend/` | Le copie dei documenti com'erano al tag `v0.1.0-mvp`, prima che il riordino li riscrivesse, ognuna al suo percorso di allora (il suo `LEGGIMI.md` spiega come). ADR-127 |
+| `branch.md` | — | L'elenco dei tag `archivio/*` dei branch chiusi senza entrare in `main`, con che cosa contengono e come riprenderli: il ritocco delle foto in nove passi, le prove reali, la prima pubblicazione su Meta, l'automazione del changelog. ADR-127 |
 | `script/` | `backend/` | `avvia_server_LOCALE.py`, un avvio locale del solo server con un registro personale degli avvii, e il suo test `test_avvia_server_LOCALE.py`: fa una parte di ciò che fa `avvia.py`, non è usato da nulla e non gira più. Per rilanciarlo va riportato in `backend/`. ADR-127 |
 
 Fuori dall'archivio: `docs/agenti/` (`constitution.md`, `spec.md`, `plan.md`, `tasks.md`), `docs/ADR.md`, `docs/ROADMAP.md`, `docs/proposta-tecnica.md`, `docs/pitch.md` e, per comandi, demo e produzione, `backend/README.md`.
