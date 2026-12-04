@@ -4,7 +4,7 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. Un
 
 ## Non rilasciato
 
-Niente, per ora.
+- `backend/.env.example`: tolto l'ultimo riferimento a un task nel commento del limite delle azioni AI.
 
 ## 0.2.0 · 4 dicembre 2026 · Riordino
 
