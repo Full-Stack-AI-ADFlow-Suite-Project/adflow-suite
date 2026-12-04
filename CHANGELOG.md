@@ -4,8 +4,17 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. Un
 
 ## Non rilasciato
 
-- `backend/.env.example`: tolto l'ultimo riferimento a un task nel commento del limite delle azioni AI.
-- `opentelemetry-api` fissata alla 1.45.1: la 1.46.0, arrivata come dipendenza di FastAPI, rompeva ogni richiesta.
+### Funzioni
+- Genera la sezione Non rilasciato del changelog dai commit.
+
+### Correzioni
+- Fissa opentelemetry-api alla 1.45.1.
+
+### Documentazione
+- Aggiunge CHANGELOG.md e workflow di aggiornamento automatico.
+
+### Manutenzione
+- Togli l'ultimo ID di task da .env.example (ADR-127).
 
 ## 0.2.0 · 4 dicembre 2026 · Riordino
 
