@@ -1,4 +1,4 @@
-"""005: tabelle revisione dello sprint 1."""
+"""005: tabelle del modulo revisione."""
 from alembic import op
 import sqlalchemy as sa
 

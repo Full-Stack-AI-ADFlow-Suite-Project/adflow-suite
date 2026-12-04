@@ -1,4 +1,4 @@
-"""Provider AI vero, via LiteLLM (plan §5, brief-ai T3-31).
+"""Provider AI vero, via LiteLLM (architettura §5).
 
 Ogni metodo fa una chiamata con risposta strutturata (un modello Pydantic di
 ``schemi.py`` passato come ``response_format``) e traduce gli errori del
@@ -57,7 +57,7 @@ TIMEOUT_SECONDI = 120
 LUNGHEZZA_ERRORE = 1000
 # Chiavi del provider che un messaggio d'errore potrebbe citare (R-50).
 _SEGRETI = re.compile(r"\b(?:sk|or)-[A-Za-z0-9_-]{8,}")
-# Le immagini AI sono sempre quadrate 1:1, di qualità media (brief-ai T3-34).
+# Le immagini AI sono sempre quadrate 1:1, di qualità media.
 DIMENSIONE_IMMAGINE = "1024x1024"
 QUALITA_IMMAGINE = "medium"
 FORMATI_IMMAGINE = {"PNG": "image/png", "JPEG": "image/jpeg"}
@@ -115,7 +115,7 @@ def _json(valore: Any) -> str:
 
 
 def traduci_errore(errore: Exception, *, foto_id: int | None = None) -> ErroreAI:
-    """L'errore del provider come ``ErroreAI`` di R-35 (tabella di brief-ai).
+    """L'errore del provider come ``ErroreAI`` di R-35.
 
     ``foto_id`` va dato se la richiesta conteneva una sola foto: allora un
     errore di richiesta riguarda quella foto.
@@ -484,7 +484,7 @@ class AILiteLLM(AIAdapter):
         violazioni: Sequence[Mapping[str, Any]] | None = None,
     ) -> PianoAI:
         self.ultimo_uso = None
-        # All'AI le sole foto che i limiti ammettono (T3-33 ne passa già poche).
+        # All'AI le sole foto che i limiti ammettono (la generazione ne passa già poche).
         ammesse = {
             foto for limite in limiti.values() for foto in limite["foto_disponibili"]
         }

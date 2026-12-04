@@ -1,4 +1,4 @@
-"""Adattatore AI: analisi delle foto, piano e testi dei post (plan §5)."""
+"""Adattatore AI: analisi delle foto, piano e testi dei post (architettura §5)."""
 
 from collections.abc import Iterator
 from contextlib import contextmanager

@@ -1,4 +1,6 @@
-"""Letture trasversali (BOLA) sui nuovi endpoint della corsia 9 (T4-102, R-17).
+"""Letture trasversali (BOLA) su Cambia immagine e archivio foto.
+
+Endpoint nati con l'ADR-119; rischio R-17.
 
 Due botteghe complete, A e B: ogni elenco o scelta che parta da una risorsa di
 A non deve mai mostrare o accettare una foto di B. L'atteso viene da R-36,

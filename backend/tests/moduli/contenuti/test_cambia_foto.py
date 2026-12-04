@@ -1,4 +1,4 @@
-"""T3-62, T3-909: cambia la foto del post (spec R-36, CA-71, CA-104, CA-105).
+"""Cambia la foto del post (R-36, CA-71, CA-104, CA-105).
 
 Le foto vengono, in quest'ordine, dal gruppo dell'uscita, dalle altre foto
 della campagna e dall'archivio della bottega (ADR-119).

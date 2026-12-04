@@ -1,4 +1,4 @@
-"""Modulo dell'adattatore archivio per la gestione delle foto (Corsia 2)."""
+"""Modulo dell'adattatore archivio per la gestione delle foto."""
 
 from collections.abc import Iterator
 from contextlib import contextmanager

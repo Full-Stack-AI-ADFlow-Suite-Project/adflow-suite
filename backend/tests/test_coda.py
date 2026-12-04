@@ -119,7 +119,7 @@ def test_indirizzo_psycopg_toglie_il_driver():
 
 
 def test_ogni_nome_accodabile_ha_il_suo_job():
-    """I nomi di plan §4 dell'MVP, e per ognuno un job registrato nel worker."""
+    """I nomi di architettura §4 dell'MVP, e per ognuno un job registrato nel worker."""
     from app import worker  # noqa: F401  registra i job dei moduli
 
     assert modulo_coda._NOMI_JOB == {

@@ -1,5 +1,5 @@
 /**
- * Modulo revisione (plan §3): Vedi campagna dell'operatore, Approva e Riprova
+ * Modulo revisione (architettura §3): Vedi campagna dell'operatore, Approva e Riprova
  * (le altre decisioni sono in decisioni.ts). I tipi rispecchiano
  * backend/app/moduli/revisione/schemas.py.
  */
@@ -75,7 +75,7 @@ export type StatoPost =
   | "scartato"
   | "annullato";
 
-/** Gli interventi che l'operatore può fare adesso su un post (spec R-16). */
+/** Gli interventi che l'operatore può fare adesso su un post (R-16). */
 export type Intervento =
   | "modifica"
   | "rigenera"
@@ -171,7 +171,7 @@ export interface VediCampagna {
   costo_ai: number;
 }
 
-/** Una riga di GET /artigiani (ArtigianoElenco di schemas.py, spec R-38). */
+/** Una riga di GET /artigiani (ArtigianoElenco di schemas.py, R-38). */
 export interface ArtigianoElenco {
   /** L'id dell'utente artigiano. */
   id: number;

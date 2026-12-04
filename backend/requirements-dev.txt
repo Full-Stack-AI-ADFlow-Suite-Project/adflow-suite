@@ -1,0 +1,17 @@
+# Dipendenze di sviluppo e test. Il file include quelle dell'applicazione:
+# per lavorare e per la CI si installa questo; in produzione basta requirements.txt.
+# Una libreria nuova si scrive con nome, motivo e licenza (constitution §3).
+-r requirements.txt
+
+# Test (MIT)
+pytest==9.1.1
+# Certificati per la prova locale con TLS vero
+# (tests/moduli/accesso/test_proxy_http_reale.py). Apache-2.0 o BSD.
+cryptography==50.0.2
+# Test di proprietà di tests/accettazione/proprieta/: macchine a stati e
+# sequenze di azioni che nessun test scritto a mano coprirebbe. MPL-2.0.
+hypothesis==6.170.14
+
+# Formattazione e hook di pre-commit (MIT)
+black==23.3.0
+pre-commit==4.6.2

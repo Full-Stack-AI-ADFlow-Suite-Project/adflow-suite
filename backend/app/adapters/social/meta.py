@@ -1,4 +1,4 @@
-"""Adattatore Meta: pubblicazione su Facebook e Instagram via Graph API (T3-42, brief-meta).
+"""Adattatore Meta: pubblicazione su Facebook e Instagram via Graph API.
 
 Nell'MVP esiste una sola Pagina di prova, da ``.env`` (``META_PAGINA_ID``,
 ``META_INSTAGRAM_ID``, ``META_TOKEN_PAGINA``, ``META_GRAPH_VERSIONE``); la
@@ -28,7 +28,7 @@ from .base import EsitoPubblicazione, SocialAdapter
 from .finto import SocialFinto
 
 URL_GRAPH = "https://graph.facebook.com"
-# Codici Graph di limite o temporanei (brief-meta §6)
+# Codici Graph di limite o temporanei
 CODICI_TEMPORANEI: Final[frozenset[int]] = frozenset({1, 2, 4, 17, 32, 613})
 # Controlli dello stato del contenitore: il primo più due nuovi tentativi
 CONTENITORE_CONTROLLI: Final[int] = 3
@@ -265,7 +265,7 @@ def _risposta_inattesa() -> EsitoPubblicazione:
 
 
 def _didascalia(testo: str, hashtag: list[str]) -> str:
-    """Testo, una riga vuota e gli hashtag con ``#`` (brief-meta §3)."""
+    """Testo, una riga vuota e gli hashtag con ``#``."""
     if hashtag:
         return testo + "\n\n" + " ".join(f"#{tag.lstrip('#')}" for tag in hashtag)
     return testo

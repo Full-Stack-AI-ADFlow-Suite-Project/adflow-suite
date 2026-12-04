@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Configurazione Playwright della simulazione di accettazione (T4-106).
+ * Configurazione Playwright della simulazione di accettazione.
  *
  * Due server: il backend su :8000 con il database dedicato `adflow_e2e`
  * (creato, migrato e riempito dal seed dallo script `e2e/prepara-backend.sh`)

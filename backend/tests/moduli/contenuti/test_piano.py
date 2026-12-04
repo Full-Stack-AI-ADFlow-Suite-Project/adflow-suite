@@ -1,4 +1,4 @@
-"""Limiti e controllo del piano (spec R-05, R-08, R-21, R-28).
+"""Limiti e controllo del piano (R-05, R-08, R-21, R-28).
 
 - CA-17 (limiti): 14 giorni, 3 post/sett., 2 canali, 5 foto idonee e diverse
   → 6 post chiesti per canale, 5 con una foto e 1 immagine AI.

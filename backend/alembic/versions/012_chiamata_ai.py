@@ -1,4 +1,4 @@
-"""012: il costo di ogni chiamata all'AI (T3-31, spec R-44, plan §2).
+"""012: il costo di ogni chiamata all'AI (R-44, architettura §2).
 
 Una riga per chiamata di analisi, piano, testo o immagine, scritta da chi
 chiama l'adattatore AI: la generazione e la rigenerazione di un testo.

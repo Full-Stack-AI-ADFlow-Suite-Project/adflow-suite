@@ -1,6 +1,6 @@
-"""Input estremi che producono 500 (T4-104, trovato con schemathesis).
+"""Input estremi che producono 500 (trovato con schemathesis).
 
-§6 della simulazione: «ogni 500 e ogni risposta fuori schema» è un rilievo.
+piano §6 della simulazione: «ogni 500 e ogni risposta fuori schema» è un rilievo.
 Tre classi, tutte deterministiche, riprodotte con `uvx schemathesis run` e a
 mano:
 

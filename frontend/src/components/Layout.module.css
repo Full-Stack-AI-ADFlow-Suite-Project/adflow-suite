@@ -1,4 +1,4 @@
-/* T3-85: sole classi di presentazione condivise, senza duplicare componenti. */
+/* Sole classi di presentazione condivise, senza duplicare componenti. */
 .azioni {
   gap: var(--mantine-spacing-sm);
 }

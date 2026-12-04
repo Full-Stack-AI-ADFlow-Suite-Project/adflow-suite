@@ -11,7 +11,7 @@ from app.moduli.artigiani.models import ProfiloBottega
 from app.moduli.campagne.models import Campagna, DecisioneCampagna, Foto, GruppoFoto
 from tests.moduli.artigiani.fabbrica import profilo
 
-# L'analisi di una foto che il piano può usare (plan §2, `foto.analisi_ai`).
+# L'analisi di una foto che il piano può usare (architettura §2, `foto.analisi_ai`).
 ANALISI_IDONEA = {
     "idonea": True,
     "simile_a": None,
@@ -86,7 +86,7 @@ def campagna_attiva(db: Session, **campi) -> Campagna:
 def campagna_conclusa(db: Session, **campi) -> Campagna:
     """Campagna chiusa nell'autunno 2029: le sue 4 foto sono idonee e mai pubblicate.
 
-    È una delle due fonti dell'archivio della bottega (spec R-27). Dove è
+    È una delle due fonti dell'archivio della bottega (R-27). Dove è
     uscita una foto lo decide il test, con ``foto.pubblicata_su``.
     """
     dati = dict(
@@ -159,7 +159,7 @@ def gruppo_di_archivio(
 ) -> GruppoFoto:
     """Gruppo dell'archivio della bottega: senza campagna, caricato dal profilo.
 
-    Ha ``n_foto`` foto idonee e mai pubblicate (spec R-27). Una foto ancora da
+    Ha ``n_foto`` foto idonee e mai pubblicate (R-27). Una foto ancora da
     analizzare si aggiunge con ``foto(db, gruppo=...)``.
     """
     if profilo_id is None:

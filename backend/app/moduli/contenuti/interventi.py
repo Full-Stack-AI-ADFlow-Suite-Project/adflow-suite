@@ -1,4 +1,4 @@
-"""Interventi dell'operatore sul post: quali sono ammessi e il testo (spec §3, R-16, R-30)."""
+"""Interventi dell'operatore sul post: quali sono ammessi e il testo (prodotto §3, R-16, R-30)."""
 
 from dataclasses import replace
 from datetime import datetime, timedelta
@@ -58,7 +58,7 @@ RIGENERAZIONI = ("rigenera_totale", "rigenera_da_proposta")
 
 
 def interventi_ammessi(post: Post, stato_campagna: str, adesso: datetime) -> list[str]:
-    """Gli interventi che l'operatore può fare adesso sul post (spec R-16).
+    """Gli interventi che l'operatore può fare adesso sul post (R-16).
 
     Parte da ``INTERVENTI_AMMESSI`` per (stato della campagna, stato del post) e
     toglie ciò che il singolo post non permette: nessun intervento con uno in
@@ -87,7 +87,7 @@ def verifica_intervento(
     """Restituisce la campagna se l'intervento è ammesso sul post, altrimenti 409.
 
     Il messaggio dice il primo motivo che vale, tra quelli che riguardano un
-    intervento che lo stato di campagna e post permetterebbe (brief-interventi §1.1).
+    intervento che lo stato di campagna e post permetterebbe.
 
     Raises:
         NonTrovato: la campagna del post non esiste.

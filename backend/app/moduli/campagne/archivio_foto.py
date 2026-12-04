@@ -1,8 +1,8 @@
-"""L'archivio foto in sola lettura, a blocchi per campagna (spec R-47, ADR-117).
+"""L'archivio foto in sola lettura, a blocchi per campagna (R-47, ADR-117).
 
 Per l'artigiano le sue foto, per l'operatore quelle dell'artigiano che indica.
 Sono le foto ``caricata`` e ``creata_ai`` del profilo; le ``cartolina`` mai.
-Prima dell'approvazione l'artigiano non vede il piano (spec §4, CA-31): le
+Prima dell'approvazione l'artigiano non vede il piano (prodotto §4, CA-31): le
 immagini AI gli compaiono solo con le campagne approvate. Non scrive niente:
 l'archivio modificabile (``archivio.py``) resta congelato (ADR-114).
 """

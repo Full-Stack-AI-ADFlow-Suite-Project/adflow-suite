@@ -1,6 +1,6 @@
 /**
  * Contesto della sessione: utente corrente, entrata e uscita.
- * Le rotte per ruolo (spec R-29, ADR-117): artigiano → Ingresso,
+ * Le rotte per ruolo (R-29, ADR-117): artigiano → Ingresso,
  * operatore e admin → campagne da approvare.
  */
 import { createContext, useContext } from "react";

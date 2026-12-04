@@ -1,4 +1,4 @@
-/** "Campagne passate" in fondo alla pagina: chiuse e non più da sostituire (spec §4). */
+/** "Campagne passate" in fondo alla pagina: chiuse e non più da sostituire (prodotto §4). */
 import {
   Badge,
   Group,

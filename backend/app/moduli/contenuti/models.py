@@ -1,4 +1,4 @@
-"""Tabelle del modulo contenuti (plan §2)."""
+"""Tabelle del modulo contenuti (architettura §2)."""
 from datetime import datetime
 from decimal import Decimal
 from typing import Any
@@ -22,7 +22,7 @@ from app.core.db import Base
 
 
 class Piano(Base):
-    """Piano di pubblicazione scritto dall'AI (plan §2)."""
+    """Piano di pubblicazione scritto dall'AI (architettura §2)."""
 
     __tablename__ = "piano"
     __table_args__ = (
@@ -52,7 +52,7 @@ class Piano(Base):
 
 
 class Uscita(Base):
-    """Un'uscita della campagna: un tema per canale in una data (plan §2)."""
+    """Un'uscita della campagna: un tema per canale in una data (architettura §2)."""
 
     __tablename__ = "uscita"
     __table_args__ = (
@@ -112,7 +112,7 @@ class Post(Base):
 
     @property
     def versione_corrente(self) -> "VersionePost | None":
-        """La versione corrente è l'ultima (plan §2)."""
+        """La versione corrente è l'ultima (architettura §2)."""
         return self.versioni[-1] if self.versioni else None
 
 
@@ -151,7 +151,7 @@ class VersionePost(Base):
 
 
 class VersionePostFoto(Base):
-    """Foto di una versione del post, in ordine (plan §2)."""
+    """Foto di una versione del post, in ordine (architettura §2)."""
 
     __tablename__ = "versione_post_foto"
     __table_args__ = (
@@ -170,7 +170,7 @@ class VersionePostFoto(Base):
 
 
 class ErroreGenerazione(Base):
-    """Errore registrato durante la generazione della campagna (plan §2, R-24)."""
+    """Errore registrato durante la generazione della campagna (architettura §2, R-24)."""
 
     __tablename__ = "errore_generazione"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -189,7 +189,7 @@ class ErroreGenerazione(Base):
 
 
 class ChiamataAI(Base):
-    """Una chiamata all'AI, riuscita o fallita (plan §2, R-44, R-50)."""
+    """Una chiamata all'AI, riuscita o fallita (architettura §2, R-44, R-50)."""
 
     __tablename__ = "chiamata_ai"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

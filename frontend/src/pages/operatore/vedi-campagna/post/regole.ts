@@ -1,4 +1,4 @@
-/** Le regole degli interventi sul post, lette dalla pagina (spec R-03, R-30, R-31). */
+/** Le regole degli interventi sul post, lette dalla pagina (R-03, R-30, R-31). */
 import type { PostVista, VersionePost } from "../../../../api/revisione";
 
 /** Sopra il salvataggio di una modifica o di un cambio foto dopo l'approvazione (R-16). */

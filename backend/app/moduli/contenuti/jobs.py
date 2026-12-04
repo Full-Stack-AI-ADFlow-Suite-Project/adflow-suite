@@ -75,7 +75,7 @@ def esegui_generazione(campagna_id: int, esecuzione: int) -> bool:
     ),
 )
 def genera_campagna(context: JobContext, campagna_id: int) -> None:
-    """Genera analisi, piano e testi della campagna, a tappe (plan §4)."""
+    """Genera analisi, piano e testi della campagna, a tappe (architettura §4)."""
     if esegui_generazione(campagna_id, context.job.attempts + 1):
         raise NuovaEsecuzione(f"Campagna {campagna_id}: serve una nuova esecuzione.")
 
@@ -138,7 +138,7 @@ def rigenera_post(
     testo_proposto: str | None = None,
     nota: str | None = None,
 ) -> None:
-    """Rigenera il testo di un post, da zero o da un testo proposto (plan §4, R-31).
+    """Rigenera il testo di un post, da zero o da un testo proposto (architettura §4, R-31).
 
     ``testo_proposto`` e ``nota`` arrivano da ``POST /post/{id}/rigenera``
     attraverso gli argomenti del job: il post salva solo il tipo di intervento.
@@ -212,7 +212,7 @@ def rigenera_immagine(
     riscrivi_testo: bool = False,
     nota_testo: str | None = None,
 ) -> None:
-    """Rigenera l'immagine AI di un post, con la nota (plan §4, R-49).
+    """Rigenera l'immagine AI di un post, con la nota (architettura §4, R-49).
 
     ``nota``, ``riscrivi_testo`` e ``nota_testo`` arrivano da
     ``POST /post/{id}/rigenera-immagine`` attraverso gli argomenti del job: il

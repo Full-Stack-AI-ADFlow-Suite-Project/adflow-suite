@@ -77,7 +77,7 @@ def modifica_campagna(
     utente: Annotated[Any, Depends(richiede_ruolo("artigiano"))],
     ora: Annotated[datetime, Depends(adesso)],
 ) -> CampagnaDettaglio:
-    """Modifica una campagna in bozza per l'artigiano proprietario (T2a-21, CA-08, CA-09, CA-10, CA-48)."""
+    """Modifica una campagna in bozza per l'artigiano proprietario (CA-08, CA-09, CA-10, CA-48)."""
     campagna = bozza.modifica_bozza(db, utente.id, id, dati, ora)
     return service.dettaglio_campagna(db, utente.id, utente.ruolo, campagna.id)
 
@@ -250,7 +250,7 @@ def scarica_foto_pubblica(
     firma: Annotated[str | None, Query()] = None,
     scadenza: Annotated[str | None, Query()] = None,
 ) -> Response:
-    """Restituisce la foto sistemata per il canale con firma a tempo (spec R-42, CA-81).
+    """Restituisce la foto sistemata per il canale con firma a tempo (R-42, CA-81).
 
     Accessibile senza autenticazione o sessione (utilizzato da Meta/Instagram per scaricare la foto).
     Se la firma è alterata, scaduta, mancante o la foto non esiste, risponde con 404
@@ -316,14 +316,14 @@ def riprova_campagna(
     return service.dettaglio_campagna(db, utente.id, utente.ruolo, id)
 
 
-# Congelato per l'MVP, ADR-114: non estendere. Vale per tutti gli endpoint
-# `/archivio` qui sotto.
+# Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
+# Vale per tutti gli endpoint `/archivio` qui sotto.
 @router.get("/archivio", response_model=list[GruppoSintetico])
 def elenca_archivio(
     db: Annotated[Session, Depends(get_db)],
     utente: Annotated[Any, Depends(richiede_ruolo("artigiano"))],
 ) -> list[GruppoSintetico]:
-    """Elenca i gruppi e le foto senza campagna dell'archivio della bottega (T2a-22, R-27, plan §3)."""
+    """Elenca i gruppi e le foto senza campagna dell'archivio della bottega (R-27, architettura §3)."""
     return archivio.elenca_archivio(db, utente.id)
 
 
@@ -333,7 +333,7 @@ def crea_gruppo_archivio(
     db: Annotated[Session, Depends(get_db)],
     utente: Annotated[Any, Depends(richiede_ruolo("artigiano"))],
 ) -> GruppoSintetico:
-    """Crea un gruppo di foto senza campagna nell'archivio della bottega (T2a-22, plan §3)."""
+    """Crea un gruppo di foto senza campagna nell'archivio della bottega (architettura §3)."""
     return archivio.crea_gruppo_archivio(db, utente.id, dati)
 
 
@@ -344,7 +344,7 @@ def carica_foto_archivio(
     utente: Annotated[Any, Depends(richiede_ruolo("artigiano"))],
     gruppo_id: Annotated[str | None, Form()] = None,
 ) -> FotoDettaglio:
-    """Carica una foto nell'archivio della bottega associandola a un gruppo (T2a-22, R-13, CA-13)."""
+    """Carica una foto nell'archivio della bottega associandola a un gruppo (R-13, CA-13)."""
     if gruppo_id is None or not gruppo_id.strip():
         raise DatiNonValidi("Indica il gruppo in cui caricare la foto.")
     try:
@@ -381,7 +381,7 @@ def elimina_foto_archivio(
     db: Annotated[Session, Depends(get_db)],
     utente: Annotated[Any, Depends(richiede_ruolo("artigiano"))],
 ) -> Response:
-    """Elimina una foto dall'archivio della bottega (T2a-22, plan §3)."""
+    """Elimina una foto dall'archivio della bottega (architettura §3)."""
     archivio.elimina_foto_archivio(db=db, utente_id=utente.id, foto_id=id)
     return Response(status_code=204)
 
@@ -392,12 +392,12 @@ def elimina_gruppo_archivio(
     db: Annotated[Session, Depends(get_db)],
     utente: Annotated[Any, Depends(richiede_ruolo("artigiano"))],
 ) -> Response:
-    """Elimina un gruppo dell'archivio con le sue foto (T2a-22, plan §3)."""
+    """Elimina un gruppo dell'archivio con le sue foto (architettura §3)."""
     archivio.elimina_gruppo_archivio(db=db, utente_id=utente.id, gruppo_id=id)
     return Response(status_code=204)
 
 
-# Corsia 6 (ADR-116): richiesta all'artigiano (spec R-46).
+# Richiesta all'artigiano (R-46, ADR-116).
 @router.post(
     "/campagne/{id}/richiesta", response_model=RichiestaArtigiano, status_code=201
 )

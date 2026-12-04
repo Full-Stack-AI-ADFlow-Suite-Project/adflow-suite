@@ -1,6 +1,6 @@
-"""§1.8 — Gli stati cambiano solo nel modulo proprietario, con verifica_transizione.
+"""Costituzione §1.8 — Gli stati cambiano solo nel modulo proprietario, con verifica_transizione.
 
-Attacco di §4.3: cercare con `ast` le assegnazioni a `.stato` fuori da
+Attacco del piano §4.3: cercare con `ast` le assegnazioni a `.stato` fuori da
 `campagne.service.cambia_stato()`, da `contenuti.service` e dallo stato del
 tentativo di pubblicazione (riga interna di `pubblicazione`).
 """

@@ -1,5 +1,5 @@
-# Congelato per l'MVP, ADR-114: non estendere.
-"""Logica e operazioni per l'archivio della bottega (T2a-22, spec R-13, R-27)."""
+# Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
+"""Logica e operazioni per l'archivio della bottega (R-13, R-27)."""
 
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session

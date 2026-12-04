@@ -1,5 +1,5 @@
 /**
- * Modulo campagne (plan §3): bozza, gruppi di foto, invio.
+ * Modulo campagne (architettura §3): bozza, gruppi di foto, invio.
  * I tipi rispecchiano backend/app/moduli/campagne/schemas.py e domain.py.
  */
 import { ApiErrore, leggiDettaglio, richiesta } from "./http";
@@ -228,7 +228,7 @@ export function eliminaGruppo(
   );
 }
 
-/** Upload multipart: file e gruppo_id, entrambi obbligatori (plan §3). */
+/** Upload multipart: file e gruppo_id, entrambi obbligatori (architettura §3). */
 export async function caricaFoto(
   campagnaId: number,
   gruppoId: number,

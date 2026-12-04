@@ -1,4 +1,4 @@
-# Congelato per l'MVP, ADR-114: non estendere.
+# Congelato: attivo ma fermo al perimetro dell'MVP, non si estende (docs/roadmap.md).
 """Logica del modulo notifiche: l'unica parte che gli altri moduli possono importare."""
 
 from datetime import datetime, timezone
@@ -47,7 +47,7 @@ def crea(
 ) -> list[Notifica]:
     """Scrive una notifica per ogni destinatario dell'evento e accoda l'email.
 
-    Usata da ``contenuti``, ``revisione`` e ``pubblicazione`` (plan §6). Il
+    Usata da ``contenuti``, ``revisione`` e ``pubblicazione`` (architettura §6). Il
     tipo decide chi la riceve (``domain.DESTINATARI``): per i tipi degli
     operatori sono tutti gli operatori e gli admin attivi, letti con
     ``accesso.operatori()``; per quelli dell'artigiano è l'utente
@@ -151,7 +151,7 @@ def invia(
 ) -> None:
     """Compone e spedisce l'email di una notifica ``da_inviare``.
 
-    Il job ``invia_notifica`` la chiama (plan §4): il testo viene da
+    Il job ``invia_notifica`` la chiama (architettura §4): il testo viene da
     ``testi.py`` con il ``contenuto`` passato da chi ha creato la notifica; le
     miniature segnate vengono lette dall'adattatore archivio. Una notifica già
     ``inviata`` o ``fallita`` non riparte: due esecuzioni del job non inviano
@@ -188,7 +188,7 @@ def invia(
 
 
 def segna_fallita(db: Session, notifica_id: int) -> None:
-    """Esauriti i tentativi: la notifica resta ``fallita`` (plan §4)."""
+    """Esauriti i tentativi: la notifica resta ``fallita`` (architettura §4)."""
     notifica = db.get(Notifica, notifica_id)
     if notifica is not None and notifica.stato_invio == domain.DA_INVIARE:
         notifica.stato_invio = domain.FALLITA

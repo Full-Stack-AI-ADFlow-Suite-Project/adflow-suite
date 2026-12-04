@@ -1,6 +1,6 @@
-"""§1.4 — Generazione e rigenerazioni usano `campagna.profilo_snapshot`.
+"""Costituzione §1.4 — Generazione e rigenerazioni usano `campagna.profilo_snapshot`.
 
-Attacco di §4.3: cambiare il profilo dopo l'invio, poi Rigenera testo e
+Attacco del piano §4.3: cambiare il profilo dopo l'invio, poi Rigenera testo e
 Rigenera immagine: deve uscire ancora la fotografia vecchia.
 """
 

@@ -1,4 +1,4 @@
-"""Voti sulla stessa chiamata AI da due operatori (T4-103, R-50).
+"""Voti sulla stessa chiamata AI da due operatori (R-50).
 
 Atteso: una riga per voto; un secondo voto non cancella il primo, nemmeno se
 è della stessa persona (costituzione §1.2). Due voti in parallelo devono
@@ -57,7 +57,7 @@ def test_due_operatori_votano_insieme(motore_concorrenza, mondo_concorrenza):
 def test_lo_stesso_operatore_vota_due_volte_insieme(
     motore_concorrenza, mondo_concorrenza
 ):
-    """Anche due voti della stessa persona restano entrambi (R-50, §1.2)."""
+    """Anche due voti della stessa persona restano entrambi (R-50, costituzione §1.2)."""
     for _ in range(RIPETIZIONI):
         chiamata_id = _chiamata(motore_concorrenza, mondo_concorrenza["bottega"])
         operatore = mondo_concorrenza["operatore"].id

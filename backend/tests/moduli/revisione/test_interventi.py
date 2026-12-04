@@ -1,4 +1,4 @@
-"""Test degli endpoint degli interventi sul post (spec R-03, R-30, R-31, R-34)."""
+"""Test degli endpoint degli interventi sul post (R-03, R-30, R-31, R-34)."""
 
 from datetime import datetime, timedelta, timezone
 

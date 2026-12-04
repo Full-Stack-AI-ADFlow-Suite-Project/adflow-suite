@@ -1,8 +1,8 @@
-"""Sospendi, riattiva e annulla una campagna (spec R-33, plan §3).
+"""Sospendi, riattiva e annulla una campagna (R-33, architettura §3).
 
 Gli endpoint di ``router.py`` chiamano queste funzioni: lo stato della
 campagna cambia solo con ``campagne.cambia_stato()``, quello dei post solo
-con ``contenuti`` (plan §6, constitution §1). Ogni azione registra la sua
+con ``contenuti`` (architettura §6, constitution §1). Ogni azione registra la sua
 decisione. Sono le azioni sulla campagna attiva o sospesa; sul singolo post
 si interviene con ``interventi.py`` (R-16).
 """

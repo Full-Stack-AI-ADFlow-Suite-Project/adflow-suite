@@ -1,4 +1,4 @@
-"""Firma a tempo e indirizzo pubblico della foto per Instagram (spec R-42, constitution §3).
+"""Firma a tempo e indirizzo pubblico della foto per Instagram (R-42, constitution §3).
 
 Fornisce:
 - Calcolo e verifica della firma crittografica HMAC-SHA256 con scadenza temporale;
@@ -113,7 +113,7 @@ def genera_url_pubblico(
     url_base: str | None = None,
     ora: datetime | None = None,
 ) -> str:
-    """Costruisce l'URL pubblico firmato per il canale (Instagram, spec R-42, CA-81).
+    """Costruisce l'URL pubblico firmato per il canale (Instagram, R-42, CA-81).
 
     Args:
         foto_id: identificativo numerico della foto.

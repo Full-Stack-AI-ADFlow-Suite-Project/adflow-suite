@@ -1,6 +1,6 @@
 /**
  * Lo stato di una campagna o di un post: pallino del colore, etichetta e,
- * al passaggio del mouse, la spiegazione (brief-richieste §1.1).
+ * al passaggio del mouse, la spiegazione.
  */
 import { Badge, Box, Tooltip } from "@mantine/core";
 

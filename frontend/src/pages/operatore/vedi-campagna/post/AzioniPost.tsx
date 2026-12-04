@@ -1,5 +1,5 @@
 /**
- * Le azioni dell'operatore sul singolo post (T3-64). I pulsanti nascono
+ * Le azioni dell'operatore sul singolo post. I pulsanti nascono
  * solo da `post.interventi`, cioè da ciò che il server dice ammesso adesso
  * (R-16): modifica a mano, rigenera il testo, cambia foto, sposta,
  * annulla il post, riprogramma. Con un intervento in corso nessun altro
@@ -114,7 +114,7 @@ export function AzioniPost({
         </Alert>
       )}
 
-      {/* Congelato per l'MVP, ADR-114: la spunta 'va bene' sul post è nascosta */}
+      {/* Congelato (docs/roadmap.md): la spunta 'va bene' sul post è nascosta */}
 
       {ammessi.length > 0 && (
         <Group gap="xs" wrap="wrap">

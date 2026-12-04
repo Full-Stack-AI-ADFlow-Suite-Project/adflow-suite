@@ -118,7 +118,7 @@ def annulla_campagna(
     return {"stato": "annullata"}
 
 
-# Congelato per l'MVP, ADR-114: non estendere.
+# Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
 @router.post("/campagne/{campagna_id}/nota")
 def nota_interna(
     campagna_id: int,
@@ -146,7 +146,7 @@ def respingi_campagna(
     return {"stato": "respinta"}
 
 
-# Congelato per l'MVP, ADR-114: non estendere.
+# Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
 @router.post("/campagne/{campagna_id}/togli-canale")
 def togli_canale_campagna(
     campagna_id: int,
@@ -175,7 +175,7 @@ def modifica_post(
     return {"stato": "ok"}
 
 
-# Congelato per l'MVP, ADR-114: non estendere.
+# Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
 @router.post("/post/{post_id}/controllato")
 def controllato_post(
     post_id: int,
@@ -234,7 +234,7 @@ def riprogramma_post(
     return {"stato": "approvato"}
 
 
-# Corsia 6 (ADR-116): interventi dopo l'approvazione e sposta.
+# Interventi dopo l'approvazione e sposta (ADR-116).
 @router.post("/post/{post_id}/sposta")
 def sposta_post(
     post_id: IdPercorso,

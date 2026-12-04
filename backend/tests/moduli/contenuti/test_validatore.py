@@ -1,4 +1,4 @@
-"""Validatore a regole, a due livelli (spec R-09, R-21).
+"""Validatore a regole, a due livelli (R-09, R-21).
 
 Un test per regola e per canale, con il suo livello: i blocchi (testo vuoto,
 limiti della piattaforma, parole vietate, cose da non dire, prezzi o premi) e

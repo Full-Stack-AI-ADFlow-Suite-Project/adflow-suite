@@ -1,8 +1,10 @@
 # AdFlow Suite · Frontend
 
-React + TypeScript + Vite, con Mantine. Riferimenti: `docs/agenti/plan.md` §3,
-`docs/agenti/constitution.md` §2 e §4, spec R-29; le pagine statiche da cui
-è nata l'interfaccia sono in `docs/archivio/pagine/` (mappa in `index.html`).
+React + TypeScript + Vite, con Mantine. Riferimenti: `docs/architettura.md` §3
+(API), `docs/sdd/constitution.md` §2 e §4 (struttura e standard), R-29 in
+`docs/prodotto.md` (pagina iniziale per ruolo), `docs/design.md` (guida visiva);
+le pagine statiche da cui è nata l'interfaccia sono in `docs/archivio/pagine/`
+(mappa in `index.html`).
 
 ## Installazione e avvio
 
@@ -23,7 +25,7 @@ Di default le pagine chiamano le API vere: serve il backend avviato
 generazione e la pubblicazione e gli utenti del seed (`backend/README.md`).
 
 Per lavorare a una pagina senza il backend ci sono i dati di esempio di
-`src/api/esempi/`, con la forma delle API di plan §3. Si accendono con un file
+`src/api/esempi/`, con la forma delle API di architettura §3. Si accendono con un file
 `frontend/.env.local` (non va in git) che contiene:
 
 ```
@@ -52,7 +54,7 @@ Gli stessi comandi girano a ogni PR (`.github/workflows/frontend.yml`).
 ```
 src/
   api/<modulo>.ts    tipi che rispecchiano gli schemas.py del modulo
-  api/esempi/        dati di esempio con la forma di plan §3
+  api/esempi/        dati di esempio con la forma di architettura §3
   api/http.ts        fetch verso /api; ogni 401 torna all'accesso
   auth.tsx           sessione, guard per ruolo, pagina iniziale per ruolo
   pages/             Accesso, artigiano/, operatore/

@@ -1,6 +1,6 @@
-"""§1.6 — Una modifica a mano con un blocco del validatore non si salva.
+"""Costituzione §1.6 — Una modifica a mano con un blocco del validatore non si salva.
 
-Attacchi di §4.3: testo con un blocco → 422 e nessuna versione; testo generato
+Attacchi del piano §4.3: testo con un blocco → 422 e nessuna versione; testo generato
 con istruzioni ostili → passano solo il validatore e l'approvazione umana.
 """
 

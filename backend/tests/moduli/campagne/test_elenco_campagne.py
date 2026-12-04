@@ -1,4 +1,4 @@
-"""Test di ``GET /campagne?artigiano=``: le campagne di un artigiano (T3-71, spec R-38, CA-94)."""
+"""Test di ``GET /campagne?artigiano=``: le campagne di un artigiano (R-38, CA-94)."""
 
 from sqlalchemy.orm import Session
 from starlette.testclient import TestClient

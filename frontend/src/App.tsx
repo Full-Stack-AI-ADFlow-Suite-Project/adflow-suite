@@ -23,14 +23,14 @@ import { StoricoAIDettaglio } from "./pages/operatore/StoricoAIDettaglio";
 import { VediCampagna } from "./pages/operatore/VediCampagna";
 
 /** Senza sessione mostra la vetrina pubblica; con sessione porta alla
- *  pagina di partenza del ruolo (spec R-29). */
+ *  pagina di partenza del ruolo (R-29). */
 function Partenza() {
   const { utente } = useAuth();
   if (!utente) return <Vetrina />;
   return <Navigate to={paginaIniziale(utente.ruolo)} replace />;
 }
 
-/** Il profilo serve solo all'artigiano: operatore e admin passano (spec R-29). */
+/** Il profilo serve solo all'artigiano: operatore e admin passano (R-29). */
 function ConProfiloSeArtigiano({ children }: { children: ReactNode }) {
   const { utente } = useAuth();
   return utente?.ruolo === "artigiano" ? (

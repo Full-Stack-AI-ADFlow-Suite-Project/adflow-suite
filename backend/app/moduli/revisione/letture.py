@@ -1,4 +1,4 @@
-"""La pagina «Campagne da approvare» dell'operatore (spec §4, R-38).
+"""La pagina «Campagne da approvare» dell'operatore (prodotto §4, R-38).
 
 Contiene le campagne di tutti gli artigiani negli stati della sezione
 «Da approvare», ordinate dalla più urgente: ``entro_quando`` è la data del
@@ -31,7 +31,7 @@ _STATI_IN_CORSO = ("attiva", "sospesa")
 
 
 def _entro_quando(campagna, post) -> datetime:
-    """Entro quando la campagna va approvata (spec R-38).
+    """Entro quando la campagna va approvata (R-38).
 
     La data del primo post ``da_approvare``; se il piano non c'è, le 00:00
     (Europe/Rome) del giorno di inizio.
@@ -43,7 +43,7 @@ def _entro_quando(campagna, post) -> datetime:
 
 
 def elenco_artigiani(db: Session) -> list[ArtigianoElenco]:
-    """Tutti gli artigiani con la situazione delle loro campagne (spec R-38, CA-92).
+    """Tutti gli artigiani con la situazione delle loro campagne (R-38, CA-92).
 
     Prima chi ha la scadenza più vicina (chi non ne ha va in fondo), poi per
     bottega, o per nome dell'account se il profilo manca, senza maiuscole.

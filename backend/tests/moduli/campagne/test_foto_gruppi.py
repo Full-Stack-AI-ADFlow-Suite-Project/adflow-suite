@@ -35,7 +35,7 @@ from tests.moduli.campagne.fabbrica import (
 
 
 def _gruppo_caricate(db: Session, campagna) -> int:
-    """Id di un gruppo `caricate` della campagna: il caricamento lo richiede (plan §3).
+    """Id di un gruppo `caricate` della campagna: il caricamento lo richiede (architettura §3).
 
     Riusa il primo gruppo `caricate` della campagna, se c'è; altrimenti lo crea.
     """
@@ -1521,7 +1521,7 @@ def test_ca47_gruppo_da_usare_il_fuori_dal_periodo_da_422(
 def test_upload_senza_gruppo_id_o_con_gruppo_id_vuoto_da_422(
     client: TestClient, utente_di_prova, db: Session, tmp_path: Path
 ):
-    """Issue #41: il gruppo è obbligatorio (plan §3). Senza `gruppo_id`, o con la stringa vuota, 422 e nessun gruppo creato."""
+    """Issue #41: il gruppo è obbligatorio (architettura §3). Senza `gruppo_id`, o con la stringa vuota, 422 e nessun gruppo creato."""
     with usa_archivio(ArchivioDisco(tmp_path)):
         art = utente_di_prova("artigiano")
         prof = profilo(db, utente_id=art.id)

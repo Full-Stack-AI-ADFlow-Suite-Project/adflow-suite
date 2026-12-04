@@ -1,6 +1,6 @@
 /**
- * Storico dell'AI (R-50): ogni chiamata all'AI con i filtri del brief-richieste
- * §1.3. Un clic su una riga apre il dettaglio.
+ * Storico dell'AI (R-50): ogni chiamata all'AI, con i filtri. Un clic su una
+ * riga apre il dettaglio.
  */
 import {
   Alert,

@@ -1,7 +1,7 @@
-"""Il controllo di Origin sulle operazioni che cambiano stato (T4-102, R-02).
+"""Il controllo di Origin sulle operazioni che cambiano stato (rischio R-02).
 
-L'ipotesi R-01 di §3 («nessun controllo di Origin o Sec-Fetch-Site») va provata
-**in produzione**, perché `ProtezioneCSRF` (T3-09) è attiva solo con
+Il rischio R-02 del piano §3 («nessun controllo di Origin o Sec-Fetch-Site») va provata
+**in produzione**, perché `ProtezioneCSRF` è attiva solo con
 `AMBIENTE=produzione`: si avvia quindi un server Uvicorn vero, su un porto
 libero, con l'ambiente di produzione, e si mandano richieste TCP con `Origin`
 esterna, senza `Origin` e della stessa origine.
@@ -41,7 +41,7 @@ def _aspetta_il_server(controllore, url: str, secondi: int = 30) -> None:
 
 
 def test_in_produzione_l_origine_esterna_e_rifiutata(motore_test):
-    """Server in produzione: Origin esterna o mancante → 403; stessa origine passa (T4-102)."""
+    """Server in produzione: Origin esterna o mancante → 403; stessa origine passa."""
     url_test = leggi_impostazioni().database_url_test
     url = make_url(url_test)
     assert (url.database, url.port) == ("adflow_test", 5432)
@@ -58,7 +58,7 @@ def test_in_produzione_l_origine_esterna_e_rifiutata(motore_test):
         AI_PROVIDER="finto",
         SOCIAL_PROVIDER="finto",
         AMBIENTE="produzione",
-        LOGIN_LIMITE_SEGRETO="segreto-di-prova-della-corsia-10-accettazione",
+        LOGIN_LIMITE_SEGRETO="segreto-di-prova-della-simulazione-accettazione",
         EMAIL_TEST_ENVIRONMENT="false",
     )
     codice = """

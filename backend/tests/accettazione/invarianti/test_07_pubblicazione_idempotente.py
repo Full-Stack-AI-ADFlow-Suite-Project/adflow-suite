@@ -1,6 +1,6 @@
-"""§1.7 — Pubblicazione idempotente: il tentativo si registra prima del social.
+"""Costituzione §1.7 — Pubblicazione idempotente: il tentativo si registra prima del social.
 
-Attacchi di §4.3: riprogramma dopo un `ok`; processo ucciso dopo la risposta di
+Attacchi del piano §4.3: riprogramma dopo un `ok`; processo ucciso dopo la risposta di
 Meta e prima del commit (D-07); due worker sullo stesso database (coperto in
 `tests/accettazione/concorrenza/test_pubblicazione.py`).
 """

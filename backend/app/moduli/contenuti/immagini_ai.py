@@ -1,4 +1,4 @@
-"""Immagini AI dei post di rimpiazzo (spec R-28, R-43, R-44; brief-ai T3-34).
+"""Immagini AI dei post di rimpiazzo (R-28, R-43, R-44).
 
 Un'uscita senza foto ha un'immagine sola, la stessa su tutti i canali: la crea
 il primo dei suoi post che si scrive, gli altri la trovano già fatta. Così una
@@ -61,7 +61,7 @@ def senza_dicitura(testo: str) -> str:
 
 
 def stile_delle_foto(db: Session, campagna_id: int) -> str | None:
-    """Ciò che le descrizioni delle foto vere dicono di luce, sfondi e colori (T3-920).
+    """Ciò che le descrizioni delle foto vere dicono di luce, sfondi e colori.
 
     Al massimo 400 caratteri; ``None`` se la campagna non ha foto vere
     analizzate. Le immagini AI restano fuori: lo stile è quello delle foto
@@ -81,7 +81,7 @@ def stile_delle_foto(db: Session, campagna_id: int) -> str | None:
 
 
 def scena_dell_uscita(db: Session, uscita: Any) -> dict[str, Any] | None:
-    """La scena dell'uscita dal piano corrente, se c'è e è ben formata (T3-910).
+    """La scena dell'uscita dal piano corrente, se c'è e è ben formata.
 
     La scena sta dentro ``piano.contenuto``, accanto ai post dell'uscita:
     nessuna colonna nuova. Una scena mancante, malformata o con
@@ -171,7 +171,7 @@ def descrizione_immagine(db: Session, campagna: Any, post: Post, tema: str) -> s
 
     Va a chi scrive il testo, che non vede l'immagine ma deve richiamarla. È lo
     stesso prompt della generazione, con la scena, la campagna e lo stile delle
-    foto vere (T3-920).
+    foto vere.
     """
     snapshot = campagna.profilo_snapshot
     snapshot = snapshot if isinstance(snapshot, dict) else {}
@@ -187,7 +187,7 @@ def descrizione_immagine(db: Session, campagna: Any, post: Post, tema: str) -> s
 
 
 def _campagna_immagine(campagna: Any) -> dict[str, str]:
-    """Titolo, descrizione e obiettivo della campagna per il prompt (T3-920)."""
+    """Titolo, descrizione e obiettivo della campagna per il prompt."""
     return {
         "titolo": campagna.titolo or "",
         "descrizione": campagna.descrizione or "",

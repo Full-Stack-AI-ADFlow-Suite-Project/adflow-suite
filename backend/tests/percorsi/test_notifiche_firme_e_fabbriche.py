@@ -1,4 +1,4 @@
-"""Revisione: tabella delle notifiche, firme di plan §6 e fabbriche."""
+"""Revisione: tabella delle notifiche, firme di architettura §6 e fabbriche."""
 import inspect
 from datetime import datetime, timezone
 
@@ -57,7 +57,7 @@ def test_i_tipi_di_notifica_hanno_un_destinatario():
         "post_fallito",
     ):
         assert domain.DESTINATARI[tipo] == domain.OPERATORI
-    # Respinta e scaduta vanno per email all'artigiano (spec §4).
+    # Respinta e scaduta vanno per email all'artigiano (prodotto §4).
     for tipo in ("campagna_respinta", "campagna_scaduta"):
         assert domain.DESTINATARI[tipo] == domain.ARTIGIANO
     assert set(domain.TIPI_DI_UN_POST) <= set(domain.TIPI)
@@ -106,7 +106,7 @@ def test_i_tipi_di_notifica_hanno_un_destinatario():
     ],
 )
 def test_firme_della_revisione(modulo, funzione, parametri):
-    """Le firme di plan §6: chi le scrive e chi le usa parte da queste."""
+    """Le firme di architettura §6: chi le scrive e chi le usa parte da queste."""
     firma = inspect.signature(getattr(modulo, funzione))
     assert list(firma.parameters) == parametri
 

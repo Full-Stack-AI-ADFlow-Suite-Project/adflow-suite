@@ -41,7 +41,7 @@ def cookie_sicuro(request: Request) -> bool:
 
 
 def durata_sessione(ruolo: str) -> timedelta:
-    """Durata della sessione per ruolo (spec R-29); nessun ruolo sconosciuto."""
+    """Durata della sessione per ruolo (R-29); nessun ruolo sconosciuto."""
     impostazioni = leggi_impostazioni()
     if ruolo == "artigiano":
         return timedelta(days=impostazioni.sessione_artigiano_giorni)
@@ -249,7 +249,7 @@ def crea_utente(
     """Crea un nuovo utente con password protetta da un hash scrypt.
 
     Usata da ``cli.py`` per il comando ``crea-utente``. Il seed esistente
-    continua a inserire direttamente gli utenti (corsia 0).
+    continua a inserire direttamente gli utenti.
     Non espone mai la password in chiaro nei log o nelle eccezioni.
 
     Args:
@@ -345,7 +345,7 @@ def utente(db: Session, utente_id: int) -> Utente:
     """L'utente con quell'id.
 
     Usata da ``notifiche`` per l'indirizzo e il nome di un destinatario
-    (plan §6). Non controlla ``attivo``: lo fa chi ne ha bisogno.
+    (architettura §6). Non controlla ``attivo``: lo fa chi ne ha bisogno.
 
     Raises:
         NonTrovato: se non esiste nessun utente con quell'id.
@@ -359,7 +359,7 @@ def utente(db: Session, utente_id: int) -> Utente:
 def operatori(db: Session) -> list[Utente]:
     """Gli utenti che ricevono le notifiche degli operatori: operatori e admin attivi.
 
-    Usata da ``notifiche`` (plan §6, spec R-29: l'admin passa dove passa
+    Usata da ``notifiche`` (architettura §6, R-29: l'admin passa dove passa
     l'operatore). Ordinati per id. Un utente non attivo non c'è.
     """
     return list(
@@ -375,7 +375,7 @@ def artigiani(db: Session) -> list[Utente]:
     """Gli utenti con ruolo artigiano, anche non attivi, in ordine di id.
 
     Usata da ``revisione`` per l'elenco degli artigiani dell'operatore
-    (plan §6, spec R-38). Un artigiano non attivo c'è: la riga lo segnala.
+    (architettura §6, R-38). Un artigiano non attivo c'è: la riga lo segnala.
     """
     return list(
         db.scalars(

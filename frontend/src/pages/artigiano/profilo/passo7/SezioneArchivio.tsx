@@ -1,4 +1,4 @@
-// Congelato per l'MVP, ADR-114: non estendere.
+// Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
 import { useEffect, useState } from "react";
 import {
   ActionIcon,

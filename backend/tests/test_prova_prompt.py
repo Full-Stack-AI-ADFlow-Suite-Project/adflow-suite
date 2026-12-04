@@ -1,4 +1,4 @@
-"""T3-925: `prova-prompt` clona una campagna di prova, la genera e la confronta con l'originale.
+"""`prova-prompt` clona una campagna di prova, la genera e la confronta con l'originale.
 
 Con il provider e l'archivio finti: nessuna chiamata reale (la prova vera si
 lancia a mano, con `AI_PROVIDER=litellm` in `backend/.env`).

@@ -1,6 +1,6 @@
 /**
  * Quale campagna apre la pagina dell'artigiano e quali restano nell'elenco
- * "Campagne passate" (spec §4). Si apre quella che chiede qualcosa: quella
+ * "Campagne passate" (prodotto §4). Si apre quella che chiede qualcosa: quella
  * in revisione con una richiesta del consorzio aperta (R-46), la bozza, poi una respinta o scaduta non ancora sostituita, poi quella in corso, poi
  * quella in lavorazione.
  */

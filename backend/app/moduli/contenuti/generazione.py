@@ -1,4 +1,4 @@
-"""Generazione di una campagna, a tappe (plan §4, spec §2.2).
+"""Generazione di una campagna, a tappe (architettura §4, prodotto §2.2).
 
 Il job chiama ``passo()`` finché c'è lavoro, ogni volta in una transazione
 sua. Un passo guarda ciò che è già salvato e fa la prima cosa che manca:
@@ -64,7 +64,7 @@ from .models import (
 from .piano import controlla_piano, limiti_per_canale
 from .validatore import BLOCCO, TESTO_VUOTO, testo_salvabile, valida_testo
 
-# plan §4: il job gira al massimo 3 volte, a 30 secondi una dall'altra.
+# architettura §4: il job gira al massimo 3 volte, a 30 secondi una dall'altra.
 ESECUZIONI = 3
 ATTESA_SECONDI = 30
 # R-09: piano e testo si riscrivono al massimo 3 volte.
@@ -316,7 +316,7 @@ def _snapshot(campagna: Any) -> dict[str, Any]:
 
 
 def orari_occupati(db: Session, campagna: Any) -> list[dict[str, str]]:
-    """I post già in programma nelle altre campagne della bottega (R-12, T3-922).
+    """I post già in programma nelle altre campagne della bottega (R-12).
 
     Sono i post ``da_approvare`` e ``approvato`` delle altre campagne della
     stessa bottega che cadono nel periodo. I post delle campagne chiuse non
@@ -363,7 +363,7 @@ def _pianifica(db: Session, campagna: Any, adesso: datetime) -> None:
     post che quelle foto non coprono hanno un'immagine AI (R-05, R-28). Un
     piano che non passa il controllo si fa riscrivere, al massimo 3 volte:
     dopo vale come errore `risposta` (R-09). La `scena` di ogni uscita con
-    immagine AI (T3-910) resta dentro `piano.contenuto`, com'è uscita.
+    immagine AI resta dentro `piano.contenuto`, com'è uscita.
     """
     gruppi = _caricate(db, campagna.id)
     limiti = limiti_per_canale(
@@ -650,7 +650,7 @@ def _testo_validato(
                 altri_post=altri,
             )
         # Un carattere nullo nella risposta dell'AI non si salva: si toglie
-        # prima del validatore e della versione (T3-906).
+        # prima del validatore e della versione.
         scritto = replace(
             scritto,
             testo=testo_salvabile(scritto.testo),

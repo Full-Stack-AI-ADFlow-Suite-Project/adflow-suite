@@ -1,5 +1,5 @@
 /**
- * Dati di esempio delle pagine degli artigiani dell'operatore (spec R-38,
+ * Dati di esempio delle pagine degli artigiani dell'operatore (R-38,
  * CA-92, CA-93): elenco e pagina dell'artigiano. Gli artigiani 1–4 sono le
  * botteghe di `profiliEsempio` (l'id dell'utente è quello della bottega); il
  * quinto non ha ancora compilato il profilo. Conteggi e scadenze si ricavano

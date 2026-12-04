@@ -1,5 +1,5 @@
 /**
- * Decisioni dell'operatore sulla campagna (plan §3, spec §2.3, R-18, R-32,
+ * Decisioni dell'operatore sulla campagna (architettura §3, prodotto §2.3, R-18, R-32,
  * R-33, R-34) e pagina Campagne da approvare (R-38). Dopo ogni decisione la
  * pagina rilegge Vedi campagna, quindi qui non si legge il corpo delle risposte.
  */
@@ -10,7 +10,7 @@ import { USA_ESEMPI } from "./esempi/accesso";
 
 export type MotivoRespinta = "foto" | "altro";
 
-/** Conteggi dei post di una campagna (plan §3, GET /da-approvare). */
+/** Conteggi dei post di una campagna (architettura §3, GET /da-approvare). */
 export interface ConteggiPost {
   totale: number;
   da_approvare: number;

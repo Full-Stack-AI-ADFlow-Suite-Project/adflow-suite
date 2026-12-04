@@ -1,0 +1,50 @@
+# Changelog
+
+Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. Una modifica entra qui nella PR che la porta, sotto "Non rilasciato"; al rilascio quella sezione prende il numero e la data. Il dettaglio di ogni modifica è nella storia dei commit e delle PR; le decisioni sono nel registro `docs/sdd/ADR.md`.
+
+## Non rilasciato
+
+- `backend/.env.example`: tolto l'ultimo riferimento a un task nel commento del limite delle azioni AI.
+- `opentelemetry-api` fissata alla 1.45.1: la 1.46.0, arrivata come dipendenza di FastAPI, rompeva ogni richiesta.
+
+## 0.2.0 · 4 dicembre 2026 · Riordino
+
+Il repository diventa la base per la revisione e lo sviluppo futuro (ADR-127). Nessun cambio di comportamento dell'applicazione.
+
+### Documentazione
+- Documenti per chi legge da fuori:
+  - `docs/architettura.md` e `docs/prodotto.md`, che tengono le sezioni e gli ID citati dal codice;
+  - `docs/decisioni.md`, le decisioni in vigore per tema;
+  - `docs/roadmap.md`, con limiti noti, debito tecnico e idee;
+  - `docs/sicurezza.md` e `docs/design.md`.
+- Il processo spec-driven in `docs/sdd/`: costituzione, registro delle decisioni raccontato come storia, il ciclo `001-mvp/` con spec, plan e tasks come storia, e come si apre un ciclo nuovo.
+- I documenti per il cliente in `docs/cliente/`.
+- `README.md` con la sezione per chi rivede il progetto; `CONTRIBUTING.md` nuovo; `AGENTS.md` riscritto.
+- In archivio:
+  - le copie dei documenti prima del riordino (`prima-del-riordino/`);
+  - i task degli sprint 3–5;
+  - il report SAST e DAST;
+  - lo script locale di avvio;
+  - l'elenco dei branch chiusi con i loro tag (`branch.md`).
+
+### Codice e strumenti
+- `allinea.py` prepara solo l'ambiente e non legge più i documenti del processo. `--stato` mostra branch, ambiente e migrazione senza toccare nulla e distingue un database fermo su una migrazione di un altro branch.
+- Dipendenze di sviluppo separate in `backend/requirements-dev.txt`: la CI la installa, e i test di proprietà con hypothesis ora girano anche lì.
+- Tolti dal codice i riferimenti a task, corsie, sprint e brief: restano gli ID delle regole (R-xx), dei criteri (CA-xx) e delle decisioni (ADR). Il commento del codice congelato rimanda alla roadmap.
+- I test dei percorsi hanno il nome della funzione che provano, non della corsia.
+- `test_perimetro_mvp.py` passa in archivio: controllava che le funzioni tolte dall'MVP restassero tolte, e avrebbe bloccato chi le riattiva.
+- Docstring sulle classi e funzioni pubbliche di `core/` che non l'avevano.
+- Tolti gli strumenti di design AI (Impeccable, Devin), la loro configurazione e `PRODUCT.md`, un loro file; `DESIGN.md` resta come `docs/design.md`.
+- Cambiano solo come testi, non come comportamento: le descrizioni delle rotte in `/docs` (vengono dalle docstring), una chiave di prova e un messaggio di asserzione nei test di accettazione.
+
+## 0.1.0-mvp · 4 dicembre 2026 · MVP
+
+L'MVP com'è stato consegnato: cinque sprint dal 25 settembre al 5 novembre 2026 e alcune modifiche mirate dopo. La storia è in `docs/sdd/001-mvp/`.
+
+- Profilo della bottega e campagne con foto a gruppi.
+- Generazione con AI vera (LiteLLM): analisi delle foto, piano editoriale, testi per canale con il validatore, immagini AI per i post senza foto.
+- Revisione dell'operatore con interventi sul singolo post e richiesta all'artigiano; approvazione della campagna intera.
+- Pubblicazione su Facebook e Instagram attraverso una pagina Meta di prova, al massimo una volta per post.
+- Pagine dei due ruoli, archivio foto, calendario settimanale, storico dell'AI con i costi e i voti.
+- Vetrina pubblica e pagina privacy.
+- Simulazione di accettazione e correzione dei rilievi più gravi.

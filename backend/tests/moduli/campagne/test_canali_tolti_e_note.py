@@ -1,4 +1,4 @@
-"""``campagne_di()``, ``togli_canale()`` (congelato) e ``ultima_nota()`` di campagne (plan §6)."""
+"""``campagne_di()``, ``togli_canale()`` (congelato) e ``ultima_nota()`` di campagne (architettura §6)."""
 
 from datetime import date
 

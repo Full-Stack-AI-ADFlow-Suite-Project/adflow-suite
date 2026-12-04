@@ -18,7 +18,7 @@ from app.moduli.notifiche import service as notifiche
 from .models import Pubblicazione
 
 # Dopo questo numero di tentativi un errore temporaneo diventa fallimento
-# (spec §2.4: "errori temporanei ritentati", CA-38).
+# (prodotto §2.4: "errori temporanei ritentati", CA-38).
 TENTATIVI_MAX = 3
 
 
@@ -204,10 +204,11 @@ def avvia_chiamata(
         return None
 
     try:
-        # Congelato per l'MVP, ADR-114: non estendere. Nell'MVP un post ha
-        # una foto sola; la pubblicazione con più foto (caroselli, A8) resta.
-        # Byte della foto sistemata per il canale (R-42, T3-21) e suo
-        # indirizzo pubblico firmato (T3-23): li usa l'adattatore Meta.
+        # Congelato: fuori dall'MVP, si riattiva dalla roadmap (docs/roadmap.md).
+        # Nell'MVP un post ha una foto sola; la pubblicazione con più foto
+        # (caroselli, A8) resta.
+        # Byte della foto sistemata per il canale (R-42) e suo
+        # indirizzo pubblico firmato: li usa l'adattatore Meta.
         byte_foto = [
             campagne.foto_sistemata(db, legame.foto_id, canale=post.canale)[0]
             for legame in versione.legami_foto
@@ -307,7 +308,7 @@ def pubblica_dovuti(db: Session, adesso: datetime) -> None:
     1. ``prepara_tentativi`` · 2. per ogni tentativo ``avvia_chiamata``,
     ``chiama_social``, ``registra_esito`` · 3. ``chiudi_campagne``.
 
-    Riceve ``adesso`` come argomento (plan §7, ``core/orologio.py``).
+    Riceve ``adesso`` come argomento (architettura §7, ``core/orologio.py``).
     """
     for tentativo_id in prepara_tentativi(db, adesso):
         richiesta = avvia_chiamata(db, tentativo_id, adesso)

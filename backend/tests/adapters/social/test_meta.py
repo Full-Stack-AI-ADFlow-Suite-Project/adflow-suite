@@ -89,7 +89,7 @@ def test_instagram_contenitore_non_pronto_riprova_due_volte():
 
     assert esito.ok is False
     assert esito.tipo_errore == "temporaneo"
-    # Primo controllo + due nuovi tentativi (brief-meta §5)
+    # Primo controllo + due nuovi tentativi
     assert controlli == 3
 
 

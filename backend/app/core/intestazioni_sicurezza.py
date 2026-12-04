@@ -1,4 +1,6 @@
-"""Intestazioni di sicurezza sulle risposte dell'API (RL-015, R-01).
+"""Intestazioni di sicurezza sulle risposte dell'API.
+
+Rilievo RL-015, rischio R-01 della simulazione di accettazione.
 
 Le cinque intestazioni di base di OWASP ASVS V3 — CSP, HSTS, ``nosniff``,
 ``Referrer-Policy`` e ``X-Frame-Options`` — su ogni risposta il cui percorso

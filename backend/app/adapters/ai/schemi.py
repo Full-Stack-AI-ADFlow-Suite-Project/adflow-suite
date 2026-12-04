@@ -1,4 +1,4 @@
-"""Le risposte strutturate che l'AI deve dare (brief-ai, T3-31).
+"""Le risposte strutturate che l'AI deve dare.
 
 Ogni modello è passato a LiteLLM come ``response_format``. Tutti i campi sono
 obbligatori (quelli che possono mancare sono ``... | None`` senza valore di
@@ -23,7 +23,7 @@ INQUADRATURE = (
     "atmosfera_stagione",
 )
 
-# plan §2 (foto.analisi_ai.tipo): la copia sta qui perché un adattatore non
+# architettura §2 (foto.analisi_ai.tipo): la copia sta qui perché un adattatore non
 # importa i moduli; un test la confronta con quella di campagne.
 TipoFoto = Literal[
     "pezzo_finito", "dettaglio", "lavorazione", "persona", "ambientato", "evento"
@@ -116,7 +116,7 @@ class PostDelPiano(BaseModel):
 
 
 class Scena(BaseModel):
-    """Che cosa mostra l'immagine AI di un'uscita (R-43, T3-910)."""
+    """Che cosa mostra l'immagine AI di un'uscita (R-43)."""
 
     soggetto: str = Field(max_length=200)
     inquadratura: Literal[INQUADRATURE]

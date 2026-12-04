@@ -574,7 +574,7 @@ def test_testo_a_comando_solo_su_un_canale():
     assert len(_scrivi(finto, "instagram").testo) < 500
 
 
-# --- Immagini AI (T3-34, spec R-28, R-43, R-44) -----------------------------------
+# --- Immagini AI (R-28, R-43, R-44) -----------------------------------
 
 
 def test_il_finto_crea_sempre_la_stessa_immagine_quadrata():

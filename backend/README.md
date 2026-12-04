@@ -1,6 +1,6 @@
 # AdFlow Suite · Backend
 
-Monolite a moduli (FastAPI, SQLAlchemy 2 + Alembic, PostgreSQL 16) più un worker Procrastinate con la coda dentro PostgreSQL; AI con LiteLLM, social con l'API di Meta, entrambi dietro un adattatore con un provider finto per sviluppo e test. Python 3.11+, versioni in `requirements.txt`, ognuna con nome, motivo e licenza. La prima installazione si fa dalla radice con `uv run python allinea.py` ([README principale](../README.md)).
+Monolite a moduli (FastAPI, SQLAlchemy 2 + Alembic, PostgreSQL 16) più un worker Procrastinate con la coda dentro PostgreSQL; AI con LiteLLM, social con l'API di Meta, entrambi dietro un adattatore con un provider finto per sviluppo e test. Python 3.11+; le dipendenze dell'applicazione sono in `requirements.txt`, quelle per test e sviluppo in `requirements-dev.txt`, che include le prime. La prima installazione si fa dalla radice con `uv run python allinea.py` ([README principale](../README.md)).
 
 ## Comandi
 
@@ -38,11 +38,11 @@ uv run python -m app.cli demo --foto CARTELLA_FOTO              # tutte le foto 
 uv run python -m app.cli demo --foto CARTELLA_FOTO --quante 3   # solo le prime 3: gli altri post avranno un'immagine AI
 ```
 
-Le foto passano gli stessi controlli del caricamento (JPEG, PNG o WebP; lato corto da 480 px; al massimo 36 megapixel) e quelle scartate si stampano con il motivo. La cartella non è in git: finora si è usata una cartella di 13 foto di mosaici (`mosaico-01.jpg` … `mosaico-13.jpg`), di cui non sono scritti né l'autore né il posto (voce P-02 della corsia della presentazione in `docs/agenti/tasks.md`). Un `demo.json` nella cartella cambia i campi della bottega (quelli del profilo sono in plan §2):
+Le foto passano gli stessi controlli del caricamento (JPEG, PNG o WebP; lato corto da 480 px; al massimo 36 megapixel) e quelle scartate si stampano con il motivo. La cartella non è in git: finora si è usata una cartella di 13 foto di mosaici (`mosaico-01.jpg` … `mosaico-13.jpg`), di cui non sono scritti né l'autore né il posto (limite noto in `docs/roadmap.md`). Un `demo.json` nella cartella cambia i campi della bottega (quelli del profilo sono in `docs/architettura.md` §2):
 
 ```json
 {
-  "profilo": {"nome": "Mosaici d'Arte", "referente": "Giovanni", "citta": "Ravenna", "frequenza": "f5_piu"},
+  "profilo": {"nome": "Mosaici d'Arte", "referente": "Maria", "citta": "Ravenna", "frequenza": "f5_piu"},
   "campagna": {"titolo": "Collezione d'autunno", "descrizione": "Ritratti e quadri in mosaico"},
   "gruppo": "Tessere tagliate e posate a mano sul banco di lavoro"
 }
@@ -50,7 +50,7 @@ Le foto passano gli stessi controlli del caricamento (JPEG, PNG o WebP; lato cor
 
 ## Il percorso della demo
 
-Da database vuoto, con `AI_PROVIDER=litellm`, `SOCIAL_PROVIDER=meta`, il tunnel acceso e i dati qui sopra; i CA sono quelli di spec §6.
+Da database vuoto, con `AI_PROVIDER=litellm`, `SOCIAL_PROVIDER=meta`, il tunnel acceso e i dati qui sopra; i CA sono quelli di `docs/prodotto.md` §6.
 
 1. L'operatore crea un artigiano nuovo e vede la password provvisoria una volta (CA-79); l'artigiano entra e arriva al passo 1 del profilo.
 2. L'artigiano della demo crea una campagna di 7 giorni su Facebook e Instagram che inizia tra 4 giorni, con meno foto dei post; il passo 12 dice quanti post avranno un'immagine AI (CA-54); senza la dichiarazione l'invio è rifiutato, con la dichiarazione parte (CA-14).
@@ -95,7 +95,7 @@ Prende ogni campagna attiva che ha ancora post approvati su quel canale (quelle 
 
 ## In produzione
 
-Le regole di sicurezza sono in `docs/agenti/constitution.md` §3; ciò che manca per un'esposizione pubblica è in `docs/ROADMAP.md`. Il testo completo di questa sezione, con l'esempio di Nginx, è in `docs/archivio/sicurezza-accesso.md`.
+Le regole di sicurezza sono in `docs/sdd/constitution.md` §3 e il riepilogo delle difese in `docs/sicurezza.md`; ciò che manca per un'esposizione pubblica è in `docs/roadmap.md`. Il testo completo di questa sezione, con l'esempio di Nginx, è in `docs/archivio/sicurezza-accesso.md`.
 
 - **`.env`.** `AMBIENTE=produzione`; `LOGIN_LIMITE_SEGRETO` casuale di almeno 32 caratteri, uguale su tutte le istanze (il valore di `.env.example` è rifiutato); `EMAIL_TEST_ENVIRONMENT=false`.
 - **Proxy.** Uvicorn sta dietro un proxy che termina HTTPS, sovrascrive gli header del client e non scrive access log; accetta gli header inoltrati solo da lì: `uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 2 --proxy-headers --forwarded-allow-ips 127.0.0.1 --no-access-log`, mai `--forwarded-allow-ips '*'`. Le cinque intestazioni di sicurezza le manda il backend (`core/intestazioni_sicurezza.py`); il proxy le ripete con `always` solo su `/api/`. La prova locale con TLS vero è `tests/moduli/accesso/test_proxy_http_reale.py` (issue #17).
@@ -109,7 +109,7 @@ Le regole di sicurezza sono in `docs/agenti/constitution.md` §3; ciò che manca
 
 ```
 app/
-  core/        config, db, coda, errori, orologio, transizioni, sicurezza (plan §7)
+  core/        config, db, coda, errori, orologio, transizioni, sicurezza (`docs/architettura.md` §7)
   adapters/    AI, social, email, archivio
   moduli/      accesso → notifiche → artigiani → campagne → contenuti → revisione → pubblicazione
   main.py · worker.py · cli.py · tabelle.py
@@ -118,8 +118,8 @@ tests/
   adapters/          senza rete
   percorsi/          più moduli insieme
   accettazione/      i test della simulazione di accettazione
-  test_confini.py    le regole di import di constitution §2
+  test_confini.py    le regole di import di `docs/sdd/constitution.md` §2
 alembic/       migrazioni
 ```
 
-Un modulo importa da un altro solo `service` (e gli schemi che restituisce), e solo da quelli che lo precedono nell'ordine qui sopra; i dati degli altri si leggono con le funzioni di plan §6. I test dei CA si chiamano `test_caNN_…` (`grep -r "test_ca" tests`).
+Un modulo importa da un altro solo `service` (e gli schemi che restituisce), e solo da quelli che lo precedono nell'ordine qui sopra; i dati degli altri si leggono con le funzioni di `docs/architettura.md` §6. I test dei CA si chiamano `test_caNN_…` (`grep -r "test_ca" tests`).

@@ -1,6 +1,6 @@
 /**
  * L'abbonamento della bottega: quanti post a settimana per ogni social
- * (plan §2, spec R-05). Un solo posto per la tabella e per il conto dei post,
+ * (architettura §2, R-05). Un solo posto per la tabella e per il conto dei post,
  * così profilo, bozza e riepilogo dicono gli stessi numeri del server
  * (`post_chiesti`: post a settimana × giorni ÷ 7, per difetto).
  */

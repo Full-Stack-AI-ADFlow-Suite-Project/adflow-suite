@@ -1,8 +1,8 @@
-"""Macchina a stati del post (T4-104, §6): versioni e stato sotto attacco.
+"""Macchina a stati del post (piano §6): versioni e stato sotto attacco.
 
 Le regole provano le azioni di revisione su un post in revisione con testi
-random; gli invarianti di §1: lo stato del post resta tra quelli ammessi, le
-versioni non si perdono mai (§1.2), nessuna versione nasce vuota e ogni azione
+random; gli invarianti della costituzione §1: lo stato del post resta tra quelli ammessi, le
+versioni non si perdono mai (costituzione §1.2), nessuna versione nasce vuota e ogni azione
 crea al massimo una versione. Si salta se `hypothesis` non è installato.
 """
 
@@ -144,14 +144,18 @@ class MacchinaPost(RuleBasedStateMachine):
 
     @invariant()
     def le_versioni_non_calano(self):
-        assert self._conta_versioni() >= self.versioni, "una versione è sparita (§1.2)"
+        assert (
+            self._conta_versioni() >= self.versioni
+        ), "una versione è sparita (costituzione §1.2)"
         self.versioni = self._conta_versioni()
 
     @invariant()
     def nessuna_versione_vuota(self):
         corrente = self._post().versione_corrente
         assert corrente is not None
-        assert corrente.testo.strip(), "la versione corrente è vuota (§1.6)"
+        assert (
+            corrente.testo.strip()
+        ), "la versione corrente è vuota (costituzione §1.6)"
 
     @invariant()
     def numeri_di_versione_progressivi(self):
@@ -164,7 +168,7 @@ class MacchinaPost(RuleBasedStateMachine):
 
 
 def test_macchina_post(db, utente_di_prova):
-    """Sequenze casuali di azioni sul post, con gli invarianti (T4-104)."""
+    """Sequenze casuali di azioni sul post, con gli invarianti."""
     MacchinaPost.db = db
     MacchinaPost.operatore = utente_di_prova("operatore")
     run_state_machine_as_test(

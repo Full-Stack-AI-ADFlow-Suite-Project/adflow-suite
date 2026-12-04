@@ -1,4 +1,4 @@
-"""T3-63: la richiesta del consorzio all'artigiano (spec R-46, R-41, CA-86…CA-90)."""
+"""La richiesta del consorzio all'artigiano (R-46, R-41, CA-86…CA-90)."""
 from io import BytesIO
 from pathlib import Path
 

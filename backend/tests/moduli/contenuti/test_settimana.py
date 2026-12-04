@@ -1,4 +1,4 @@
-"""Test di ``GET /calendario``, il calendario settimanale (T3-73, spec R-45, R-48, CA-97, CA-98)."""
+"""Test di ``GET /calendario``, il calendario settimanale (R-45, R-48, CA-97, CA-98)."""
 
 from datetime import date, datetime, timedelta, timezone
 

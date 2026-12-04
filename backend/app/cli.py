@@ -15,14 +15,14 @@ La password si chiede a terminale: non passa dagli argomenti né finisce in git.
 
 ``prova-ai`` genera una campagna `inviata` con il provider scelto in
 ``backend/.env`` (``AI_PROVIDER=litellm`` per quello vero) e stampa cosa ha
-fatto e speso l'AI: è la prova su 10 post di T3-32, da ripetere per ogni modello.
+fatto e speso l'AI: è la prova su 10 post, da ripetere per ogni modello.
 
-``prova-prompt`` (T3-925) clona una campagna di prova (stessa bottega, canali,
+``prova-prompt`` clona una campagna di prova (stessa bottega, canali,
 descrizione, durata, gruppi e foto vere), la invia e la genera come ``prova-ai``,
 poi mette a confronto il suo riepilogo con quello della campagna di partenza.
 Va lanciato a worker fermo: l'invio mette in coda anche il job di generazione.
 
-``demo`` prepara da database vuoto i dati della demo (T3-06, percorso della demo in backend/README.md): il
+``demo`` prepara da database vuoto i dati della demo (percorso della demo in backend/README.md): il
 seed, la bottega della demo con il profilo e una campagna in bozza pronta da
 inviare, con le foto vere prese dalla cartella. Profilo e testi si cambiano con
 un ``demo.json`` nella stessa cartella. Le foto non entrano in git.
@@ -83,7 +83,7 @@ UTENTI_SEED = (
     ("admin@example.com", "Amministratore", "admin"),
 )
 
-# Profilo completo dell'artigiano del seed, con i valori ammessi di plan §2.
+# Profilo completo dell'artigiano del seed, con i valori ammessi di architettura §2.
 PROFILO_SEED = dict(
     nome="Ceramiche Bianchi",
     referente="Marta Bianchi",
@@ -170,7 +170,7 @@ def esegui_seed(db: Session, password: str) -> list[str]:
     return creati
 
 
-# La bottega della demo (T3-06). Profilo, campagna e descrizione del gruppo
+# La bottega della demo. Profilo, campagna e descrizione del gruppo
 # si possono sostituire con un file demo.json nella cartella delle foto:
 #   {"profilo": {...campi da cambiare...}, "campagna": {"titolo": ..., "descrizione": ...},
 #    "gruppo": "descrizione delle foto"}
@@ -435,7 +435,7 @@ class EsitoClone:
 
 
 def clona_e_invia(db: Session, da_campagna_id: int, ora: datetime) -> EsitoClone:
-    """Copia una campagna in una bozza nuova, con le foto vere, e la invia (T3-925).
+    """Copia una campagna in una bozza nuova, con le foto vere, e la invia.
 
     Stessa bottega, canali, descrizione e durata; inizio tra 4 giorni (uno più
     dell'anticipo minimo), gruppi con la loro descrizione e le foto caricate,
@@ -496,7 +496,7 @@ def clona_e_invia(db: Session, da_campagna_id: int, ora: datetime) -> EsitoClone
 
 
 def rapporto_confronto(prima: RiepilogoAI, dopo: RiepilogoAI) -> str:
-    """Due campagne a confronto per tipo di chiamata, da riportare nella PR (T3-925)."""
+    """Due campagne a confronto per tipo di chiamata, da riportare nella PR."""
 
     def riga(riepilogo: RiepilogoAI, tipo: str):
         return next((r for r in riepilogo.per_tipo if r.tipo == tipo), None)

@@ -1,9 +1,9 @@
-"""013: lo storico dell'AI (T3-907, spec R-50, plan §2).
+"""013: lo storico dell'AI (R-50, architettura §2).
 
 `chiamata_ai` registra anche la versione del prompt, la richiesta, la
 risposta, l'esito, l'errore, la durata e il tentativo; `valutazione_ai` tiene
 i voti da 1 a 5 che l'operatore dà alle risposte. Nessuna lettura né scrittura
-nuova: le fanno T3-916, T3-917 e T3-918.
+nuova: le fanno i moduli contenuti e revisione.
 """
 import sqlalchemy as sa
 from alembic import op

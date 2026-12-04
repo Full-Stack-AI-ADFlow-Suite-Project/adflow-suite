@@ -1,6 +1,6 @@
-"""§1.5 — Il margine di 15 minuti e il divieto di AI dopo l'approvazione.
+"""Costituzione §1.5 — Il margine di 15 minuti e il divieto di AI dopo l'approvazione.
 
-Attacchi di §4.3: intervento a 15:01 e a 14:59 dall'uscita; campagna sospesa;
+Attacchi del piano §4.3: intervento a 15:01 e a 14:59 dall'uscita; campagna sospesa;
 nessuna AI dopo l'approvazione, Rigenera immagine compresa.
 """
 

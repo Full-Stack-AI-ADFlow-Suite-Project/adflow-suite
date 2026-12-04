@@ -1,4 +1,4 @@
-"""T3-34: immagini AI di rimpiazzo dei post senza foto (spec R-28, R-43, R-44).
+"""Immagini AI di rimpiazzo dei post senza foto (R-28, R-43, R-44).
 
 CA-57 con le immagini: il post `immagine_ai` ha la sua immagine quadrata e il
 suo testo con «Immagine creata con AI». Una sola immagine per uscita, la stessa
@@ -392,7 +392,7 @@ def test_la_rigenerazione_non_toglie_il_blocco_dell_immagine_che_manca(db, ai):
     assert DICITURA not in nuovo.versione_corrente.testo
 
 
-# --- La scena dell'uscita (T3-910, CA-106) -------------------------------------
+# --- La scena dell'uscita (CA-106) -------------------------------------
 
 
 def _uscita_con_scena(db, scena, *, campagna=None):
@@ -514,7 +514,7 @@ def test_un_piano_senza_contesto_non_fa_fallire_la_generazione(db):
     assert contesto_della_campagna(db, campagna_inviata(db).id) is None
 
 
-# --- Prompt v3: scena, campagna e stile (T3-920, CA-113) -----------------------
+# --- Prompt v3: scena, campagna e stile (CA-113) -----------------------
 
 
 def test_ca113_lo_stile_viene_dalle_descrizioni_delle_foto_vere(db):

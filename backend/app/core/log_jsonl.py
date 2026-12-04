@@ -71,6 +71,7 @@ class JSONLFileHandler(logging.Handler):
         self.percorso = percorso
 
     def emit(self, record: logging.LogRecord) -> None:
+        """Scrive il record formattato come una riga del file JSONL."""
         try:
             scrivi_jsonl(self.percorso, self.format(record))
         except Exception:

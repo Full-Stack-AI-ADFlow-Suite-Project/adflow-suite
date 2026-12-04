@@ -33,7 +33,7 @@ class GiornoCalendario(BaseModel):
 
 
 class PostSettimana(PostCalendario):
-    """Un post del calendario settimanale (spec R-48)."""
+    """Un post del calendario settimanale (R-48)."""
 
     campagna_id: int
     campagna_titolo: str
@@ -87,7 +87,7 @@ class PostSegnalato(BaseModel):
 
 
 class RiepilogoAI(BaseModel):
-    """Che cosa ha fatto e speso l'AI per una campagna (spec R-44, prova di T3-32)."""
+    """Che cosa ha fatto e speso l'AI per una campagna (R-44)."""
 
     campagna_id: int
     per_tipo: list[ChiamateAIDiUnTipo]
@@ -98,7 +98,7 @@ class RiepilogoAI(BaseModel):
     post_segnalati: list[PostSegnalato]
 
 
-# --- Storico dell'AI (spec R-50) --------------------------------------------
+# --- Storico dell'AI (R-50) --------------------------------------------
 
 
 class ChiamataAIRiga(BaseModel):

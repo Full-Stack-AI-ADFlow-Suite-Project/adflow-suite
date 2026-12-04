@@ -88,7 +88,7 @@ def vedi_campagna(
     stato: str | None = None,
     adesso: datetime | None = None,
 ) -> VediCampagnaSchema:
-    """Tutto ciò che serve alla pagina Vedi campagna (plan §3, spec §2.3).
+    """Tutto ciò che serve alla pagina Vedi campagna (architettura §3, prodotto §2.3).
 
     In ogni stato dopo l'invio: la campagna, il piano corrente se c'è, le
     uscite con i post dei canali, le foto che il piano non usa con il motivo

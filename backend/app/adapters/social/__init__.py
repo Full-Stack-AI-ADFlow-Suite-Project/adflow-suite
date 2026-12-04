@@ -1,4 +1,4 @@
-"""Adattatore social: pubblicazione dei post sulle piattaforme (plan §5)."""
+"""Adattatore social: pubblicazione dei post sulle piattaforme (architettura §5)."""
 
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -17,7 +17,7 @@ def ottieni_social() -> SocialAdapter:
     """Restituisce l'adattatore social configurato da ``SOCIAL_PROVIDER``.
 
     ``finto`` (default, sviluppo e test) crea ``SocialFinto``; ``meta`` crea
-    ``SocialMeta``, che pubblica sulla Pagina di prova di ``.env`` (brief-meta).
+    ``SocialMeta``, che pubblica sulla Pagina di prova di ``.env``.
     Nei test si sostituisce con ``usa_social()`` o ``imposta_social()``.
     """
     global _istanza_social
