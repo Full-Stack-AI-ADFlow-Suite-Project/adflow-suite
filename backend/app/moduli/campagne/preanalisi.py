@@ -301,9 +301,14 @@ def fatti_del_file(dati: bytes) -> dict[str, Any]:
     iso = interno.get(0x8827)
     if isinstance(iso, (tuple, list)):
         iso = iso[0] if iso else None
-    scheda["iso"] = int(iso) if isinstance(iso, (int, float)) else None
+    # Un razionale 0/0 dell'EXIF arriva come NaN, che PostgreSQL rifiuta in un JSON.
+    scheda["iso"] = (
+        int(iso) if isinstance(iso, (int, float)) and math.isfinite(iso) else None
+    )
     zoom = interno.get(0xA404)
-    scheda["zoom_digitale"] = float(zoom) if zoom else None
+    scheda["zoom_digitale"] = (
+        float(zoom) if zoom and math.isfinite(float(zoom)) else None
+    )
     return fatti
 
 

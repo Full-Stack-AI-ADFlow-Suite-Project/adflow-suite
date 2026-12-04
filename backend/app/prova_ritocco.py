@@ -113,18 +113,37 @@ def carica_cartella(
         ),
         ora,
     )
-    gruppo = campagne.crea_gruppo(
-        db,
-        profilo.utente_id,
-        "artigiano",
-        nuova.id,
-        GruppoCrea(descrizione=f"Foto della cartella {cartella.name}"),
-    )
     esito = EsitoCarica(campagna_id=nuova.id)
-    percorsi = sorted(
-        p for p in cartella.iterdir() if p.is_file() and p.suffix.lower() in ESTENSIONI
+    # I file «:Zone.Identifier» li aggiunge Windows ai file copiati da internet: non sono foto.
+    file = sorted(
+        p
+        for p in cartella.iterdir()
+        if p.is_file() and not p.name.endswith(":Zone.Identifier")
     )
+    percorsi = [p for p in file if p.suffix.lower() in ESTENSIONI]
+    for ignorato in (p for p in file if p.suffix.lower() not in ESTENSIONI):
+        esito.scartate.append(
+            (ignorato.name, "Formato non ammesso (ammessi JPG, PNG, WEBP).")
+        )
+    gruppo = None
+    gruppi: list[int] = []
+    in_gruppo = 0
     for percorso in percorsi:
+        # Un gruppo tiene al massimo `MAX_FOTO_PER_GRUPPO` foto caricate: come farebbe
+        # l'artigiano, se ne apre un altro quando è pieno.
+        if gruppo is None or in_gruppo >= campagne.MAX_FOTO_PER_GRUPPO:
+            numero = len(gruppi) + 1
+            gruppo = campagne.crea_gruppo(
+                db,
+                profilo.utente_id,
+                "artigiano",
+                nuova.id,
+                GruppoCrea(
+                    descrizione=f"Foto della cartella {cartella.name} ({numero})"
+                ),
+            )
+            gruppi.append(gruppo.id)
+            in_gruppo = 0
         try:
             foto = campagne.carica_foto(
                 db,
@@ -138,6 +157,7 @@ def carica_cartella(
             esito.scartate.append((percorso.name, errore.messaggio))
         else:
             esito.caricate[percorso.name] = foto.id
+            in_gruppo += 1
     if not esito.caricate:
         raise DatiNonValidi("Nessuna foto della cartella ha superato i controlli.")
     campagne.invia_campagna(db, profilo.utente_id, nuova.id, ora, dichiarazione=True)
@@ -369,6 +389,21 @@ def rapporto(
             f" (su {len(confronto.accordo_note)} foto, 1 = identiche)",
         ]
     return "\n".join(righe)
+
+
+def scrivi_varianti(foto: list[FotoProva], cartella: Path) -> int:
+    """Scrive in ``cartella`` un JPEG per ogni variante resa: ``<nome>__<variante>.jpg``.
+
+    Restituisce quanti file ha scritto. Non si scrive mai nella cartella delle foto
+    di partenza: la prova successiva li caricherebbe come foto nuove.
+    """
+    cartella.mkdir(parents=True, exist_ok=True)
+    scritti = 0
+    for una in foto:
+        for variante, immagine in una.render.items():
+            (cartella / f"{Path(una.nome).stem}__{variante}.jpg").write_bytes(immagine)
+            scritti += 1
+    return scritti
 
 
 def foglio_html(foto: list[FotoProva]) -> str:

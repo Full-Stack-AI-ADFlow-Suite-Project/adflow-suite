@@ -501,6 +501,7 @@ class EsitoProvaRitocco:
     rapporto: str
     foglio: str
     caricate: int
+    foto: list[prova_ritocco.FotoProva]
 
 
 def esegui_prova_ritocco(
@@ -533,6 +534,7 @@ def esegui_prova_ritocco(
         rapporto=testo,
         foglio=prova_ritocco.foglio_html(foto),
         caricate=len(caricate.caricate),
+        foto=foto,
     )
 
 
@@ -709,8 +711,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             (argomenti.uscita / "confronto.html").write_text(
                 esito.foglio, encoding="utf-8"
             )
+            scritti = prova_ritocco.scrivi_varianti(
+                esito.foto, argomenti.uscita / "varianti"
+            )
             print(esito.rapporto)
-            print(f"\nScritti rapporto.txt e confronto.html in {argomenti.uscita}.")
+            print(
+                f"\nScritti rapporto.txt e confronto.html in {argomenti.uscita}, "
+                f"e {scritti} JPEG in {argomenti.uscita / 'varianti'}."
+            )
             return 0 if esito.prova.errore is None else 1
         elif argomenti.comando == "pubblica-ora":
             ora = adesso() + timedelta(days=366)

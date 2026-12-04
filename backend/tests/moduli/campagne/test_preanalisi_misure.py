@@ -229,6 +229,20 @@ def test_iso_software_e_zoom():
     assert fatti["fotocamera"] is False
 
 
+def test_uno_zoom_exif_zero_su_zero_non_e_un_numero():
+    """Un razionale 0/0 (da fotocamere reali) non deve finire nel JSON: PostgreSQL rifiuta NaN."""
+    from io import BytesIO
+
+    from PIL.TiffImagePlugin import IFDRational
+
+    exif = Image.Exif()
+    exif.get_ifd(0x8769)[0xA404] = IFDRational(0, 0)
+    uscita = BytesIO()
+    _piatta((90, 90, 90)).save(uscita, "JPEG", exif=exif.tobytes())
+    fatti = preanalisi.fatti_del_file(uscita.getvalue())["exif"]
+    assert fatti["zoom_digitale"] is None
+
+
 def test_senza_exif_nessun_fatto_e_nessuna_eccezione():
     fatti = preanalisi.fatti_del_file(immagini.jpeg_qualita(_piatta((90, 90, 90)), 90))
     assert fatti["exif"] == {
