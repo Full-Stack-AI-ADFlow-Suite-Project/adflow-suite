@@ -1,5 +1,9 @@
 # API
 fastapi==0.142.2
+# Transitiva da fastapi (telemetria). Dichiarata per governarla: la 1.46.0
+# cambia la firma di get_logger() e FastAPI 0.142.2 va in errore su ogni
+# richiesta. Si aggiorna insieme a FastAPI. Apache-2.0.
+opentelemetry-api==1.45.1
 uvicorn[standard]==0.54.0
 pydantic-settings==2.15.0
 email-validator==2.3.0
