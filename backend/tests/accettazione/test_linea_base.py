@@ -19,7 +19,7 @@ BACKEND = Path(__file__).resolve().parents[2]
 
 @pytest.mark.skipif(
     not (BACKEND / ".env").exists(),
-    reason="serve backend/.env: in locale c'è sempre (lo crea allinea.py), in CI no",
+    reason="serve backend/.env: in locale c'è sempre (lo crea prepara.py), in CI no",
 )
 @pytest.mark.xfail(
     strict=True,

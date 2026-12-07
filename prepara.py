@@ -1,16 +1,20 @@
-"""Allinea la tua copia di AdFlow Suite: main, dipendenze, database e frontend.
+"""Prepara la tua copia di AdFlow Suite: main, dipendenze, database e frontend.
 
 Dalla radice del repository:
 
-    uv run python allinea.py          aggiorna e prepara l'ambiente, anche la prima volta
-    uv run python allinea.py --stato  mostra lo stato senza toccare nulla
+    uv run python prepara.py          aggiorna e prepara l'ambiente, anche la prima volta
+    uv run python prepara.py --stato  mostra lo stato senza toccare nulla
 
 Cosa fa, in ordine: scarica le novità da GitHub e aggiorna `main` (mai il tuo
 branch di lavoro, mai con modifiche non salvate di mezzo), crea `.venv` e
-installa le dipendenze cambiate e l'hook di pre-commit, la prima volta copia
+installa le dipendenze cambiate e l'hook di pre-commit, scarica Mailpit (il
+catcher della posta locale) in `.strumenti/`, la prima volta copia
 `backend/.env.example` in `backend/.env` e si ferma perché si mettano le
-credenziali di PostgreSQL, porta il database all'ultima migrazione, installa le
-dipendenze del frontend se mancano ed elenca le PR aperte.
+credenziali di PostgreSQL, crea i database `adflow` e `adflow_test` se mancano,
+li porta all'ultima migrazione, installa le dipendenze del frontend se mancano
+ed elenca le PR aperte. Dopo, `uv run python avvia.py` avvia tutto.
+
+Restano da installare a mano, una volta: uv, PostgreSQL 16 e Node 22+.
 
 Con `--stato` non scarica, non installa e non migra: dice su che branch sei,
 quanto sei avanti e indietro rispetto all'ultima copia scaricata di `main`, se
@@ -22,15 +26,55 @@ Usa solo la libreria standard: funziona anche prima di installare le dipendenze.
 
 from __future__ import annotations
 
+import hashlib
+import io
+import platform
 import shutil
 import subprocess
 import sys
+import tarfile
+import zipfile
 from pathlib import Path
+from urllib.error import URLError
+from urllib.request import urlopen
 
 RADICE = Path(__file__).resolve().parent
 BACKEND = RADICE / "backend"
+STRUMENTI = RADICE / ".strumenti"
 
-USO = "Uso: uv run python allinea.py [--stato]"
+# Mailpit (licenza MIT, github.com/axllent/mailpit): il catcher della posta
+# locale, dove arrivano notifiche e inviti in sviluppo e nella demo. Versione
+# fissa, con lo SHA-256 pubblicato da GitHub per ogni pacchetto: un file
+# diverso non si installa. Per aggiornarla si cambiano versione e impronte.
+MAILPIT_VERSIONE = "v1.34.1"
+MAILPIT_PACCHETTI = {
+    ("linux", "amd64"): (
+        "mailpit-linux-amd64.tar.gz",
+        "018fb5d931f8d3725ea46839622fcb89ab2440a104186c7f410a74ada04895cc",
+    ),
+    ("linux", "arm64"): (
+        "mailpit-linux-arm64.tar.gz",
+        "0561a0dd94fa42836854c10eaadce02d176e8ff0cbfb556243d92ccc5dbf473b",
+    ),
+    ("darwin", "amd64"): (
+        "mailpit-darwin-amd64.tar.gz",
+        "85521713bd38f73c6fce2ffdfd756df1644f6e6e294334aa944d485e76c45d56",
+    ),
+    ("darwin", "arm64"): (
+        "mailpit-darwin-arm64.tar.gz",
+        "78d38a3a625d52133cc1542fda6f2936eae9e27b21996b89ca777a85d906144e",
+    ),
+    ("windows", "amd64"): (
+        "mailpit-windows-amd64.zip",
+        "6a562cb4d37d5806fa024e0614de7513e0b132934d47bd9b249bed1ff31eced3",
+    ),
+    ("windows", "arm64"): (
+        "mailpit-windows-arm64.zip",
+        "068687040bb9eb7deaf626406e73cec0ad139bd34079de10b5c8a7c2d737c822",
+    ),
+}
+
+USO = "Uso: uv run python prepara.py [--stato]"
 
 
 # --- comandi -----------------------------------------------------------------
@@ -62,7 +106,7 @@ def passo(nome: str, esito: str, dettaglio: str = "") -> None:
         print(f"               {riga}")
 
 
-def allinea_repository() -> None:
+def aggiorna_repository() -> None:
     codice, _ = git("fetch", "--prune", "origin")
     if codice != 0:
         passo("GitHub", "non raggiungibile: lavoro con ciò che c'è in locale")
@@ -105,7 +149,7 @@ def allinea_repository() -> None:
         print("               Hai modifiche non salvate: non le ho toccate.")
 
 
-def allinea_ambiente() -> bool:
+def prepara_ambiente() -> bool:
     """Dipendenze, file .env e hook. Restituisce False se il database non è pronto."""
     if shutil.which("uv") is None:
         passo("dipendenze", "manca uv: installalo (vedi README) e rilancia")
@@ -139,6 +183,104 @@ def allinea_ambiente() -> bool:
     return True
 
 
+def piattaforma() -> tuple[str, str]:
+    """Sistema e processore nei nomi dei pacchetti di Mailpit."""
+    sistema = platform.system().lower()
+    macchina = platform.machine().lower()
+    processore = {"x86_64": "amd64", "amd64": "amd64", "aarch64": "arm64"}.get(
+        macchina, macchina
+    )
+    return sistema, processore
+
+
+def eseguibile_mailpit(cartella: Path | None = None) -> Path:
+    """Dove `prepara.py` mette Mailpit (e dove `avvia.py` lo cerca)."""
+    nome = "mailpit.exe" if platform.system() == "Windows" else "mailpit"
+    return (cartella or STRUMENTI) / nome
+
+
+def scarica(url: str) -> bytes:
+    with urlopen(url, timeout=60) as risposta:
+        return risposta.read()
+
+
+def estrai_mailpit(pacchetto: str, contenuto: bytes, destinazione: Path) -> None:
+    """Estrae solo l'eseguibile, senza percorsi presi dall'archivio."""
+    nome = destinazione.name
+    if pacchetto.endswith(".zip"):
+        with zipfile.ZipFile(io.BytesIO(contenuto)) as archivio:
+            dati = archivio.read(nome)
+    else:
+        with tarfile.open(fileobj=io.BytesIO(contenuto), mode="r:gz") as archivio:
+            membro = archivio.getmember(nome)
+            if not membro.isfile():
+                raise ValueError("nel pacchetto Mailpit non è un file")
+            estratto = archivio.extractfile(membro)
+            if estratto is None:
+                raise ValueError("nel pacchetto manca l'eseguibile")
+            dati = estratto.read()
+    destinazione.parent.mkdir(parents=True, exist_ok=True)
+    provvisorio = destinazione.with_suffix(".scaricando")
+    provvisorio.write_bytes(dati)
+    provvisorio.chmod(0o755)
+    provvisorio.replace(destinazione)
+
+
+def prepara_mailpit() -> None:
+    """Scarica Mailpit in `.strumenti/` se non c'è già (lì o nel PATH)."""
+    destinazione = eseguibile_mailpit()
+    if destinazione.exists():
+        passo("posta", f"Mailpit presente in {destinazione.relative_to(RADICE)}")
+        return
+    if shutil.which("mailpit"):
+        passo("posta", "Mailpit già installato nel sistema")
+        return
+    pacchetto = MAILPIT_PACCHETTI.get(piattaforma())
+    if pacchetto is None:
+        passo(
+            "posta",
+            "Mailpit non ha un pacchetto per questo sistema: installalo da "
+            "mailpit.axllent.org",
+        )
+        return
+    nome, impronta = pacchetto
+    url = (
+        f"https://github.com/axllent/mailpit/releases/download/"
+        f"{MAILPIT_VERSIONE}/{nome}"
+    )
+    try:
+        contenuto = scarica(url)
+    except (URLError, OSError) as errore:
+        passo("posta", f"non riesco a scaricare Mailpit: {errore}")
+        return
+    if hashlib.sha256(contenuto).hexdigest() != impronta:
+        passo("posta", "il pacchetto di Mailpit non è quello atteso: non lo installo")
+        return
+    try:
+        estrai_mailpit(nome, contenuto, destinazione)
+    except (KeyError, ValueError, OSError, tarfile.TarError, zipfile.BadZipFile) as e:
+        passo("posta", f"non riesco a estrarre Mailpit: {e}")
+        return
+    passo("posta", f"Mailpit {MAILPIT_VERSIONE} installato in .strumenti/")
+
+
+def crea_database() -> bool:
+    """Crea `adflow` e `adflow_test` se mancano; False se non ci riesce."""
+    codice, uscita = esegui("uv", "run", "python", "backend/scripts/crea_database.py")
+    if codice == 0:
+        creati = [
+            r.split(":")[0] for r in uscita.splitlines() if r.endswith(": creato")
+        ]
+        passo("database", "creati: " + ", ".join(creati) if creati else "presenti")
+        return True
+    passo("database", "non riesco a crearli", uscita)
+    print("               PostgreSQL è acceso? L'utente di backend/.env può creare")
+    print(
+        "               database? Altrimenti: createdb adflow e createdb adflow_test."
+    )
+    return False
+
+
 def problema_database(uscita: str) -> str:
     """Il motivo probabile di un errore di Alembic, detto in una riga."""
     if "Can't locate revision" in uscita:
@@ -149,7 +291,7 @@ def problema_database(uscita: str) -> str:
     return "PostgreSQL è acceso? backend/.env ha le credenziali giuste?"
 
 
-def allinea_database() -> None:
+def migra_database() -> None:
     codice, uscita = esegui("uv", "run", "alembic", "upgrade", "head", dove=BACKEND)
     if codice == 0:
         passo("database", "all'ultima migrazione")
@@ -158,7 +300,7 @@ def allinea_database() -> None:
         print(f"               {problema_database(uscita)}")
 
 
-def allinea_frontend() -> None:
+def prepara_frontend() -> None:
     frontend = RADICE / "frontend"
     if not (frontend / "package.json").exists():
         return
@@ -216,7 +358,7 @@ def stato_repository() -> None:
         passo(
             "main",
             f"{indietro} commit indietro e {avanti} avanti rispetto a origin/main",
-            "(all'ultimo scaricamento: `uv run python allinea.py` lo aggiorna)",
+            "(all'ultimo scaricamento: `uv run python prepara.py` lo aggiorna)",
         )
     _, sporco = git("status", "--porcelain", "--untracked-files=no")
     passo("modifiche", "ci sono modifiche non salvate" if sporco else "tutto salvato")
@@ -228,7 +370,7 @@ def stato_migrazione(codice: int, uscita: str) -> str:
         return f"non leggibile: {problema_database(uscita)}"
     if "(head)" in uscita:
         return "all'ultima migrazione"
-    return "non all'ultima migrazione: `uv run python allinea.py` la applica"
+    return "non all'ultima migrazione: `uv run python prepara.py` la applica"
 
 
 def stato_ambiente() -> None:
@@ -236,6 +378,8 @@ def stato_ambiente() -> None:
     env = (BACKEND / ".env").exists()
     passo("ambiente", ".venv presente" if venv else "manca .venv")
     passo("backend/.env", "presente" if env else "manca")
+    mailpit = eseguibile_mailpit().exists() or shutil.which("mailpit")
+    passo("posta", "Mailpit presente" if mailpit else "manca Mailpit")
     if (RADICE / "frontend" / "package.json").exists():
         presenti = (RADICE / "frontend" / "node_modules").exists()
         passo("frontend", "node_modules presente" if presenti else "manca node_modules")
@@ -264,11 +408,16 @@ def main(argomenti: list[str]) -> int:
         stato_ambiente()
         return 0
 
-    print("AdFlow Suite · allineamento")
-    allinea_repository()
-    if allinea_ambiente():
-        allinea_database()
-    allinea_frontend()
+    print("AdFlow Suite · preparazione")
+    aggiorna_repository()
+    pronto = prepara_ambiente()
+    prepara_mailpit()
+    if pronto:
+        # Anche se non riesce a crearli (per esempio senza accesso al database
+        # di servizio `postgres`), i database possono esserci già: si migra.
+        crea_database()
+        migra_database()
+    prepara_frontend()
     pr_aperte()
     print("\nPer avviare API, worker e frontend: uv run python avvia.py")
     return 0

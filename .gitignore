@@ -224,7 +224,7 @@ node_modules/
 desktop.ini
 Thumbs.db
 
-# Strumenti personali: di .vscode si condivide solo il task di allineamento
+# Strumenti personali: di .vscode si condividono solo i task di prepara.py
 .kilo/
 .vscode/*
 !.vscode/tasks.json
@@ -238,3 +238,6 @@ logs/
 # Report Playwright della simulazione di accettazione
 frontend/test-results/
 frontend/playwright-report/
+
+# Strumenti scaricati da prepara.py (Mailpit)
+.strumenti/
