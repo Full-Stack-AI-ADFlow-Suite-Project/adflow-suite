@@ -2,7 +2,7 @@
 
 Ciò che non c'è ancora o non è finito: le funzioni rimaste fuori dall'MVP, ciò che manca per andare in produzione, i limiti noti, il debito tecnico e le idee. Non è un piano con date: ogni voce si sceglie e, se è grande, diventa un ciclo in [`sdd/`](sdd/LEGGIMI.md).
 
-- **Da riattivare**: il codice esiste ed è testato, ma nell'MVP è congelato: l'interfaccia lo nasconde e nel codice porta un commento che comincia con "Congelato". Notifiche ed email al catcher locale portano lo stesso commento ma sono attive: non si estendono finché non arrivano le email vere (Operatore e account).
+- **Da riattivare**: il codice esiste ed è testato, ma nell'MVP è congelato: l'interfaccia lo nasconde e nel codice porta un commento che comincia con "Congelato". Notifiche ed email al catcher locale portano lo stesso commento ma sono attive: non si estendono finché non arrivano le email vere (Operatore e account); l'adattatore SMTP è stato esteso solo con cifratura e credenziali per l'invito dell'artigiano (ADR-128).
 - **Da costruire**: ci sono solo l'analisi e, a volte, le tabelle già pronte. Le regole (R-xx) e i criteri (CA-xx) di ciò che è da costruire sono in `archivio/fuori-mvp.md`.
 - **Origine**: la riga del perimetro dell'MVP (A…J, in `archivio/perimetro-mvp.md`), l'ADR, le regole e i criteri.
 
@@ -42,11 +42,10 @@ Ciò che non c'è ancora o non è finito: le funzioni rimaste fuori dall'MVP, ci
 | Ingresso dell'operatore con "Da sistemare"; nell'elenco artigiani codice, iscrizione e stato degli account per canale; pagina a parte delle campagne chiuse (elenco, pagina e campagne dell'artigiano sono nell'MVP, ADR-117) | Da costruire | R-29, R-38 |
 | Archivio foto modificabile: caricare, eliminare e organizzare le foto della bottega (nell'MVP in sola lettura, ADR-117); rotte `/archivio` e pagina del profilo già scritte | Da riattivare | R-27, R-47 |
 | Anagrafica completa: codice ART, codice consorzio, telefono, iscrizione sospesa | Da costruire | R-37 |
-| Cambio password obbligato al primo accesso | Da costruire | R-37; CA-73 |
 | Collegamento degli account social di ogni artigiano (OAuth), con Advanced Access, App Review e verifica aziendale di Meta | Da costruire | D3 |
 | Campagna sospesa quando un permesso scade o un account si scollega | Da costruire | D5; R-07; CA-40 |
 | Promemoria agli operatori 48 ore prima dell'inizio | Da costruire | B7; R-06; CA-42 |
-| Email vere al posto del catcher locale | Da costruire | D4 |
+| Email vere al posto del catcher locale: un server SMTP del consorzio con SPF, DKIM e DMARC sul dominio (l'adattatore con cifratura e credenziali e `app.cli prova-email` ci sono già, ADR-128). Con il server configurato partono davvero sia gli inviti sia le notifiche agli operatori: le notifiche restano congelate nel perimetro, non nell'invio | Da configurare | D4 |
 
 ## Prodotto e business
 
@@ -68,7 +67,7 @@ Ciò che la valutazione di sicurezza del 30/10/2026 (`archivio/valutazione-sicur
 | Rilascio e staging: container, compose, proxy, rollback; la prova di TLS e proxy (oggi solo locale) ripetuta su uno staging vero, backend raggiungibile solo dal proxy, redirect HTTPS e HSTS, access log senza query string | RL-032, RL-033, issue #17 |
 | Segreti in un secret manager, con rotazione e revoca coordinate; chiave dedicata per le foto firmate, distinta da quella dei contatori del login; token Meta con i permessi minimi; utente del database con privilegi minimi; backup cifrati con un ripristino provato | RL-038 |
 | CSRF e CORS: caso del sottodominio non autorizzato, API same-origin o allowlist esatta | — |
-| Sessioni: MFA per operatore e admin, durata massima assoluta, revoca di tutte le sessioni di un utente, reset della password con token monouso | — |
+| Sessioni: MFA per operatore e admin, durata massima assoluta, revoca di tutte le sessioni di un utente, reset della password con token monouso (può riusare il link firmato dell'invito, ADR-128) | — |
 | Abuso e spesa: rate limit per endpoint su upload e job, limiti di concorrenza, budget e interruttore sul provider AI, limiti al proxy sulle foto pubbliche | — |
 | Osservabilità: log centralizzati con allarmi, eventi anche per ruoli, approvazioni e pubblicazioni, procedura di risposta agli incidenti; prove di carico complete | RL-031 |
 | CI: aggiornamenti automatici e lock delle dipendenze transitive, scansione dei segreti, mypy, copertura, E2E, Actions fissate a uno SHA | RL-001, RL-002, RL-003, RL-008, RL-030 |

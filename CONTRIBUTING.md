@@ -4,7 +4,7 @@ Le regole per chi sviluppa. Le regole che il codice deve rispettare (invarianti,
 
 ## Prima di cominciare
 
-1. Dalla radice `uv run python allinea.py` (prima installazione e aggiornamenti: [README](README.md)).
+1. Dalla radice `uv run python prepara.py` (prima installazione e aggiornamenti: [README](README.md)).
 2. Leggi [`docs/architettura.md`](docs/architettura.md), almeno la sezione In breve e §6.
 3. Se il lavoro è grande (una funzione nuova, la riattivazione di una parte congelata, un cambio di architettura), apri un ciclo in [`docs/sdd/`](docs/sdd/LEGGIMI.md) prima del codice. Una correzione piccola è solo una PR.
 
@@ -12,7 +12,7 @@ Le regole per chi sviluppa. Le regole che il codice deve rispettare (invarianti,
 
 - Si lavora su un branch `feature/<breve>` (o `fix/<breve>`), mai su `main`. Un lavoro, un branch, una PR.
 - Commit in italiano all'imperativo, con il tipo davanti: `feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`. Per esempio `fix: rifiuta il byte NUL nei filtri dello storico AI`.
-- L'hook di `pre-commit` (installato da `allinea.py`) toglie gli spazi in fondo alle righe e formatta il Python con black.
+- L'hook di `pre-commit` (installato da `prepara.py`) toglie gli spazi in fondo alle righe e formatta il Python con black.
 
 ## La PR
 

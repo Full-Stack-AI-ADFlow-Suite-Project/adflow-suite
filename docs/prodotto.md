@@ -61,7 +61,7 @@ AdFlow prepara e pubblica le campagne social degli artigiani di un consorzio. L'
 | R-34 | Riprogramma un post `fallito` dentro il periodo, ≥ adesso + **15** min. La campagna è `conclusa` quando ogni post è chiuso; con un `fallito`, solo a periodo finito. |
 | R-35 | Errori dell'AI: `temporaneo` e `risposta` → **3** esecuzioni, poi `generazione_fallita`; `configurazione` → subito; `richiesta` o `rifiuto` su una foto → foto non idonea, sul testo → versione vuota con un blocco. Ferma da **30** minuti in `inviata` o `in_generazione` → `generazione_fallita`. |
 | R-36 | Cambia foto (in pagina «Cambia immagine»): foto del gruppo, poi della campagna, poi dell'archivio, non già in un altro post dello stesso canale; stesso testo; con «Riscrivi anche il testo», in revisione, segue una rigenerazione («Rifai il post»). Sposta: nuova data nel periodo, ≥ **15** min, diversa da prima; se cambia il giorno, gli altri post ancora da fare della stessa uscita vengono con lui, ciascuno alla sua ora (se uno non può, non si sposta niente). |
-| R-37 | Nuovo artigiano: email e nome; password generata e mostrata una volta; email già usata → 409. |
+| R-37 | Nuovo artigiano: email e nome; l'operatore non vede nessuna password: all'artigiano arriva per email il link per sceglierla, valido 72 ore e una volta sola (ADR-128); l'email la manda il worker, che riprova se la posta non risponde; finché non attiva, dalla sua scheda si manda un nuovo link e, quando parte, i precedenti non valgono più; email già usata → 409. |
 | R-38 | Da approvare ordinate per "entro quando". Elenco degli artigiani con canali, campagne e prossima scadenza; pagina e campagne dell'artigiano (ADR-117). |
 | R-41 | Dichiarazione obbligatoria all'invio e su ogni foto di una richiesta: prodotti della bottega, consenso delle persone. |
 | R-42 | Sistemazione locale delle foto: rotazione, GPS tolto, lato corto **1080 px**, JPEG; da 4:5 a 1,91:1 nessun taglio; fuori, ritaglio sul soggetto se toglie al più il **35%**, al centro se al più il **10%**, altrimenti bordi sfocati. Mai deformata; l'originale resta. |
@@ -79,7 +79,7 @@ Ogni criterio ha un test, che di norma porta l'ID nel nome (`test_ca09_…`; qua
 
 | Area | Criteri |
 |---|---|
-| Accesso e ruoli | CA-01…CA-05, CA-61…CA-63, CA-79 |
+| Accesso e ruoli | CA-01…CA-05, CA-61…CA-63, CA-79, CA-117…CA-121 (invito dell'artigiano, ciclo 002) |
 | Profilo e campagna dell'artigiano | CA-06…CA-16, CA-48, CA-54, CA-70, CA-100 |
 | Generazione e AI | CA-17…CA-20, CA-50, CA-57…CA-60, CA-68, CA-80, CA-82, CA-101, CA-106…CA-109, CA-113, CA-115 |
 | Revisione e interventi | CA-21…CA-31, CA-64…CA-67, CA-69, CA-71, CA-72, CA-84, CA-85, CA-102…CA-105 |

@@ -20,9 +20,9 @@ frontend/src/  api/<modulo>.ts · pages/{artigiano,operatore}/ · components/
 **Stato** delle parti: `MVP` = nel prodotto; `congelato` = codice e test restano e non si estendono; l'interfaccia lo nasconde e si riattiva dalla [roadmap](roadmap.md), tranne notifiche ed email al catcher locale, che girano così come sono; `fuori MVP` = non c'è (`archivio/fuori-mvp.md` e la roadmap).
 
 ## 1. Stack e configurazione
-Python 3.11+ · FastAPI · Pydantic · SQLAlchemy 2 + Alembic · PostgreSQL 16 (driver psycopg 3, `postgresql+psycopg://`) · Procrastinate (coda e job in PostgreSQL) · LiteLLM (AI; provider `finto` per sviluppo e test) · React + Vite + TypeScript + Mantine · pytest. Social `finto` o `meta`, su una pagina di prova; email verso Mailpit. Sessione con cookie httpOnly.
+Python 3.11+ · FastAPI · Pydantic · SQLAlchemy 2 + Alembic · PostgreSQL 16 (driver psycopg 3, `postgresql+psycopg://`) · Procrastinate (coda e job in PostgreSQL) · LiteLLM (AI; provider `finto` per sviluppo e test) · React + Vite + TypeScript + Mantine · pytest. Social `finto` o `meta`, su una pagina di prova; email verso Mailpit in sviluppo e nella demo, verso un server SMTP cifrato in produzione. Sessione con cookie httpOnly.
 
-Ogni campo di `core/config.py` si imposta con una variabile di `backend/.env` (le variabili sconosciute si ignorano) e `.env.example` ne dà i valori di esempio, finti: database, archivio foto, AI (`AI_PROVIDER`, modelli, chiavi, prezzi), Meta (`SOCIAL_PROVIDER`, pagina, token, `FOTO_URL_PUBBLICO`), tempi (`ANTICIPO_MINIMO_GIORNI=3`, `MARGINE_SLOT_MINUTI=15`, durate delle sessioni), consorzio, sicurezza (`AMBIENTE`, limiti del login, `LOGIN_LIMITE_SEGRETO`, `COOKIE_SECURE`: [`sicurezza.md`](sicurezza.md)).
+Ogni campo di `core/config.py` si imposta con una variabile di `backend/.env` (le variabili sconosciute si ignorano) e `.env.example` ne dà i valori di esempio, finti: database, archivio foto, AI (`AI_PROVIDER`, modelli, chiavi, prezzi), Meta (`SOCIAL_PROVIDER`, pagina, token, `FOTO_URL_PUBBLICO`), tempi (`ANTICIPO_MINIMO_GIORNI=3`, `MARGINE_SLOT_MINUTI=15`, durate delle sessioni), consorzio, posta (`SMTP_HOST`, `SMTP_PORT`, `SMTP_TLS`, `SMTP_UTENTE`, `SMTP_PASSWORD`), invito dell'artigiano (`INVITI_SEGRETO`, `INVITO_VALIDITA_ORE=72`, `URL_PUBBLICO_APP`, ADR-128), sicurezza (`AMBIENTE`, limiti del login, `LOGIN_LIMITE_SEGRETO`, `COOKIE_SECURE`: [`sicurezza.md`](sicurezza.md)).
 
 ## 2. Modello dati
 | Modulo | Tabelle |
@@ -49,8 +49,9 @@ Nulla si cancella: versioni, piani, decisioni ed errori restano. La versione cor
 |---|---|---|
 | `main.py` | `GET /health` · `GET /consorzio` | senza sessione |
 | accesso | `POST /auth/login` · `POST /auth/logout` · `GET /auth/me` | tutti |
+| accesso | `POST /auth/invito` (il link vale ancora?) · `POST /auth/attiva` (la password scelta dal link; ADR-128); limite per IP | senza sessione: vale il link firmato |
 | artigiani | `GET /canali` · `GET`, `PUT /profilo` | artigiano |
-| artigiani | `POST /artigiani` (password provvisoria una volta, `no-store`) · `GET /artigiani/{id}` | operatore |
+| artigiani | `POST /artigiani` (crea e accoda l'invito, nessuna password, `no-store`) · `POST /artigiani/{id}/invito` (nuovo link) · `GET /artigiani/{id}` | operatore |
 | campagne | `GET`, `POST /campagne` · `GET`, `PATCH /campagne/{id}` · gruppi e foto in bozza (`POST`, `PUT`, `DELETE`) · `POST /campagne/{id}/invia` | artigiano (l'operatore legge) |
 | campagne | `POST /campagne/{id}/riprova` · `POST /campagne/{id}/richiesta` | operatore |
 | campagne | `POST /campagne/{id}/richiesta/foto` · `POST /campagne/{id}/richiesta/invia` | artigiano |
@@ -72,18 +73,19 @@ Errori: 401 non autenticato, 403 ruolo, 404 risorsa di un altro o inesistente, 4
 | `pubblica_campagna` (`worker.py`) | da `app.cli pubblica-campagna` e `pubblica-tutte` (uno per campagna), per le dimostrazioni; stesso lock del tick | `pubblicazione.prepara_tentativi_subito()` e le stesse fasi del tick: escono subito i post approvati di una campagna attiva sui canali scelti, con le date vere (ADR-126) |
 | `rigenera_post` · `rigenera_immagine` | da revisione; 3 esecuzioni | nuovo testo o nuova immagine; non fanno nulla fuori da `in_revisione`; spengono l'intervento in corso (R-31, R-49) |
 | `invia_notifica` | congelato | email verso il catcher locale |
+| `invia_invito` | accodato da `POST /artigiani` e `POST /artigiani/{id}/invito` | email con il link di attivazione dell'artigiano, 3 tentativi; un nuovo link annulla i vecchi solo se l'email parte (ADR-128) |
 
 I nomi dei job stanno in `core/coda.py`; un job di un altro modulo si accoda con `accoda(nome, …)`, senza importarlo.
 
 ## 5. Adattatori
-In `adapters/<nome>/`, ognuno con interfaccia (`base.py`), finto e reale. **ai**: `analizza_gruppo()`, `pianifica_campagna()`, `genera_post()`, `genera_immagine()`; ogni errore esce come `ErroreAI` con il tipo di R-35; dopo ogni chiamata `ultimo_uso` va in `chiamata_ai`; prompt versionati in `adapters/ai/prompts/`. **social**: `pubblica()`; Meta con Facebook `/{page-id}/photos` e Instagram contenitore + `media_publish`, errori tradotti in temporaneo o definitivo; una sola pagina di prova da `.env`. **email**: catcher locale (congelato). **archivio**: file sotto `ARCHIVIO_FOTO_DIR`.
+In `adapters/<nome>/`, ognuno con interfaccia (`base.py`), finto e reale. **ai**: `analizza_gruppo()`, `pianifica_campagna()`, `genera_post()`, `genera_immagine()`; ogni errore esce come `ErroreAI` con il tipo di R-35; dopo ogni chiamata `ultimo_uso` va in `chiamata_ai`; prompt versionati in `adapters/ai/prompts/`. **social**: `pubblica()`; Meta con Facebook `/{page-id}/photos` e Instagram contenitore + `media_publish`, errori tradotti in temporaneo o definitivo; una sola pagina di prova da `.env`. **email**: SMTP verso il catcher locale Mailpit o, con `SMTP_TLS` e credenziali, verso un server vero (congelato, esteso solo per l'invito, ADR-128). **archivio**: file sotto `ARCHIVIO_FOTO_DIR`.
 
 ## 6. Contratti tra moduli
 Un modulo legge i dati di un altro solo con le funzioni del `service.py` di quel modulo (niente SQL sulle sue tabelle, niente copie delle sue costanti, lo stato si passa per nome). Ordine: accesso → notifiche → artigiani → campagne → contenuti → revisione → pubblicazione; un modulo usa solo quelli che lo precedono (`tests/test_confini.py`). Le funzioni pubbliche principali:
 
 | Modulo | Funzioni |
 |---|---|
-| accesso | `utente_corrente`, `richiede_ruolo` (l'admin passa dove passa l'operatore), `crea_utente`, `cambia_password`, `crea_artigiano`, `utente`, `operatori`, `artigiani` |
+| accesso | `utente_corrente`, `richiede_ruolo` (l'admin passa dove passa l'operatore), `crea_utente`, `cambia_password`, `crea_artigiano`, `chiedi_invito`, `in_attesa_di_attivazione`, `utente`, `operatori`, `artigiani` |
 | notifiche | `crea` |
 | artigiani | `profilo_di`, `profilo`, `canali_collegati`, `post_a_settimana` |
 | campagne | `campagna`, `campagna_bloccata`, `foto_della_campagna`, `campagne_in_stato`, `campagne_di`, `gruppi_della_campagna`, `cambia_stato`, `registra_decisione`, `ultima_nota`, `togli_canale`, `aggiorna_foto`, `aggiungi_foto`, `post_chiesti` (la formula di R-05, solo qui), `campagna_per_calendario`, `decisioni_canali_tolti`, `foto_di_archivio`, `segna_pubblicata`, `foto_per_id`, `sistema_foto`, `foto_sistemata`, `url_foto_pubblica`, `richiesta_di` |

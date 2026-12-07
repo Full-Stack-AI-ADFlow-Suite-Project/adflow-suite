@@ -42,8 +42,8 @@ Si consulta quando serve per capire il codice o il perché di una scelta; non di
 Serve `uv`: `uv run` usa `.venv` senza attivarlo, così i comandi sono gli stessi su Windows, macOS e Linux. Si lanciano uno alla volta (`&&` non funziona in ogni shell).
 
 Dalla radice:
-- `uv run python allinea.py` prepara l'ambiente, anche la prima volta: aggiorna `main` senza toccare il lavoro in corso, crea `.venv`, installa le dipendenze di `backend/requirements-dev.txt`, copia `backend/.env.example` in `backend/.env`, porta il database all'ultima migrazione.
-- `uv run python allinea.py --stato` mostra branch, ambiente e migrazione senza toccare nulla.
+- `uv run python prepara.py` prepara l'ambiente, anche la prima volta: aggiorna `main` senza toccare il lavoro in corso, crea `.venv`, installa le dipendenze di `backend/requirements-dev.txt`, copia `backend/.env.example` in `backend/.env`, porta il database all'ultima migrazione.
+- `uv run python prepara.py --stato` mostra branch, ambiente e migrazione senza toccare nulla.
 
 Da `backend/`:
 - `uv run uvicorn app.main:app --reload` avvia l'API.

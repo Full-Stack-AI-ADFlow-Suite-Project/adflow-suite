@@ -60,7 +60,7 @@ Le decisioni in vigore che spiegano il prodotto com'è, una frase ciascuna, con 
 | ID | Decisione · perché |
 |---|---|
 | 102 | Sessione che scade senza uso (7 giorni artigiano, 12 ore operatore); l'admin vale come operatore; nessun recupero password per email. |
-| 103 | Nuovo artigiano con una password provvisoria mostrata una sola volta: nessuna password viaggia per email. |
+| 128 | Nuovo artigiano con un invito per email: un link firmato, valido 72 ore e una volta sola, con cui sceglie lui la password; l'operatore non ne vede nessuna e può mandare un nuovo link, che quando parte annulla i precedenti. L'email la manda il worker dopo il salvataggio, con tre tentativi. Nessuno oltre all'artigiano conosce la password, e nessuna password viaggia per email. |
 | 104, 117 | Pagine dell'artigiano (Ingresso, Campagne, Calendario, Archivio foto, Profilo) e dell'operatore (Da approvare, Artigiani, Calendario, Storico AI): ognuno trova in un posto ciò che lo riguarda. |
 | 113, 118 | Uno stile unico per app e pagine statiche; le scelte visive le fa chi sviluppa con una guida e criteri (WCAG AA, telefono). |
 | 124 | Vetrina pubblica su `/` per chi non ha sessione (hero, benefici, come funziona, contatti del consorzio) e pagina `/privacy` raggiungibile senza account; `/accesso` resta la porta del modulo. Il prodotto si presenta da solo prima del login. Entrata con la PR #170. |

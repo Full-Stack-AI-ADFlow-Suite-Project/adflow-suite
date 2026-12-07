@@ -41,7 +41,7 @@ Ogni requisito rimanda alle regole di dettaglio (R-xx) e ai criteri di accettazi
 | ID | Requisito | Regole | Criteri |
 |---|---|---|---|
 | RF-01 | Accesso con email e password; dopo l'accesso ognuno arriva alla sua pagina; la sessione scade dopo un periodo senza uso (7 giorni artigiano, 12 ore operatore) | R-29 | CA-01…03, CA-61…63 |
-| RF-02 | L'operatore crea un artigiano con email e nome; la password provvisoria si mostra una sola volta | R-37 | CA-79 |
+| RF-02 | L'operatore crea un artigiano con email e nome; all'artigiano arriva per email il link per scegliere la password, valido 72 ore e una volta sola, e nessuno oltre a lui la conosce | R-37 | CA-79 |
 | RF-03 | Profilo della bottega in 9 passi, compilato una volta e confermato ai rientri; obbligatori segnalati | R-10 | CA-05…07 |
 | RF-04 | Campagna in bozza: titolo, periodo (inizio ≥ oggi + 3 giorni, da 7 a 92 giorni), canali collegati, descrizione, scelta se lasciare creare immagini all'AI (`consenti_immagini_ai`); una sola bozza; periodi non sovrapposti | R-08, R-12, R-22, R-28 | CA-08…12, CA-48, CA-105 |
 | RF-05 | Foto a gruppi con descrizione, caricate o scelte dall'Archivio foto della bottega: controllo di tipo, peso (≤ 10 MB) e lato corto (≥ 480 px); avviso di formato fuori scala per Instagram | R-13, R-42, R-47, R-48 | CA-13, CA-91…93, CA-95, CA-109 |
@@ -74,11 +74,11 @@ Ogni requisito rimanda alle regole di dettaglio (R-xx) e ai criteri di accettazi
 | **Prestazioni** | Generazione di una campagna di 7 giorni in circa un minuto; pagine sotto il secondo in rete locale | Prova T3-32 (~1 min 18 s per 10 post) e demo reale T3-927 (~46 s per 6 post + 1 immagine AI) |
 | **Usabilità** | Interfaccia in italiano con palette artigianale ("Bottega calda"), contrasto WCAG AA verificato, etichette di stato leggibili con spiegazione, uso da telefono per l'artigiano | Prova di usabilità con due persone (`T3-86`) e verifica pagine statiche (`T3-926`) |
 | **Manutenibilità** | Moduli con confini controllati da un test; ogni servizio esterno dietro un adattatore con un'implementazione finta; **1.997 test** su PostgreSQL reale; controlli automatici a ogni modifica | `test_confini.py`; GitHub Actions |
-| **Portabilità** | Stessi comandi su Windows, macOS e Linux | `uv run`, `allinea.py` |
+| **Portabilità** | Stessi comandi su Windows, macOS e Linux | `uv run`, `prepara.py` |
 
 ### 1.5 Casi d'uso
 
-**UC-01 · Primo accesso di una nuova bottega.** L'operatore crea l'artigiano con email e nome e gli comunica la password provvisoria (vista una sola volta). L'artigiano entra, compila i 9 passi del profilo e arriva alla pagina Le mie campagne. *Alternativa*: email già usata → l'operatore riceve un errore.
+**UC-01 · Primo accesso di una nuova bottega.** L'operatore crea l'artigiano con email e nome; all'artigiano arriva un'email con il link per scegliere la password. L'artigiano la sceglie, entra, compila i 9 passi del profilo e arriva alla pagina Le mie campagne. *Alternativa*: email già usata → l'operatore riceve un errore.
 
 **UC-02 · Invio di una campagna.** L'artigiano conferma il profilo (Bentornato), sceglie titolo, periodo, canali e se consentire immagini AI di rimpiazzo, carica le foto a gruppi o le seleziona dal suo **Archivio foto**, legge il riepilogo con gli avvisi (per esempio quanti post per canale avranno un'immagine AI, o l'avviso di formato per foto molto larghe/alte), spunta la dichiarazione e invia. *Alternative*: inizio troppo vicino o durata fuori limite → rifiutato con il motivo; immagini AI disattivate e foto insufficienti → invio bloccato con indicazione delle foto mancanti; dichiarazione mancante o gruppo senza descrizione → invio rifiutato.
 

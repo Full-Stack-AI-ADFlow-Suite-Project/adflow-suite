@@ -8,16 +8,16 @@ Il progetto è nato come lavoro di fine tirocinio Full Stack AI, costruito con l
 
 ## Si parte da qui
 
-Servono [uv](https://docs.astral.sh/uv/getting-started/installation/), PostgreSQL 16 e Node 22+; Python 3.11 lo scarica uv. I due database si creano una volta sola con `createdb adflow` e `createdb adflow_test`. Dalla radice, ogni volta che riapri il progetto:
+Si installano a mano, una volta: [uv](https://docs.astral.sh/uv/getting-started/installation/), PostgreSQL 16 (acceso, con un utente che può creare database) e Node 22+. Tutto il resto lo prepara `prepara.py`: Python 3.11, le dipendenze, i database, Mailpit per la posta locale. Dalla radice, la prima volta e ogni volta che riapri il progetto:
 
 ```bash
-uv run python allinea.py
+uv run python prepara.py
 ```
 
-- **Che cosa fa.** Aggiorna `main` (mai il branch di lavoro né le modifiche non salvate), installa le dipendenze cambiate, porta il database all'ultima migrazione e installa le dipendenze del frontend se mancano.
+- **Che cosa fa.** Aggiorna `main` (mai il branch di lavoro né le modifiche non salvate), installa le dipendenze cambiate, scarica Mailpit in `.strumenti/` se manca (versione fissa, impronta SHA-256 verificata), crea i database `adflow` e `adflow_test` se mancano, li porta all'ultima migrazione e installa le dipendenze del frontend se mancano.
 - **Solo lo stato.** `--stato` mostra branch, ambiente e migrazione senza toccare nulla.
 - **In VS Code.** È il task predefinito (**Ctrl+Shift+B**, su macOS ⇧⌘B).
-- **La prima volta.** `allinea.py` crea `.venv`, installa le dipendenze e l'hook di `pre-commit`, copia `backend/.env.example` in `backend/.env` e si ferma: si mettono utente e password di PostgreSQL in `DATABASE_URL` e `DATABASE_URL_TEST` e si rilancia.
+- **La prima volta.** `prepara.py` crea `.venv`, installa le dipendenze e l'hook di `pre-commit`, copia `backend/.env.example` in `backend/.env` e si ferma: si mettono utente e password di PostgreSQL in `DATABASE_URL` e `DATABASE_URL_TEST` (ed eventualmente le chiavi di AI e Meta) e si rilancia. Al secondo giro crea i database e li migra; poi `avvia.py` parte.
 
 I comandi sono gli stessi su Windows, macOS e Linux e si lanciano uno alla volta.
 
@@ -25,13 +25,13 @@ I comandi sono gli stessi su Windows, macOS e Linux e si lanciano uno alla volta
 uv run python avvia.py
 ```
 
-- **Che cosa avvia.** API, worker e frontend insieme; Ctrl+C li ferma. Prima di partire controlla che PostgreSQL risponda e che non ci sia già un altro `avvia.py`, poi aspetta l'API (`✓ API pronta`).
+- **Che cosa avvia.** API, worker, frontend e Mailpit (la posta locale, http://localhost:8025) insieme; Ctrl+C li ferma. Mailpit parte solo se `SMTP_HOST` è questa macchina. Prima di partire controlla che PostgreSQL risponda e che non ci sia già un altro `avvia.py`, poi aspetta l'API (`✓ API pronta`).
 - **I log.** Log e registro degli avvii stanno in `logs/` (non versionata): `app_runtime.log` (ruota a 5 MB) e `registro_avvii.log` (una riga per avvio e per arresto, con PID e motivo). `--no-log` non scrive nulla.
 
 ## Per chi rivede il progetto
 
 **Provarlo in 10 minuti.**
-1. Prepara l'ambiente con `allinea.py` (sopra).
+1. Prepara l'ambiente con `prepara.py` (sopra).
 2. Da `backend/`, lancia `uv run python -m app.cli seed`: chiede a terminale le password e crea `artigiano@example.com`, `operatore@example.com` e `admin@example.com`.
 3. Dalla radice, lancia `uv run python avvia.py`.
 4. Apri http://localhost:5173. Con i valori predefiniti AI e social sono finti (`AI_PROVIDER=finto`, `SOCIAL_PROVIDER=finto`): il flusso completo gira senza chiavi e senza rete.
