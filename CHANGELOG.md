@@ -6,12 +6,16 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 
 ### Funzioni
 - Genera la sezione Non rilasciato del changelog dai commit.
+- Invita il nuovo artigiano per email con un link di attivazione.
+- Rinomina allinea.py in prepara.py, che crea i database e installa Mailpit.
+- Crea un database da demo con admin e operatore pronti.
 
 ### Correzioni
 - Fissa opentelemetry-api alla 1.45.1.
 
 ### Documentazione
 - Aggiunge CHANGELOG.md e workflow di aggiornamento automatico.
+- Registra l'ADR-128, il ciclo 002 e la guida della demo dell'invito.
 
 ### Manutenzione
 - Togli l'ultimo ID di task da .env.example (ADR-127).
