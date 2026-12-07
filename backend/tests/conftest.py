@@ -17,6 +17,7 @@ from procrastinate.testing import InMemoryConnector
 from sqlalchemy import Engine, make_url, text
 from sqlalchemy.orm import Session
 
+from app.adapters.email import EmailFinto, usa_email
 from app.core import coda as modulo_coda
 from app.core import limite_login
 from app.core.config import leggi_impostazioni
@@ -72,6 +73,17 @@ def coda(monkeypatch) -> Iterator[InMemoryConnector]:
     connettore = InMemoryConnector()
     with modulo_coda.app.replace_connector(connettore):
         yield connettore
+
+
+@pytest.fixture(autouse=True)
+def posta() -> Iterator[EmailFinto]:
+    """Email finta in ogni test: nessun invio reale, nemmeno verso Mailpit.
+
+    Le email partite si leggono in `posta.inviate` (l'invito dell'artigiano,
+    ADR-128). Un test che vuole un altro adattatore usa `usa_email()`.
+    """
+    with usa_email(EmailFinto()) as finto:
+        yield finto
 
 
 @pytest.fixture

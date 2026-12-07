@@ -156,6 +156,7 @@ export async function schedaArtigianoEsempio(
     nome: a.nome,
     email: a.email,
     attivo: a.attivo,
+    in_attesa_di_attivazione: false,
     profilo: bottega ? profiloDi(id, bottega) : null,
     canali_collegati: a.canali,
   };

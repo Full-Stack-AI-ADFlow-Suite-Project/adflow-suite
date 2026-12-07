@@ -1,5 +1,8 @@
 import { ApiErrore, richiesta } from "./http";
-import { creaArtigianoEsempio } from "./esempi/nuovi-artigiani";
+import {
+  creaArtigianoEsempio,
+  rimandaInvitoEsempio,
+} from "./esempi/nuovi-artigiani";
 import { schedaArtigianoEsempio } from "./esempi/elenco-artigiani";
 import {
   canaliEsempio,
@@ -8,14 +11,18 @@ import {
   USA_ESEMPI,
 } from "./esempi/artigiani";
 
-/** POST /artigiani: crea l'artigiano e restituisce la password provvisoria (R-37). */
+/** POST /artigiani: crea l'artigiano e gli manda l'invito per email (R-37, ADR-128). */
 export interface NuovoArtigiano {
   email: string;
   nome: string;
 }
 export interface ArtigianoCreato extends NuovoArtigiano {
   id: number;
-  password_provvisoria: string;
+  /** Ore di validità del link (INVITO_VALIDITA_ORE); l'email la manda il worker. */
+  invito_valido_ore: number;
+}
+export interface InvitoMandato {
+  invito_valido_ore: number;
 }
 
 export function creaArtigiano(dati: NuovoArtigiano): Promise<ArtigianoCreato> {
@@ -23,6 +30,13 @@ export function creaArtigiano(dati: NuovoArtigiano): Promise<ArtigianoCreato> {
   return USA_ESEMPI
     ? creaArtigianoEsempio(corpo)
     : richiesta<ArtigianoCreato>("POST", "/artigiani", corpo);
+}
+
+/** POST /artigiani/{id}/invito: un nuovo link in partenza; quando arriva, quelli di prima non valgono più. */
+export function rimandaInvito(id: number): Promise<InvitoMandato> {
+  return USA_ESEMPI
+    ? rimandaInvitoEsempio(id)
+    : richiesta<InvitoMandato>("POST", `/artigiani/${id}/invito`);
 }
 
 export interface CanaleCollegato {
@@ -36,6 +50,8 @@ export interface SchedaArtigiano {
   nome: string;
   email: string;
   attivo: boolean;
+  /** Non ha ancora scelto la password dal link dell'invito (ADR-128). */
+  in_attesa_di_attivazione: boolean;
   /** Come GET /profilo; `null`: il profilo è da compilare. */
   profilo: ProfiloPubblico | null;
   canali_collegati: string[];
@@ -47,12 +63,7 @@ export function schedaArtigiano(id: number): Promise<SchedaArtigiano> {
     : richiesta<SchedaArtigiano>("GET", `/artigiani/${id}`);
 }
 export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | Json[]
-  | { [chiave: string]: Json };
+  string | number | boolean | null | Json[] | { [chiave: string]: Json };
 export interface DatiProfilo {
   nome: string;
   referente: string;

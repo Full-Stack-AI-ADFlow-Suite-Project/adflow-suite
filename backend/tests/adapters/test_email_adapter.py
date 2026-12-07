@@ -34,6 +34,7 @@ def test_ottieni_email_restituisce_smtp():
 
 
 def test_usa_email_sostituisce_e_ripristina():
+    imposta_email(None)
     finto = EmailFinto()
     with usa_email(finto):
         assert ottieni_email() is finto
@@ -117,3 +118,119 @@ def test_smtp_avvolge_gli_errori_in_errore_invio(monkeypatch):
 def test_email_adapter_e_astratto():
     with pytest.raises(TypeError):
         EmailAdapter()
+
+
+# --- Server di posta vero: cifratura e credenziali (ADR-128) -----------------
+
+
+class _SmtpRegistra:
+    """SMTP finto che ricorda le chiamate di cifratura e accesso."""
+
+    chiamate: list = []
+
+    def __init__(self, host, porta, timeout, context=None):
+        _SmtpRegistra.chiamate.append(("connessione", type(self).__name__, porta))
+        self.context = context
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def close(self):
+        _SmtpRegistra.chiamate.append(("chiusura",))
+
+    def starttls(self, context):
+        assert context is not None
+        _SmtpRegistra.chiamate.append(("starttls",))
+
+    def login(self, utente, password):
+        _SmtpRegistra.chiamate.append(("login", utente))
+
+    def send_message(self, messaggio):
+        _SmtpRegistra.chiamate.append(("invio",))
+
+
+class _SmtpSslRegistra(_SmtpRegistra):
+    pass
+
+
+def _configura(monkeypatch, tls, utente="", password=""):
+    from app.core.config import leggi_impostazioni
+
+    _SmtpRegistra.chiamate = []
+    monkeypatch.setattr(smtplib, "SMTP", _SmtpRegistra)
+    monkeypatch.setattr(smtplib, "SMTP_SSL", _SmtpSslRegistra)
+    monkeypatch.setattr(leggi_impostazioni(), "smtp_tls", tls)
+    monkeypatch.setattr(leggi_impostazioni(), "smtp_utente", utente)
+    monkeypatch.setattr(leggi_impostazioni(), "smtp_password", password)
+
+
+def test_smtp_senza_cifratura_ne_credenziali_come_prima(monkeypatch):
+    _configura(monkeypatch, "nessuno")
+    EmailSmtp(host="mailpit.test", porta=1025).invia(_email())
+    assert _SmtpRegistra.chiamate == [
+        ("connessione", "_SmtpRegistra", 1025),
+        ("invio",),
+    ]
+
+
+def test_smtp_starttls_e_login(monkeypatch):
+    _configura(monkeypatch, "starttls", "consorzio@example.test", "segreto")
+    EmailSmtp(host="posta.example.test", porta=587).invia(_email())
+    assert _SmtpRegistra.chiamate == [
+        ("connessione", "_SmtpRegistra", 587),
+        ("starttls",),
+        ("login", "consorzio@example.test"),
+        ("invio",),
+    ]
+
+
+def test_smtp_ssl_con_contesto(monkeypatch):
+    _configura(monkeypatch, "ssl", "consorzio@example.test", "segreto")
+    EmailSmtp(host="posta.example.test", porta=465).invia(_email())
+    assert _SmtpRegistra.chiamate == [
+        ("connessione", "_SmtpSslRegistra", 465),
+        ("login", "consorzio@example.test"),
+        ("invio",),
+    ]
+
+
+def test_smtp_starttls_fallito_chiude_e_diventa_errore_invio(monkeypatch):
+    _configura(monkeypatch, "starttls")
+
+    def rifiuta(self, context):
+        raise smtplib.SMTPNotSupportedError("STARTTLS non supportato")
+
+    monkeypatch.setattr(_SmtpRegistra, "starttls", rifiuta)
+    with pytest.raises(ErroreInvio) as errore:
+        EmailSmtp(host="posta.example.test", porta=587).invia(_email())
+    assert ("chiusura",) in _SmtpRegistra.chiamate
+    assert ("invio",) not in _SmtpRegistra.chiamate
+    assert "STARTTLS" not in str(errore.value)
+
+
+def test_smtp_credenziali_rifiutate_diventano_errore_invio(monkeypatch):
+    _configura(monkeypatch, "starttls", "consorzio@example.test", "sbagliata")
+
+    def rifiuta(self, utente, password):
+        raise smtplib.SMTPAuthenticationError(535, b"credenziali sbagliate")
+
+    monkeypatch.setattr(_SmtpRegistra, "login", rifiuta)
+    with pytest.raises(ErroreInvio) as errore:
+        EmailSmtp(host="posta.example.test", porta=587).invia(_email())
+    assert "sbagliata" not in str(errore.value)
+
+
+def test_smtp_mette_data_e_message_id(monkeypatch):
+    from app.core.config import leggi_impostazioni
+
+    _SmtpFinto.inviati = []
+    _SmtpFinto.solleva = False
+    monkeypatch.setattr(smtplib, "SMTP", _SmtpFinto)
+    monkeypatch.setattr(leggi_impostazioni(), "consorzio_email", "info@consorzio.it")
+    EmailSmtp(host="mailpit.test", porta=1025).invia(_email())
+    (messaggio,) = _SmtpFinto.inviati
+    assert messaggio["Date"]
+    assert messaggio["Message-ID"].endswith("@consorzio.it>")

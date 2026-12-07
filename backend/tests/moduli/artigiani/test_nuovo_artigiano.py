@@ -1,4 +1,4 @@
-"""Nuovo artigiano: onboarding e password restituita una volta sola (R-37, CA-79)."""
+"""Nuovo artigiano: creazione e invito per email, nessuna password (R-37, CA-79, ADR-128)."""
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from uuid import uuid4
@@ -10,7 +10,6 @@ from sqlalchemy.orm import Session
 from app.core import limite_login
 from app.core.config import leggi_impostazioni
 from app.core.errori import StatoNonValido
-from app.core.security import verifica_password
 from app.main import app
 from app.moduli.accesso import service as accesso
 from app.moduli.accesso.models import Utente
@@ -38,23 +37,38 @@ def dati(**altri):
     }
 
 
+from tests.moduli.accesso.inviti import esegui_inviti
+
+
+def _link(email) -> str:
+    """Il link di attivazione dal corpo dell'email finta."""
+    riga = next(r for r in email.corpo.splitlines() if "/attiva#t=" in r)
+    return riga.strip()
+
+
 @pytest.mark.parametrize("ruolo", ["operatore", "admin"])
-def test_ca79_crea_login_profilo_e_account_come_seed(
-    db, client, utente_di_prova, ruolo, caplog
+def test_ca79_crea_invito_attivazione_login_profilo_e_account_come_seed(
+    db, client, utente_di_prova, ruolo, posta, coda, monkeypatch, caplog
 ):
     utente_di_prova(ruolo)
     payload = dati(nome="  Referente  ")
     risposta = client.post("/api/artigiani", json=payload)
     assert risposta.status_code == 201
     risultato = risposta.json()
-    assert set(risultato) == {"id", "email", "nome", "password_provvisoria"}
+    assert set(risultato) == {"id", "email", "nome", "invito_valido_ore"}
+    assert risultato["invito_valido_ore"] == 72
     assert risultato["nome"] == "Referente"
     assert risposta.headers["cache-control"] == "no-store"
-    password = risultato["password_provvisoria"]
     record = accesso.utente(db, risultato["id"])
     assert record.ruolo == "artigiano" and record.attivo
-    assert verifica_password(password, record.password_hash)
-    assert password not in caplog.text
+    assert accesso.in_attesa_di_attivazione(record)
+    # Una sola email, all'artigiano, con il link; il link non esce altrove.
+    assert esegui_inviti(coda, db, monkeypatch) == [False]
+    assert [e.destinatario for e in posta.inviate] == [record.email]
+    link = _link(posta.inviate[0])
+    token = link.split("#t=", 1)[1]
+    assert link.startswith("http://localhost:5173/attiva#t=")
+    assert token not in risposta.text + caplog.text
     assert (
         db.scalar(
             select(ProfiloBottega.id).where(ProfiloBottega.utente_id == record.id)
@@ -63,6 +77,12 @@ def test_ca79_crea_login_profilo_e_account_come_seed(
     )
     assert client.post("/api/artigiani", json=payload).status_code == 409
     app.dependency_overrides.pop(accesso.utente_corrente, None)
+    password = "una-password-lunga-scelta"
+    attivazione = client.post(
+        "/api/auth/attiva", json={"token": token, "password": password}
+    )
+    assert attivazione.status_code == 200
+    assert attivazione.json() == {"nome": "Referente", "email": record.email}
     login = client.post(
         "/api/auth/login", json={"email": record.email, "password": password}
     )
@@ -74,8 +94,6 @@ def test_ca79_crea_login_profilo_e_account_come_seed(
         {"canale": "facebook", "collegato": True},
         {"canale": "instagram", "collegato": True},
     ]
-    lettura = client.get("/api/profilo")
-    assert password not in lettura.text
     assert (
         client.put(
             "/api/profilo", json=dict(DATI, nome="Bottega aggiornata")
@@ -94,6 +112,24 @@ def test_ca79_crea_login_profilo_e_account_come_seed(
         "instagram-pagina-seed-finta",
     }
     assert all(a.permesso is None for a in accounts)
+
+
+def test_posta_che_non_parte_lascia_l_artigiano_in_attesa_e_si_riprova(
+    db, client, utente_di_prova, posta, coda, monkeypatch
+):
+    utente_di_prova("operatore")
+    risposta = client.post("/api/artigiani", json=dati())
+    assert risposta.status_code == 201
+    record = accesso.utente(db, risposta.json()["id"])
+    posta.fallimenti = 1
+    assert esegui_inviti(coda, db, monkeypatch) == [True]
+    assert accesso.in_attesa_di_attivazione(record)
+    assert posta.inviate == []
+    rimandato = client.post(f"/api/artigiani/{record.id}/invito")
+    assert rimandato.status_code == 200
+    assert rimandato.json() == {"invito_valido_ore": 72}
+    assert esegui_inviti(coda, db, monkeypatch) == [False]
+    assert len(posta.inviate) == 1
 
 
 @pytest.mark.parametrize("campo", ["email", "nome"])
@@ -118,19 +154,19 @@ def test_email_non_valida_422(client, utente_di_prova, email):
     assert client.post("/api/artigiani", json=dati(email=email)).status_code == 422
 
 
-def test_ca79_email_duplicata_normalizzata_non_riespone_password(
-    db, client, utente_di_prova, caplog
+def test_ca79_email_duplicata_normalizzata_non_manda_un_secondo_invito(
+    db, client, utente_di_prova, coda
 ):
     utente_di_prova("operatore")
     payload = dati()
-    prima = client.post("/api/artigiani", json=payload)
+    assert client.post("/api/artigiani", json=payload).status_code == 201
     seconda = client.post(
         "/api/artigiani",
         json={**payload, "email": " " + payload["email"].upper() + " "},
     )
     assert seconda.status_code == 409
     assert seconda.json() == {"detail": "Email già registrata."}
-    assert prima.json()["password_provvisoria"] not in seconda.text + caplog.text
+    assert len([j for j in coda.jobs.values() if j["task_name"] == "invia_invito"]) == 1
 
 
 def test_ca79_artigiano_403_e_anonimo_401(client, utente_di_prova):
@@ -157,7 +193,7 @@ def test_due_creazioni_concorrenti_stessa_email_una_sola_riesce(motore_test):
         barriera.wait(timeout=15)
         try:
             with Session(motore_test) as db, db.begin():
-                record, password = accesso.crea_artigiano(db, email, "Referente")
+                record = accesso.crea_artigiano(db, email, "Referente")
                 return record.id
         except StatoNonValido:
             return None

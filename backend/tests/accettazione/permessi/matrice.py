@@ -1,4 +1,4 @@
-"""Matrice dei permessi di tutte le 57 operazioni dell'API.
+"""Matrice dei permessi di tutte le 60 operazioni dell'API.
 
 L'esito atteso di ogni cella viene da costituzione §3 («Permessi controllati
 sul server a ogni richiesta: 401 senza sessione, 403 ruolo, 404 per risorse di
@@ -21,6 +21,8 @@ Scelte delle righe, da docs/prodotto.md:
 
 - `POST /auth/login`, `GET /health`, `GET /consorzio`, `GET /foto/{id}/pubblica`
   (firma): pubbliche (R-29: contatto e foto con firma leggibili senza sessione).
+- `POST /auth/invito`, `POST /auth/attiva`: pubbliche, il permesso è il link
+  firmato che arriva per email all'artigiano (ADR-128).
 - `POST /auth/logout`: senza sessione è un no-op che non rivela nulla (204 e
   cancellazione del cookie): ammesso per tutti.
 - Elenchi senza id (`GET /campagne`, `GET /archivio-foto`, `GET /calendario`):
@@ -92,6 +94,8 @@ MATRICE: dict[tuple[str, str], dict[str, str]] = {
     ("get", "/api/foto/{id}/pubblica"): _pubblica(),  # firma valida nella sonda
     # sessione
     ("post", "/api/auth/logout"): _pubblica(),  # no-op senza sessione
+    ("post", "/api/auth/invito"): _pubblica(),  # il permesso è il link (ADR-128)
+    ("post", "/api/auth/attiva"): _pubblica(),
     ("get", "/api/auth/me"): _autenticato(),
     # campagne ed elenchi
     ("get", "/api/campagne"): _autenticato(),
@@ -128,6 +132,7 @@ MATRICE: dict[tuple[str, str], dict[str, str]] = {
     ("get", "/api/artigiani"): _operatore(),
     ("post", "/api/artigiani"): _operatore(),
     ("get", "/api/artigiani/{utente_id}"): _operatore(),
+    ("post", "/api/artigiani/{utente_id}/invito"): _operatore(),
     ("get", "/api/campagne/{campagna_id}/post"): _operatore(),
     ("post", "/api/campagne/{campagna_id}/approva"): _operatore(),
     ("post", "/api/campagne/{campagna_id}/respingi"): _operatore(),
@@ -153,4 +158,4 @@ MATRICE: dict[tuple[str, str], dict[str, str]] = {
     ("post", "/api/storico-ai/{id}/voto"): _operatore(),
 }
 
-assert len(MATRICE) == 57, f"la matrice deve avere 57 operazioni, ne ha {len(MATRICE)}"
+assert len(MATRICE) == 60, f"la matrice deve avere 60 operazioni, ne ha {len(MATRICE)}"

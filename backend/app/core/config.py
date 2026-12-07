@@ -9,6 +9,26 @@ from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+_HOST_LOCALI = {"localhost", "127.0.0.1", "::1"}
+
+
+def _url_https_pulito(valore: str) -> bool:
+    """HTTPS con un host e una porta valida, senza credenziali, query o fragment."""
+    try:
+        parti = urlsplit(valore.strip())
+        parti.port
+    except ValueError:
+        return False
+    return (
+        parti.scheme.lower() == "https"
+        and bool(parti.hostname)
+        and parti.username is None
+        and parti.password is None
+        and not parti.query
+        and not parti.fragment
+    )
+
+
 class Impostazioni(BaseSettings):
     """La configurazione dell'applicazione, letta da ``backend/.env``.
 
@@ -39,8 +59,20 @@ class Impostazioni(BaseSettings):
         """Con ``AMBIENTE=produzione`` rifiuta le impostazioni insicure.
 
         Segreto del limite login corto o di esempio, email di test, cookie
-        non Secure, Instagram senza indirizzo pubblico delle foto.
+        non Secure, Instagram senza indirizzo pubblico delle foto, segreto degli
+        inviti di esempio, posta in chiaro, mittente mancante, indirizzo
+        dell'app non HTTPS. In ogni ambiente: credenziali SMTP in chiaro verso
+        un server che non è questa macchina.
         """
+        if (
+            self.smtp_utente
+            and self.smtp_tls == "nessuno"
+            and self.smtp_host.strip().lower() not in _HOST_LOCALI
+        ):
+            raise ValueError(
+                "SMTP_UTENTE senza cifratura manderebbe la password in chiaro: "
+                "SMTP_TLS starttls o ssl."
+            )
         if self.ambiente == "produzione":
             if (
                 len(self.login_limite_segreto) < 32
@@ -52,6 +84,27 @@ class Impostazioni(BaseSettings):
             if self.email_test_environment or self.cookie_secure is False:
                 raise ValueError(
                     "Configurazione di sicurezza non valida in produzione."
+                )
+            # Invito dell'artigiano (ADR-128): il link firmato viaggia per email.
+            if (
+                len(self.inviti_segreto) < 32
+                or self.inviti_segreto == "solo-sviluppo-cambiare-in-produzione"
+            ):
+                raise ValueError("Configurare INVITI_SEGRETO in produzione.")
+            if self.smtp_tls == "nessuno":
+                raise ValueError(
+                    "In produzione la posta deve viaggiare cifrata: SMTP_TLS "
+                    "starttls o ssl."
+                )
+            if "@" not in self.consorzio_email.strip():
+                raise ValueError(
+                    "In produzione CONSORZIO_EMAIL è il mittente degli inviti: "
+                    "va configurato."
+                )
+            if not _url_https_pulito(self.url_pubblico_app):
+                raise ValueError(
+                    "In produzione URL_PUBBLICO_APP deve essere un URL HTTPS "
+                    "valido, senza credenziali, query o fragment."
                 )
             if self.social_provider == "meta" and self.meta_instagram_id.strip():
                 if not self.foto_url_pubblico.strip():
@@ -114,6 +167,17 @@ class Impostazioni(BaseSettings):
 
     smtp_host: str = "localhost"
     smtp_port: int = 1025
+    # Server di posta vero (produzione): credenziali e cifratura. Vuoti e
+    # "nessuno" vanno bene solo per il catcher locale Mailpit.
+    smtp_utente: str = ""
+    smtp_password: str = ""
+    smtp_tls: Literal["nessuno", "starttls", "ssl"] = "nessuno"
+
+    # Invito dell'artigiano (ADR-128): link firmato, valido qualche ora e una
+    # volta sola. L'indirizzo è quello da cui le persone aprono l'applicazione.
+    inviti_segreto: str = "solo-sviluppo-cambiare-in-produzione"
+    invito_validita_ore: int = Field(default=72, ge=1, le=720)
+    url_pubblico_app: str = "http://localhost:5173"
     # Solo per la valutazione locale: log JSONL con dati di richiesta redatti.
     registro_richieste_file: str = ""
 

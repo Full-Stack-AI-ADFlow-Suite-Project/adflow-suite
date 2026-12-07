@@ -60,6 +60,10 @@ def test_in_produzione_l_origine_esterna_e_rifiutata(motore_test):
         AMBIENTE="produzione",
         LOGIN_LIMITE_SEGRETO="segreto-di-prova-della-simulazione-accettazione",
         EMAIL_TEST_ENVIRONMENT="false",
+        INVITI_SEGRETO="segreto-degli-inviti-della-simulazione-accettazione",
+        SMTP_TLS="starttls",
+        URL_PUBBLICO_APP="https://adflow.example.test",
+        CONSORZIO_EMAIL="consorzio@example.com",
     )
     codice = """
 import asyncio, sys, uvicorn

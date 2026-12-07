@@ -40,3 +40,31 @@ class UtentePubblico(BaseModel):
     email: str
     nome: str
     ruolo: str
+
+
+class TokenInvito(BaseModel):
+    """Il token del link di attivazione, letto dal frammento dalla pagina /attiva."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    token: str = Field(min_length=1, max_length=200)
+
+
+class Attivazione(TokenInvito):
+    """La password scelta dall'artigiano; la lunghezza minima la controlla il service."""
+
+    password: str = Field(min_length=1, max_length=1024)
+
+    @field_validator("password")
+    @classmethod
+    def password_rappresentabile(cls, valore: str) -> str:
+        if not testo_valido(valore):
+            raise ValueError("Password non valida.")
+        return valore
+
+
+class InvitoValido(BaseModel):
+    """Chi apre il link: il nome per salutarlo, l'email per entrare dopo."""
+
+    nome: str
+    email: str

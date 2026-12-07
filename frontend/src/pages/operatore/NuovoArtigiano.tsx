@@ -11,28 +11,35 @@ import {
   Title,
 } from "@mantine/core";
 
-import { creaArtigiano, type ArtigianoCreato } from "../../api/artigiani";
+import {
+  creaArtigiano,
+  rimandaInvito,
+  type ArtigianoCreato,
+} from "../../api/artigiani";
 import { USA_ESEMPI } from "../../api/esempi/artigiani";
 import { ApiErrore } from "../../api/http";
 import { Guscio } from "../../components/Guscio";
 
+/**
+ * Nuovo artigiano (R-37, ADR-128): email e nome. Nessuna password passa
+ * dall'operatore: all'artigiano arriva per email il link per sceglierla,
+ * valido qualche ora e una volta sola.
+ */
 export function NuovoArtigiano() {
   const [email, setEmail] = useState("");
   const [nome, setNome] = useState("");
   const [errore, setErrore] = useState("");
   const [inCorso, setInCorso] = useState(false);
   const [creato, setCreato] = useState<ArtigianoCreato | null>(null);
-  const [copia, setCopia] = useState("");
+  const [rinvio, setRinvio] = useState("");
+  const [rinvioInCorso, setRinvioInCorso] = useState(false);
   const attesa = useRef(false);
   const montato = useRef(true);
 
   useEffect(() => {
     montato.current = true;
-    const dimentica = () => setCreato(null);
-    window.addEventListener("pagehide", dimentica);
     return () => {
       montato.current = false;
-      window.removeEventListener("pagehide", dimentica);
     };
   }, []);
 
@@ -66,14 +73,25 @@ export function NuovoArtigiano() {
     }
   }
 
-  async function copiaPassword() {
-    if (!creato) return;
+  async function mandaDiNuovo() {
+    if (!creato || rinvioInCorso) return;
+    setRinvioInCorso(true);
+    setRinvio("");
     try {
-      await navigator.clipboard.writeText(creato.password_provvisoria);
-      if (montato.current) setCopia("Password copiata.");
-    } catch {
+      await rimandaInvito(creato.id);
+      if (!montato.current) return;
+      setRinvio(
+        "Nuovo invito in partenza: quando arriva, il link di prima non vale più.",
+      );
+    } catch (e) {
       if (montato.current)
-        setCopia("Copia manualmente la password dal campo qui sopra.");
+        setRinvio(
+          e instanceof ApiErrore
+            ? e.dettaglio
+            : "Non è stato possibile mandare l'invito. Riprova.",
+        );
+    } finally {
+      if (montato.current) setRinvioInCorso(false);
     }
   }
 
@@ -81,8 +99,9 @@ export function NuovoArtigiano() {
     <Guscio titolo="Nuovo artigiano" largo={680}>
       <Stack gap="lg">
         <Text c="dimmed">
-          Crea l'accesso dell'artigiano. Il profilo della bottega lo compilerà
-          al primo accesso.
+          Crea l&apos;accesso dell&apos;artigiano: gli arriva per email il link
+          per scegliere la password. Il profilo della bottega lo compilerà al
+          primo accesso.
         </Text>
         {USA_ESEMPI && (
           <Alert color="yellow" title="Anteprima">
@@ -95,46 +114,53 @@ export function NuovoArtigiano() {
             <Stack gap="md">
               <div role="status">
                 <Title order={2} size="h3">
-                  Artigiano creato
+                  Invito in partenza
                 </Title>
                 <Text mt="xs">
-                  Annota le credenziali e comunicale all'artigiano. La password
-                  è visibile soltanto qui: quando chiudi o lasci la pagina non
-                  potrai rivederla.
+                  Tra pochi secondi arriva a <b>{creato.email}</b> l&apos;email
+                  con il link per scegliere la password. Il link vale{" "}
+                  {creato.invito_valido_ore} ore e si usa una volta sola:
+                  nessuno, nemmeno il consorzio, conosce la password.
                 </Text>
               </div>
               <Text fw={600}>{creato.nome}</Text>
-              <TextInput
-                label="Email dell'artigiano"
-                value={creato.email}
-                readOnly
-                autoComplete="off"
-              />
-              <TextInput
-                label="Password provvisoria"
-                value={creato.password_provvisoria}
-                readOnly
-                autoComplete="off"
-                styles={{
-                  input: { fontFamily: "var(--mantine-font-family-monospace)" },
-                }}
-              />
+              <Text size="sm" c="dimmed">
+                Se l&apos;email non arriva o il link è scaduto, mandane uno
+                nuovo: quando parte, quello di prima smette di valere. Lo puoi
+                fare anche più tardi dalla sua scheda.
+              </Text>
               <Group>
-                <Button variant="light" onClick={copiaPassword}>
-                  Copia password
+                <Button
+                  variant="light"
+                  onClick={mandaDiNuovo}
+                  loading={rinvioInCorso}
+                >
+                  Manda di nuovo l&apos;invito
                 </Button>
                 <Text size="sm" role="status">
-                  {copia}
+                  {rinvio}
                 </Text>
               </Group>
-              <Button
-                onClick={() => {
-                  setCreato(null);
-                  setCopia("");
-                }}
-              >
-                Ho annotato la password
-              </Button>
+              <Group>
+                <Button
+                  onClick={() => {
+                    setCreato(null);
+                    setRinvio("");
+                  }}
+                >
+                  Crea un altro artigiano
+                </Button>
+                {/* In anteprima gli artigiani creati non hanno una scheda. */}
+                {!USA_ESEMPI && (
+                  <Button
+                    variant="default"
+                    component={Link}
+                    to={`/artigiani/${creato.id}`}
+                  >
+                    Vai alla scheda
+                  </Button>
+                )}
+              </Group>
             </Stack>
           </Card>
         ) : (

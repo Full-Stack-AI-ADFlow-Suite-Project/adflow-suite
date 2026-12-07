@@ -5,7 +5,7 @@
  * localStorage, così un ricaricamento non butta fuori.
  */
 import { ApiErrore } from "../http";
-import type { Consorzio, UtentePubblico } from "../accesso";
+import type { Consorzio, InvitoValido, UtentePubblico } from "../accesso";
 
 export const USA_ESEMPI = import.meta.env.VITE_USA_ESEMPI === "1";
 
@@ -78,4 +78,30 @@ export async function loginEsempio(
 
 export async function logoutEsempio(): Promise<void> {
   localStorage.removeItem(CHIAVE_SESSIONE);
+}
+
+/** Link di attivazione di prova: "prova" vale finché non si usa (ADR-128). */
+const invitiUsati = new Set<string>();
+const INVITO_NON_VALIDO =
+  "Il link non è valido: è scaduto o è già stato usato. Chiedi al consorzio di mandartene uno nuovo.";
+const invitato: InvitoValido = {
+  nome: "Giulia Neri",
+  email: "giulia@ceramicheneri.example",
+};
+
+export async function invitoEsempio(token: string): Promise<InvitoValido> {
+  if (token !== "prova" || invitiUsati.has(token))
+    throw new ApiErrore(409, INVITO_NON_VALIDO);
+  return invitato;
+}
+
+export async function attivaEsempio(
+  token: string,
+  password: string,
+): Promise<InvitoValido> {
+  await invitoEsempio(token);
+  if (password.length < 12)
+    throw new ApiErrore(422, "La password deve avere almeno 12 caratteri.");
+  invitiUsati.add(token);
+  return invitato;
 }

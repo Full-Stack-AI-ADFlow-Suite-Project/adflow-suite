@@ -8,7 +8,14 @@ from sqlalchemy.orm import Session
 
 from .models import AccountSocial, ProfiloBottega
 from .domain import CANALI, POST_A_SETTIMANA
-from .schemas import CanaleCollegato, NuovoArtigiano, ArtigianoCreato, SchedaArtigiano
+from .schemas import (
+    ArtigianoCreato,
+    CanaleCollegato,
+    InvitoMandato,
+    NuovoArtigiano,
+    SchedaArtigiano,
+)
+from app.core.config import leggi_impostazioni
 from app.core.errori import NonTrovato
 from app.moduli.accesso import service as accesso
 from .profilo_schemas import ProfiloPubblico, ProfiloScrittura
@@ -140,17 +147,32 @@ def scheda_artigiano(db: Session, utente_id: int) -> SchedaArtigiano:
         nome=record.nome,
         email=record.email,
         attivo=record.attivo,
+        in_attesa_di_attivazione=accesso.in_attesa_di_attivazione(record),
         profilo=ProfiloPubblico.model_validate(bottega) if bottega else None,
         canali_collegati=canali_collegati(db, bottega.id) if bottega else [],
     )
 
 
 def crea_artigiano(db: Session, dati: NuovoArtigiano) -> ArtigianoCreato:
-    """Creazione da parte del consorzio: non salva né ripropone la password in chiaro."""
-    record, password = accesso.crea_artigiano(db, dati.email, dati.nome)
+    """Creazione da parte del consorzio e invito in coda (R-37, ADR-128).
+
+    Nessuna password esce dal server: all'artigiano arriva per email, dal
+    worker e dopo il salvataggio, il link per sceglierla.
+    """
+    record = accesso.crea_artigiano(db, dati.email, dati.nome)
+    accesso.chiedi_invito(db, record.id, nuovo=False)
     return ArtigianoCreato(
         id=record.id,
         email=record.email,
         nome=record.nome,
-        password_provvisoria=password,
+        invito_valido_ore=leggi_impostazioni().invito_validita_ore,
     )
+
+
+def rimanda_invito(db: Session, utente_id: int) -> InvitoMandato:
+    """Un nuovo link all'artigiano che non ha ancora attivato.
+
+    I link di prima smettono di valere quando l'email nuova è partita.
+    """
+    accesso.chiedi_invito(db, utente_id, nuovo=True)
+    return InvitoMandato(invito_valido_ore=leggi_impostazioni().invito_validita_ore)

@@ -76,6 +76,8 @@ PUBBLICA_CAMPAGNA = "pubblica_campagna"
 RIGENERA_POST = "rigenera_post"
 RIGENERA_IMMAGINE = "rigenera_immagine"
 INVIA_NOTIFICA = "invia_notifica"
+# L'email con il link di attivazione dell'artigiano (ADR-128).
+INVIA_INVITO = "invia_invito"
 
 _NOMI_JOB = {
     GENERA_CAMPAGNA,
@@ -84,6 +86,7 @@ _NOMI_JOB = {
     RIGENERA_POST,
     RIGENERA_IMMAGINE,
     INVIA_NOTIFICA,
+    INVIA_INVITO,
 }
 
 # Job che non devono girare insieme a un altro: stesso lock, uno alla volta.

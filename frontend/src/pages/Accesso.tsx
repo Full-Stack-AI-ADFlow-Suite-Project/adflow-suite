@@ -4,7 +4,9 @@ import stili from "./Accesso.module.css";
  * Accesso: una sola pagina per artigiano, operatore e admin
  * (docs/archivio/pagine/AdFlow-login.html). Un solo messaggio di errore
  * per ogni credenziale sbagliata (CA-02); nessuna registrazione né
- * recupero password: sotto il modulo il contatto del consorzio.
+ * recupero password: sotto il modulo il contatto del consorzio. Dopo
+ * l'attivazione dal link dell'invito (ADR-128) arriva qui con l'email già
+ * scritta e un messaggio di conferma.
  */
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -31,9 +33,17 @@ export function Accesso() {
   const { utente, sessioneScaduta, entra } = useAuth();
   const naviga = useNavigate();
   const posizione = useLocation();
+  // Dopo l'attivazione (ADR-128): il messaggio vale una volta, non a ogni F5.
+  const [daAttivazione] = useState(
+    () =>
+      posizione.state as {
+        attivato?: boolean;
+        email?: string;
+      } | null,
+  );
   const [contatto, setContatto] = useState<Consorzio | null>(null);
   const [email, setEmail] = useState(
-    () => localStorage.getItem("adflow.email") ?? "",
+    () => daAttivazione?.email ?? localStorage.getItem("adflow.email") ?? "",
   );
   const [ricordami, setRicordami] = useState(
     () => localStorage.getItem("adflow.email") !== null,
@@ -41,6 +51,13 @@ export function Accesso() {
   const [password, setPassword] = useState("");
   const [errore, setErrore] = useState("");
   const [inCorso, setInCorso] = useState(false);
+
+  useEffect(() => {
+    if (daAttivazione?.attivato)
+      naviga(posizione.pathname, { replace: true, state: null });
+    // Solo all'apertura: lo stato letto qui sopra non si rilegge.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     consorzio()
@@ -106,6 +123,11 @@ export function Accesso() {
             <Wordmark dimensione={34} />
             <Text className={stili.sottotitolo}>Consorzio artigiani</Text>
           </Stack>
+          {daAttivazione?.attivato && (
+            <Alert color="verde" variant="light" mt="md" role="status">
+              Accesso attivato. Entra con la password che hai appena scelto.
+            </Alert>
+          )}
           {sessioneScaduta && (
             <Alert color="verde" variant="light" mt="md">
               La sessione è scaduta. Entra di nuovo per continuare.

@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { RichiedeRuolo } from "./auth";
 import { paginaIniziale, useAuth } from "./contesto-auth";
 import { Accesso } from "./pages/Accesso";
+import { Attiva } from "./pages/Attiva";
 import { Privacy } from "./pages/Privacy";
 import { Vetrina } from "./pages/Vetrina";
 import { Calendario } from "./pages/Calendario";
@@ -45,6 +46,7 @@ export default function App() {
     <Routes>
       <Route path="/accesso" element={<Accesso />} />
       <Route path="/privacy" element={<Privacy />} />
+      <Route path="/attiva" element={<Attiva />} />
       <Route
         path="/ingresso"
         element={

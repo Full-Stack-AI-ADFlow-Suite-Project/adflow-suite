@@ -122,3 +122,25 @@ def prenota_azione_ai(utente_id: int, ora: datetime) -> None:
             "Servizio momentaneamente non disponibile. Riprova tra poco."
         ),
     )
+
+
+# Le pagine dell'invito (ADR-128) da un indirizzo: verifica del link e scelta
+# della password. Il link firmato non si indovina; il limite toglie solo il
+# rumore (lucchetti, righe nel log di sicurezza) a chi prova a caso.
+INVITO_LIMITE = 30
+INVITO_FINESTRA_SECONDI = 900
+
+
+def prenota_invito(ip: str, ora: datetime) -> None:
+    """Limite per IP su ``/auth/invito`` e ``/auth/attiva``, separato dal login."""
+    prenota(
+        "invito_ip",
+        ip,
+        ora,
+        limite=INVITO_LIMITE,
+        finestra_secondi=INVITO_FINESTRA_SECONDI,
+        messaggio="Troppe richieste. Riprova più tardi.",
+        messaggio_non_disponibile=(
+            "Servizio momentaneamente non disponibile. Riprova tra poco."
+        ),
+    )
