@@ -311,7 +311,7 @@ def test_percorso_con_poche_foto_e_le_immagini_ai(api, entra, lavora, orologio, 
     campagna_id, foto = _bozza(api, QUATTRO_SETTIMANE, foto_per_gruppo=(4,))
     bozza = api("GET", f"/campagne/{campagna_id}").json()
     assert bozza["post_chiesti_per_canale"] == {"facebook": 12, "instagram": 12}
-    assert {"foto_poche", "riempitivi_molti"} <= set(bozza["avvisi"])
+    assert "riempitivi_molti" in bozza["avvisi"]
 
     assert (
         api(

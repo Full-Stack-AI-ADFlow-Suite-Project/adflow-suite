@@ -28,7 +28,7 @@ Le decisioni in vigore che spiegano il prodotto com'è, una frase ciascuna, con 
 | 57, 58 | Canali dichiarati sulla campagna, solo se collegati; frequenza per canale ("3 a settimana" su due canali sono 6 post). |
 | 59, 74 | Foto a gruppi con una descrizione e una data facoltativa, che è un'indicazione per l'AI e non un vincolo. |
 | 28 | Al caricamento si controllano formato, peso e lato corto; la qualità la giudica l'AI e la foto non idonea resta fuori, con il motivo. |
-| 70, 73 | Avvisi all'artigiano prima dell'invio, calcolati dal server e senza blocco: può aggiungere foto prima di una respinta. |
+| 70, 73, 129 | Avvisi all'artigiano prima dell'invio, calcolati dal server e senza blocco: può aggiungere foto prima di una respinta. Dall'ADR-129 sulle immagini AI un solo avviso, informativo, quando sono almeno metà dei post. |
 | 81 | La frequenza è un impegno: escono sempre i post scelti, anche con poche foto. La presenza costante è lo scopo del prodotto. |
 
 ## Generazione
@@ -39,6 +39,8 @@ Le decisioni in vigore che spiegano il prodotto com'è, una frase ciascuna, con 
 | 69, 91 | Una scheda per canale e un validatore a due livelli: il blocco ferma ciò che non può uscire, l'avviso lascia lo stile all'operatore. |
 | 14, 98 | Errori dell'AI con un tipo: temporanei ritentati 3 volte, configurazione subito ferma, una foto o un testo rifiutati non fermano la campagna. L'operatore sa se riprovare serve. |
 | 114 | Nell'MVP le foto che mancano diventano immagini AI quadrate, le stesse sui due canali; il codice preseleziona le foto migliori per punteggio. |
+| 129 | Una barra mostra l'avanzamento della generazione, con ogni lavoro pesato per il tempo che richiede (un'immagine AI quanto venti testi). Chi aspetta vede quanto manca. |
+| 129 | I testi dei post (prompt v5) prendono dalla descrizione della foto uno o due particolari e li raccontano come l'artigiano, fedeli alla descrizione del gruppo: un post, non una didascalia. |
 
 ## Revisione e pubblicazione
 | ID | Decisione · perché |

@@ -57,7 +57,7 @@ Nulla si cancella: versioni, piani, decisioni ed errori restano. La versione cor
 | campagne | `POST /campagne/{id}/richiesta/foto` · `POST /campagne/{id}/richiesta/invia` | artigiano |
 | campagne | `GET /foto/{id}/file` · `GET /archivio-foto` | proprietario, operatore |
 | campagne | `GET /foto/{id}/pubblica?canale=&firma=` (indirizzo firmato per Instagram, HMAC da `LOGIN_LIMITE_SEGRETO`) | senza sessione |
-| contenuti | `GET /campagne/{id}/calendario` · `GET /calendario?dal=` | proprietario, operatore |
+| contenuti | `GET /campagne/{id}/calendario` · `GET /calendario?dal=` · `GET /campagne/{id}/avanzamento` (generazione pesata, ADR-129) | proprietario, operatore |
 | contenuti | `GET /storico-ai` · `/storico-ai/numeri` · `/storico-ai/{id}` · `POST /storico-ai/{id}/voto` | operatore |
 | revisione | `GET /da-approvare` · `GET /artigiani` · `GET /campagne/{id}/post` · `POST /campagne/{id}/approva` · `/respingi` · `/sospendi` · `/riattiva` · `/annulla` | operatore |
 | revisione | `POST /post/{id}/modifica` · `/rigenera` · `/rigenera-immagine` · `GET /post/{id}/foto-possibili` · `POST /post/{id}/cambia-foto` · `/sposta` · `/annulla` · `/riprogramma` | operatore |
@@ -88,7 +88,7 @@ Un modulo legge i dati di un altro solo con le funzioni del `service.py` di quel
 | accesso | `utente_corrente`, `richiede_ruolo` (l'admin passa dove passa l'operatore), `crea_utente`, `cambia_password`, `crea_artigiano`, `chiedi_invito`, `in_attesa_di_attivazione`, `utente`, `operatori`, `artigiani` |
 | notifiche | `crea` |
 | artigiani | `profilo_di`, `profilo`, `canali_collegati`, `post_a_settimana` |
-| campagne | `campagna`, `campagna_bloccata`, `foto_della_campagna`, `campagne_in_stato`, `campagne_di`, `gruppi_della_campagna`, `cambia_stato`, `registra_decisione`, `ultima_nota`, `togli_canale`, `aggiorna_foto`, `aggiungi_foto`, `post_chiesti` (la formula di R-05, solo qui), `campagna_per_calendario`, `decisioni_canali_tolti`, `foto_di_archivio`, `segna_pubblicata`, `foto_per_id`, `sistema_foto`, `foto_sistemata`, `url_foto_pubblica`, `richiesta_di` |
+| campagne | `campagna`, `campagna_bloccata`, `foto_della_campagna`, `campagne_in_stato`, `campagne_di`, `gruppi_della_campagna`, `cambia_stato`, `registra_decisione`, `ultima_nota`, `togli_canale`, `aggiorna_foto`, `aggiungi_foto`, `post_chiesti` (la formula di R-05, solo qui), `campagna_per_calendario`, `campagna_leggibile` (proprietario o operatore, in ogni stato), `decisioni_canali_tolti`, `foto_di_archivio`, `segna_pubblicata`, `foto_per_id`, `sistema_foto`, `foto_sistemata`, `url_foto_pubblica`, `richiesta_di` |
 | contenuti | `post_della_campagna`, `ha_blocchi`, `approva_post`, `piano_corrente`, `uscite_della_campagna`, `ultimo_errore`, `costo_ai_della_campagna`, `scarta_post_*`, `scadi_post`, `annulla_post`, `accendi_intervento`, `puo_rigenerare`, `ferma_generazione`, `interventi_ammessi`, `modifica_post`, `riprogramma_post`, `sposta_post`, `annulla_un_post`, `foto_possibili`, `cambia_foto`, `post_dovuti`, `post_per_id`, `segna_esito`, `tutti_chiusi` |
 | revisione | `scadenze` (per il tick). È revisione a scrivere le righe `approvazione`, anche quelle delle versioni nate dopo l'approvazione: contenuti non conosce quella tabella |
 | pubblicazione | `pubblica_dovuti` e le sue fasi: `prepara_tentativi`, `avvia_chiamata`, `chiama_social`, `registra_esito`, `chiudi_campagne`; per le dimostrazioni `campagne_da_pubblicare_subito`, `post_da_pubblicare_subito`, `prepara_tentativi_subito`, `ultimo_tentativo` |

@@ -7,6 +7,7 @@ I documenti scritti per il consorzio, non per chi sviluppa: descrivono il prodot
 | [`proposta-tecnica.md`](proposta-tecnica.md) | La proposta per il consorzio: analisi dei requisiti, architettura e piano con costi e tempi | Versione 1.0 del 30/10/2026, da rivedere: date, ore e costi sono quelli di allora |
 | [`pitch.md`](pitch.md) | La scaletta della presentazione dell'MVP del 6/11/2026, con le prove cronometrate | Storico: le slide sono in `../archivio/pagine/AdFlow-pitch.html` |
 | [`studio-economico.md`](studio-economico.md) | La valutazione economica per decidere se portare il software in produzione: costi, prezzo, rientro, rischi | Del 7/11/2026, sul codice di allora |
+| [`costi-per-la-demo.md`](costi-per-la-demo.md) | Che cosa dire in demo su costi di esercizio e abbonamento, con i numeri per le domande | Del 7/12/2026; provvisorio fino allo studio sui costi reali in produzione |
 
 La proposta tecnica e il pitch sono rimasti com'erano prima del riordino (ADR-127); nel pitch sono stati corretti solo i link, perché funzionino dal nuovo posto. I percorsi scritti nel testo sono quelli di allora. Per ritrovarli:
 - `docs/agenti/spec.md` oggi è `docs/prodotto.md`;

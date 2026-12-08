@@ -1,4 +1,4 @@
-"""Matrice dei permessi di tutte le 60 operazioni dell'API.
+"""Matrice dei permessi di tutte le 61 operazioni dell'API.
 
 L'esito atteso di ogni cella viene da costituzione §3 («Permessi controllati
 sul server a ogni richiesta: 401 senza sessione, 403 ruolo, 404 per risorse di
@@ -27,7 +27,8 @@ Scelte delle righe, da docs/prodotto.md:
   cancellazione del cookie): ammesso per tutti.
 - Elenchi senza id (`GET /campagne`, `GET /archivio-foto`, `GET /calendario`):
   ogni ruolo ammesso vede il suo (artigiano) o tutto (operatore, admin).
-- `GET /campagne/{id}`, `GET /campagne/{id}/calendario`, `GET /foto/{id}/file`:
+- `GET /campagne/{id}`, `GET /campagne/{id}/calendario`,
+  `GET /campagne/{id}/avanzamento`, `GET /foto/{id}/file`:
   il proprietario e l'operatore (R-45: «lo leggono il proprietario e
   l'operatore»; l'operatore vede foto e calendari in Vedi campagna e archivio).
 - Le rotte congelate `/api/archivio…` (D-06): l'atteso è quello del codice
@@ -103,6 +104,7 @@ MATRICE: dict[tuple[str, str], dict[str, str]] = {
     ("get", "/api/campagne/{id}"): _proprietario_e_operatore(),
     ("patch", "/api/campagne/{id}"): _artigiano_risorsa(),
     ("get", "/api/campagne/{id}/calendario"): _proprietario_e_operatore(),
+    ("get", "/api/campagne/{id}/avanzamento"): _proprietario_e_operatore(),
     ("post", "/api/campagne/{id}/gruppi"): _artigiano_risorsa(),
     ("put", "/api/campagne/{id}/gruppi/{gruppo_id}"): _artigiano_risorsa(),
     ("delete", "/api/campagne/{id}/gruppi/{gruppo_id}"): _artigiano_risorsa(),
@@ -158,4 +160,4 @@ MATRICE: dict[tuple[str, str], dict[str, str]] = {
     ("post", "/api/storico-ai/{id}/voto"): _operatore(),
 }
 
-assert len(MATRICE) == 60, f"la matrice deve avere 60 operazioni, ne ha {len(MATRICE)}"
+assert len(MATRICE) == 61, f"la matrice deve avere 61 operazioni, ne ha {len(MATRICE)}"

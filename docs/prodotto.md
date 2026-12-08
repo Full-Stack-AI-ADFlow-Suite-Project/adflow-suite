@@ -49,7 +49,7 @@ AdFlow prepara e pubblica le campagne social degli artigiani di un consorzio. L'
 | R-21 | Scheda per canale: avviso oltre Facebook **500** caratteri e **3** hashtag, Instagram **600** e **5**; blocco oltre Facebook **5000** e **30**, Instagram **2200** e **30**. Un post = **1** foto; foto da **4:5** a **1,91:1**, immagini AI **1:1**. |
 | R-22 | Canali della campagna: almeno uno, solo con account `collegato` (422 in bozza, 409 all'invio). Frequenza per canale. |
 | R-24 | Generazione a tappe salvate; Riprova non rifà ciò che è salvato. |
-| R-25 | Avvisi che non bloccano: `foto_poche`, `riempitivi_molti` (più di **1** post scoperto ogni **2** foto), `frequenza_alta` (post/settimana × **4** oltre la fascia di foto al mese del profilo), `campagne_sovrapposte`. |
+| R-25 | Avvisi che non bloccano: `riempitivi_molti` (almeno **metà** dei post di un canale avrà un'immagine AI: si dice la percentuale e quante immagini su quanti post, ADR-129), `frequenza_alta` (post/settimana × **4** oltre la fascia di foto al mese del profilo), `campagne_sovrapposte`. |
 | R-26 | La frequenza è un impegno: escono i post chiesti, non meno. Prezzo e fatturazione fuori MVP. |
 | R-27 | Congelato come rimpiazzo nel piano. Archivio della bottega: le foto idonee delle campagne chiuse e dei gruppi senza campagna, meno quelle segnate in una respinta; una foto già uscita su un canale torna lì dopo **90** giorni. Dall'ADR-119 si propone in Cambia immagine. |
 | R-28 | I post scoperti hanno un'immagine AI quadrata **1:1** (foto `creata_ai`), la stessa per l'uscita sui due canali; nessun tetto. |

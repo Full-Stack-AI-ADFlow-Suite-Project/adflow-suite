@@ -7,7 +7,7 @@ Verifica i criteri di accettazione:
 - CA-11: bozza esistente per lo stesso artigiano -> 409
 - CA-12: periodo sovrapposto a una campagna attiva/in corso -> creazione, modifica e invio ammessi (ADR-119)
 - CA-48: canali non collegati alla creazione bozza -> 422
-- CA-54: dettaglio bozza con avvisi informativi (foto_poche, riempitivi_molti, frequenza_alta)
+- CA-54: dettaglio bozza con avvisi informativi (riempitivi_molti, frequenza_alta)
 - Elenco con due stati insieme (filtro ripetibile ?stato=) e bottega/citta per l'operatore
 - Ruoli e permessi: POST riservato ad artigiano (403 ad altri ruoli).
 """
@@ -288,7 +288,7 @@ def test_creazione_con_canale_sconosciuto_da_422(
 def test_ca54_dettaglio_calcolo_post_chiesti_e_avvisi(
     client: TestClient, utente_di_prova, db: Session
 ):
-    """CA-54: Calcolo post_chiesti_per_canale e avvisi informativi (foto_poche, riempitivi_molti, frequenza_alta)."""
+    """CA-54: Calcolo post_chiesti_per_canale e avvisi informativi (riempitivi_molti, frequenza_alta)."""
     u = utente_di_prova("artigiano")
     # Profilo con policy foto 'meno_5' e frequenza 'f3_4' (3 post/settimana)
     p = profilo(
@@ -318,25 +318,25 @@ def test_ca54_dettaglio_calcolo_post_chiesti_e_avvisi(
     dati = risposta_vuota.json()
 
     assert dati["post_chiesti_per_canale"] == {"instagram": 6}
-    # Avvisi: foto caricate (0) < 6 -> foto_poche
-    # foto caricate (0) -> riempitivi_molti (mancano 6)
+    # Avvisi: 0 foto su 6 post -> tutti con immagine AI -> riempitivi_molti
     # frequenza f3_4 (3 post/sett) * 4 = 12 > 4 (limite meno_5) -> frequenza_alta
     avvisi = dati["avvisi"]
-    assert "foto_poche" in avvisi
     assert "riempitivi_molti" in avvisi
     assert "frequenza_alta" in avvisi
+    assert "foto_poche" not in avvisi
 
-    # Aggiungiamo un gruppo con 4 foto caricate:
-    # post chiesti = 6, foto = 4 -> foto_poche resta (4 < 6)
-    # mancanti = 2; 2 non supera 4 / 2 = 2 -> riempitivi_molti si spegne
+    # 3 foto su 6 post: metà con immagine AI -> l'avviso resta (soglia del 50%)
     g = gruppo(db, campagna=c, origine="caricate")
-    for _ in range(4):
+    for _ in range(3):
         foto(db, gruppo=g)
+    avvisi_3 = client.get(f"/api/campagne/{c.id}").json()["avvisi"]
+    assert "riempitivi_molti" in avvisi_3
 
+    # 4 foto su 6 post: 2 immagini AI, sotto la metà -> l'avviso si spegne
+    foto(db, gruppo=g)
     risposta_4foto = client.get(f"/api/campagne/{c.id}")
     assert risposta_4foto.status_code == 200
     avvisi_4 = risposta_4foto.json()["avvisi"]
-    assert "foto_poche" in avvisi_4
     assert "riempitivi_molti" not in avvisi_4
     assert "frequenza_alta" in avvisi_4
 

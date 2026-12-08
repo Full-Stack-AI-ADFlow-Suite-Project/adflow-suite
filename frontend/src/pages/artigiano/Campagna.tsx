@@ -151,6 +151,7 @@ export function Campagna() {
           campagna={vista.campagna}
           onNuovaCampagna={nuovaCampagna}
           onRisposta={() => void elenco().then(setLista)}
+          onAggiornata={() => void carica(vista.campagna.id)}
         />
       )}
       {vista !== null && vista.tipo !== "bozza" && (

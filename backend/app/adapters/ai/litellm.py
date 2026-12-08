@@ -594,11 +594,11 @@ class AILiteLLM(AIAdapter):
             "testo",
             self._modello_testo,
             [
-                {"role": "system", "content": _prompt("post_v4")},
+                {"role": "system", "content": _prompt("post_v5")},
                 {"role": "user", "content": _json(richiesta)},
             ],
             RispostaPost,
-            versione_prompt="post_v4",
+            versione_prompt="post_v5",
         )
         hashtag = [uno.strip().lstrip("#").strip() for uno in risposta.hashtag]
         return PostScritto(
@@ -606,7 +606,7 @@ class AILiteLLM(AIAdapter):
             hashtag=[uno for uno in hashtag if uno],
             provider=PROVIDER,
             modello=self._modello_testo,
-            versione_prompt="post_v4",
+            versione_prompt="post_v5",
         )
 
     def genera_immagine(self, prompt: str) -> ImmagineAI:

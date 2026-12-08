@@ -1,6 +1,7 @@
 """Risposta pubblica del calendario: contenuti approvati, senza note interne."""
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -181,3 +182,20 @@ class VotoAI(BaseModel):  # POST /storico-ai/{id}/voto
         if valore is not None:
             verifica_testi(valore)
         return valore
+
+
+class AvanzamentoGenerazione(BaseModel):
+    """Quanto manca alla fine della generazione (GET /campagne/{id}/avanzamento).
+
+    ``percentuale`` pesa ogni lavoro per il tempo che richiede; ``stimato`` è
+    vero prima del piano, quando post e immagini sono una stima.
+    """
+
+    stato: str
+    tappa: Literal["analisi", "piano", "post", "fine"]
+    percentuale: int
+    post_scritti: int
+    post_totali: int
+    immagini_create: int
+    immagini_totali: int
+    stimato: bool
