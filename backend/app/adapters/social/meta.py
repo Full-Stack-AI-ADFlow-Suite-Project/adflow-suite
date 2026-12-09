@@ -72,6 +72,12 @@ class SocialMeta(SocialAdapter):
         # Ripiego D1: senza META_INSTAGRAM_ID il canale Instagram resta simulato
         self._finto = SocialFinto()
 
+    def canali_reali(self) -> frozenset[str]:
+        """Facebook sempre (pagina e token ci sono); Instagram con il suo id."""
+        if self._instagram_id:
+            return frozenset({"facebook", "instagram"})
+        return frozenset({"facebook"})
+
     def pubblica(
         self,
         canale: str,

@@ -42,6 +42,8 @@ export function rimandaInvito(id: number): Promise<InvitoMandato> {
 export interface CanaleCollegato {
   canale: string;
   collegato: boolean;
+  /** Il backend ha le chiavi Meta di questo canale: i post escono davvero. */
+  pubblicazione_reale: boolean;
 }
 
 /** GET /artigiani/{id}: account e profilo in sola lettura (SchedaArtigiano, R-38). */

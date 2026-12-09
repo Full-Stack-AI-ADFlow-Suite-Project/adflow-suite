@@ -6,6 +6,7 @@ import pytest
 from app.adapters.social import (
     SocialFinto,
     SocialMeta,
+    canali_reali,
     imposta_social,
     ottieni_social,
 )
@@ -240,6 +241,27 @@ def test_ottieni_social_con_provider_meta(monkeypatch):
     imposta_social(None)
     try:
         assert isinstance(ottieni_social(), SocialMeta)
+    finally:
+        imposta_social(None)
+
+
+def test_canali_reali_seguono_le_chiavi_lette():
+    """Facebook con pagina e token; Instagram solo con il suo id; il finto nessuno."""
+    nessuna_rete = lambda request: httpx.Response(500)  # noqa: E731
+    assert _meta(nessuna_rete).canali_reali() == {"facebook", "instagram"}
+    assert _meta(nessuna_rete, instagram_id="").canali_reali() == {"facebook"}
+    assert SocialFinto().canali_reali() == frozenset()
+
+
+def test_canali_reali_senza_chiavi_non_rompe(monkeypatch):
+    """SOCIAL_PROVIDER=meta senza pagina o token: nessun canale reale, nessun 500."""
+    impostazioni = leggi_impostazioni()
+    monkeypatch.setattr(impostazioni, "social_provider", "meta")
+    monkeypatch.setattr(impostazioni, "meta_pagina_id", "")
+    monkeypatch.setattr(impostazioni, "meta_token_pagina", "")
+    imposta_social(None)
+    try:
+        assert canali_reali() == frozenset()
     finally:
         imposta_social(None)
 

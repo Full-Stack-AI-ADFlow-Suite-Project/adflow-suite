@@ -31,6 +31,14 @@ class SocialAdapter(ABC):
     ``SocialFinto``, che restituisce risultati prevedibili senza rete.
     """
 
+    def canali_reali(self) -> frozenset[str]:
+        """I canali su cui ``pubblica()`` fa uscire davvero i post.
+
+        Dipende solo dalla configurazione letta all'avvio, senza chiamate di
+        rete: per l'adattatore finto nessuno.
+        """
+        return frozenset()
+
     @abstractmethod
     def pubblica(
         self,

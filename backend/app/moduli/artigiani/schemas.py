@@ -10,6 +10,9 @@ from .profilo_schemas import ProfiloPubblico
 class CanaleCollegato(BaseModel):
     canale: str
     collegato: bool
+    # Il backend ha le chiavi Meta di questo canale (da .env): i post escono
+    # davvero sulla pagina di prova. Senza, la pubblicazione è simulata.
+    pubblicazione_reale: bool
 
 
 class NuovoArtigiano(BaseModel):

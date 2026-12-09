@@ -91,8 +91,8 @@ def test_ca79_crea_invito_attivazione_login_profilo_e_account_come_seed(
     assert client.get("/api/profilo").status_code == 404
     assert client.put("/api/profilo", json=DATI).status_code == 200
     assert client.get("/api/canali").json() == [
-        {"canale": "facebook", "collegato": True},
-        {"canale": "instagram", "collegato": True},
+        {"canale": "facebook", "collegato": True, "pubblicazione_reale": False},
+        {"canale": "instagram", "collegato": True, "pubblicazione_reale": False},
     ]
     assert (
         client.put(

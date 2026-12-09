@@ -40,6 +40,7 @@ import {
 } from "../../../api/artigiani";
 import { Passo7 } from "./passo7";
 import { ScegliAbbonamento } from "./ScegliAbbonamento";
+import { StatoAccountSocial } from "./StatoAccountSocial";
 
 const DESCRIZIONI_PASSI = [
   "Presenta la tua bottega: useremo questi dati nel profilo e nelle campagne.",
@@ -422,9 +423,10 @@ export function Profilo() {
                       </Group>
                     </Checkbox.Group>
                     <Text c="dimmed" size="xs">
-                      Sono le preferenze per le campagne. Il collegamento degli
-                      account è gestito dal consorzio.
+                      Sono le preferenze per le campagne: ogni campagna parte
+                      con questi social già scelti.
                     </Text>
+                    <StatoAccountSocial />
                     <ScegliAbbonamento
                       value={dati.frequenza || null}
                       error={errori.frequenza}

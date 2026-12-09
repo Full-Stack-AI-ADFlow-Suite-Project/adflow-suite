@@ -35,6 +35,18 @@ def ottieni_social() -> SocialAdapter:
     return _istanza_social
 
 
+def canali_reali() -> frozenset[str]:
+    """I canali su cui l'adattatore configurato pubblica davvero.
+
+    Con ``SOCIAL_PROVIDER=meta`` ma senza pagina o token l'adattatore non si
+    crea: nessun canale è reale, e l'errore resta alla pubblicazione.
+    """
+    try:
+        return ottieni_social().canali_reali()
+    except ValueError:
+        return frozenset()
+
+
 def imposta_social(adattatore: Optional[SocialAdapter]) -> None:
     """Imposta o resetta l'adattatore social globale."""
     global _istanza_social
@@ -61,6 +73,7 @@ __all__ = [
     "SocialAdapter",
     "SocialFinto",
     "SocialMeta",
+    "canali_reali",
     "ottieni_social",
     "imposta_social",
     "usa_social",

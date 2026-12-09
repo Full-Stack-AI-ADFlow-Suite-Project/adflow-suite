@@ -15,6 +15,7 @@ from .schemas import (
     NuovoArtigiano,
     SchedaArtigiano,
 )
+from app.adapters.social import canali_reali
 from app.core.config import leggi_impostazioni
 from app.core.errori import NonTrovato
 from app.moduli.accesso import service as accesso
@@ -22,11 +23,20 @@ from .profilo_schemas import ProfiloPubblico, ProfiloScrittura
 
 
 def stato_canali(db: Session, utente_id: int) -> list[CanaleCollegato]:
-    """Stato di ogni canale MVP del solo utente autenticato (R-22)."""
+    """Stato di ogni canale MVP del solo utente autenticato (R-22).
+
+    ``pubblicazione_reale`` dice se l'adattatore social ha le chiavi del
+    canale lette da ``.env``; non dice nulla dell'account dell'artigiano.
+    """
     profilo = profilo_di(db, utente_id)
     collegati = set(canali_collegati(db, profilo.id)) if profilo else set()
+    reali = canali_reali()
     return [
-        CanaleCollegato(canale=canale, collegato=canale in collegati)
+        CanaleCollegato(
+            canale=canale,
+            collegato=canale in collegati,
+            pubblicazione_reale=canale in reali,
+        )
         for canale in CANALI
     ]
 

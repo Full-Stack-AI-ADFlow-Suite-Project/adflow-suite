@@ -60,8 +60,8 @@ def test_ca06_crea_legge_e_modifica_senza_duplicare(db, client, utente_di_prova)
         == 1
     )
     assert client.get("/api/canali").json() == [
-        {"canale": "facebook", "collegato": True},
-        {"canale": "instagram", "collegato": True},
+        {"canale": "facebook", "collegato": True, "pubblicazione_reale": False},
+        {"canale": "instagram", "collegato": True, "pubblicazione_reale": False},
     ]
 
 

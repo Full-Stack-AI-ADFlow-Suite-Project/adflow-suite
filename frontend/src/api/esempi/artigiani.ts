@@ -13,8 +13,8 @@ import { sessioneEsempio, USA_ESEMPI } from "./accesso";
 export { USA_ESEMPI } from "./accesso";
 
 export const canaliEsempio: CanaleCollegato[] = [
-  { canale: "facebook", collegato: true },
-  { canale: "instagram", collegato: true },
+  { canale: "facebook", collegato: true, pubblicazione_reale: true },
+  { canale: "instagram", collegato: true, pubblicazione_reale: false },
 ];
 
 export const profiloEsempio: ProfiloBottega = {
