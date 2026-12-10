@@ -59,13 +59,13 @@ Una voce per giorno di lavoro, dalla più vecchia alla più recente, con:
   - **PR #205**: la presentazione della demo, versione zero, con il suo generatore, in [`cliente/presentazione-demo.pptx`](cliente/presentazione-demo.pptx) e [`cliente/presentazione-demo/`](cliente/presentazione-demo/LEGGIMI.md); il questionario per l'artigiano in [`cliente/questionario-artigiano.pdf`](cliente/questionario-artigiano.pdf);
   - **PR #206**: il costo delle immagini AI è token × prezzo, con i prezzi di OpenRouter. La decisione diventa l'ADR-130, perché il 128 e il 129 sono già usati qui.
 - Modelli in `backend/.env.example`: Claude Sonnet 5.5 per visione e testo, Nano Banana 2.1 per le immagini, entrambi via OpenRouter, con il listino del 10/12/2026. Il modello delle immagini scritto l'8/12 aveva `openai/` ripetuto due volte.
+- Chiuse senza unirle le PR #205 e #206, con un commento che rimanda qui: il loro lavoro è già in `demo-fix`.
 
 **Prove**
 - Backend, dopo l'unione: `uv run alembic upgrade head`, `uv run pytest` (4114 passati, 44 saltati, 1 xfail) e `uv run black --check .` senza errori.
 - Frontend: `npm run lint` e `npm run build` senza errori.
 
 **Aperto**
-- Le PR #205 e #206 sono ancora aperte: si chiudono quando `demo-fix` entra in `main`, perché il loro lavoro è già qui.
 - Ognuno aggiorna il proprio `backend/.env`: modelli, i tre prezzi nuovi delle immagini (`AI_PREZZO_IMMAGINE_*_MILIONE`) e le variabili dell'invito. `prepara.py` copia `.env.example` solo se `.env` manca.
 - Una generazione vera con Nano Banana 2.1 via OpenRouter: controllare nello Storico AI i token e il costo di un'immagine (atteso circa 0,034–0,042 $).
 - Ricontrollare i prezzi sulla pagina di OpenRouter: da questo ambiente non era raggiungibile.
