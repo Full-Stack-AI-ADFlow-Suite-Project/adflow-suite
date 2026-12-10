@@ -61,6 +61,7 @@ Una voce per giorno di lavoro, dalla più vecchia alla più recente, con:
 - Modelli in `backend/.env.example`: Claude Sonnet 5.5 per visione e testo, Nano Banana 2.1 per le immagini, entrambi via OpenRouter, con il listino del 10/12/2026. Il modello delle immagini scritto l'8/12 aveva `openai/` ripetuto due volte.
 
 **Prove**
+- Backend, dopo l'unione: `uv run alembic upgrade head`, `uv run pytest` (4114 passati, 44 saltati, 1 xfail) e `uv run black --check .` senza errori.
 - Frontend: `npm run lint` e `npm run build` senza errori.
 
 **Aperto**
