@@ -9,10 +9,10 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 - Invita il nuovo artigiano per email con un link di attivazione.
 - Rinomina allinea.py in prepara.py, che crea i database e installa Mailpit.
 - Crea un database da demo con admin e operatore pronti.
+- Barra di avanzamento della generazione, un solo avviso sulle immagini AI e prompt dei post v5.
 - Calcola il costo delle immagini AI a token, con i prezzi di OpenRouter.
 
 ### Correzioni
-- Correggi i rilievi della revisione esterna del riordino (ADR-127).
 - Fissa opentelemetry-api alla 1.45.1.
 
 ### Documentazione
@@ -23,9 +23,8 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 - Aggiungi il questionario per l'artigiano in docs/cliente.
 
 ### Manutenzione
-- Archivia test_perimetro_mvp e rifinisci il riordino (ADR-127).
-- Togli da .env.example la variabile dell'orologio di prova (ADR-126).
 - Togli l'ultimo ID di task da .env.example (ADR-127).
+- Aggiorna backend/.env.example.
 
 ## 0.2.0 · 4 dicembre 2026 · Riordino
 
