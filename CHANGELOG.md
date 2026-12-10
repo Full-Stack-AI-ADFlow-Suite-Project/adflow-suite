@@ -23,6 +23,7 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 - Aggiungi il questionario per l'artigiano in docs/cliente.
 - Aggiungi il registro di demo-fix.
 - Segna nel registro di demo-fix l'esito dei test del 10/12.
+- Segna nel registro di demo-fix la chiusura delle PR #205 e #206.
 
 ### Manutenzione
 - Togli l'ultimo ID di task da .env.example (ADR-127).
