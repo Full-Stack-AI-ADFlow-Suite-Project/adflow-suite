@@ -39,6 +39,7 @@ Le decisioni in vigore che spiegano il prodotto com'è, una frase ciascuna, con 
 | 69, 91 | Una scheda per canale e un validatore a due livelli: il blocco ferma ciò che non può uscire, l'avviso lascia lo stile all'operatore. |
 | 14, 98 | Errori dell'AI con un tipo: temporanei ritentati 3 volte, configurazione subito ferma, una foto o un testo rifiutati non fermano la campagna. L'operatore sa se riprovare serve. |
 | 114 | Nell'MVP le foto che mancano diventano immagini AI quadrate, le stesse sui due canali; il codice preseleziona le foto migliori per punteggio. |
+| 128 | Il costo di un'immagine AI è token × prezzo, con tre prezzi del modello delle immagini (ingresso, uscita testo, uscita immagine), come lo fa pagare OpenRouter; se la risposta non separa i token d'uscita, valgono tutti al prezzo dell'immagine. Il costo segue l'uso vero, e non risulta mai più basso del vero. |
 
 ## Revisione e pubblicazione
 | ID | Decisione · perché |

@@ -87,7 +87,7 @@ Trovati durante la simulazione di accettazione e la corsia rapida, e non corrett
 | `cambia_foto` con «Riscrivi anche il testo» scrive l'intervento sul post senza bloccarlo | T5-122 |
 | I 500 non gestiti escono senza le intestazioni di sicurezza | T5-134 |
 | Dipendenze vulnerabili: `filelock` (la correzione richiede `litellm` 4.x) e `black` (solo sviluppo) | T5-133 |
-| Il costo delle immagini AI nello storico è il prezzo di listino, non quello reale del provider | T5-131 |
+| Il costo delle immagini AI nello storico è token × listino dal 10/12/2026 (ADR-128), ma resta una stima: i prezzi sono quelli scritti in `backend/.env`, non l'importo che il provider addebita, e via OpenRouter i token d'uscita non sono separati, quindi valgono tutti al prezzo dell'immagine | T5-131 |
 | Con 1 foto e 3 post il piano ha dato l'immagine AI a tutti e tre: da capire se è un difetto | T5-131 |
 | Il contrasto è stato misurato su porte diverse dalla 8000: `npm run test:e2e` va rilanciato dove è libera | T5-136 |
 | Le foto della demo non sono nel repository e non ne sono scritti autore e posto; la cartella usata contiene un mosaico con attori riconoscibili, da togliere o tenere con una scelta esplicita | T5-132 |
