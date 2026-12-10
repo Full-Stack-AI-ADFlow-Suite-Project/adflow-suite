@@ -1,0 +1,71 @@
+# Registro di demo-fix
+
+Il registro del lavoro sul branch `demo-fix`, dal 7 al 15 dicembre 2026: le ultime modifiche per la presentazione. Se alla fine tutto funziona, `demo-fix` entra in `main` con una sola PR, e questo registro ne è il riassunto.
+
+## Come si scrive
+
+Una voce per giorno di lavoro, dalla più vecchia alla più recente, con:
+- **Fatto**: che cosa è cambiato e perché, con il commit o la decisione (ADR) quando c'è;
+- **Prove**: che cosa è stato provato e com'è andata (test, lint, prova a mano, demo);
+- **Aperto**: ciò che resta da fare o da verificare. Quando si chiude, si scrive nella voce del giorno in cui si chiude.
+
+```
+## GG/12
+
+**Fatto**
+- …
+
+**Prove**
+- …
+
+**Aperto**
+- …
+```
+
+## Prima della PR
+
+- [ ] `demo-fix` aggiornato con `main` (`git merge origin/main`), se nel frattempo è cambiato
+- [ ] Da `backend/`: `uv run alembic upgrade head`, `uv run pytest`, `uv run black --check .`
+- [ ] Da `frontend/`: `npm run lint`, `npm run build`
+- [ ] Dalla radice: `uv run python scripts/aggiorna_changelog.py`, e commit del risultato
+- [ ] Ogni decisione nuova nel registro `docs/sdd/ADR.md` e in `docs/decisioni.md`, con un numero non ancora usato
+- [ ] La sezione Aperto dell'ultima voce vuota, o con ciò che resta portato nella [roadmap](roadmap.md)
+- [ ] Nella descrizione della PR: che cosa cambia in `core/`, `alembic/`, `requirements*.txt` e nei `domain.py`
+
+---
+
+## 7/12
+
+**Fatto**
+- L'operatore crea l'artigiano con email e nome e non vede nessuna password: all'artigiano arriva per email un link di attivazione, firmato, valido 72 ore e una volta sola (ADR-128, supera l'ADR-103; R-37 riscritta, criteri CA-117…CA-121). L'adattatore SMTP accetta cifratura e credenziali; nuovo comando `prova-email`. Cambiano `core/config.py`, `core/coda.py` e `core/limite_login.py`; nessuna migrazione.
+- `allinea.py` diventa `prepara.py`: crea i database se mancano e installa Mailpit. `avvia.py` avvia Mailpit quando la posta è locale.
+- `backend/scripts/nuovo_database.py NOME` crea un database da demo con admin e operatore pronti.
+- Documenti: il ciclo `docs/sdd/002-invito-artigiano/`, raccontato come storia e con la revisione indipendente, e il copione della demo [`guida-demo-invito.md`](guida-demo-invito.md).
+
+## 8/12
+
+**Fatto**
+- Tre ritocchi nati provando la demo (ADR-129):
+  - un solo avviso sulle immagini AI al passo 12 (R-25);
+  - una barra di avanzamento della generazione, nella pagina Campagna dell'artigiano e in Vedi campagna;
+  - il prompt dei post v5, con testi meno simili a una didascalia.
+- [`cliente/costi-per-la-demo.md`](cliente/costi-per-la-demo.md): che cosa dire in demo su costi e abbonamento.
+- `backend/.env.example` aggiornato.
+
+## 10/12
+
+**Fatto**
+- Uniti in `demo-fix` i due lavori aperti nelle PR #205 e #206, con i conflitti risolti tenendo le due parti:
+  - **PR #205**: la presentazione della demo, versione zero, con il suo generatore, in [`cliente/presentazione-demo.pptx`](cliente/presentazione-demo.pptx) e [`cliente/presentazione-demo/`](cliente/presentazione-demo/LEGGIMI.md); il questionario per l'artigiano in [`cliente/questionario-artigiano.pdf`](cliente/questionario-artigiano.pdf);
+  - **PR #206**: il costo delle immagini AI è token × prezzo, con i prezzi di OpenRouter. La decisione diventa l'ADR-130, perché il 128 e il 129 sono già usati qui.
+- Modelli in `backend/.env.example`: Claude Sonnet 5.5 per visione e testo, Nano Banana 2.1 per le immagini, entrambi via OpenRouter, con il listino del 10/12/2026. Il modello delle immagini scritto l'8/12 aveva `openai/` ripetuto due volte.
+
+**Prove**
+- Frontend: `npm run lint` e `npm run build` senza errori.
+
+**Aperto**
+- Le PR #205 e #206 sono ancora aperte: si chiudono quando `demo-fix` entra in `main`, perché il loro lavoro è già qui.
+- Ognuno aggiorna il proprio `backend/.env`: modelli, i tre prezzi nuovi delle immagini (`AI_PREZZO_IMMAGINE_*_MILIONE`) e le variabili dell'invito. `prepara.py` copia `.env.example` solo se `.env` manca.
+- Una generazione vera con Nano Banana 2.1 via OpenRouter: controllare nello Storico AI i token e il costo di un'immagine (atteso circa 0,034–0,042 $).
+- Ricontrollare i prezzi sulla pagina di OpenRouter: da questo ambiente non era raggiungibile.
+- La presentazione è la versione zero: si cambia in `cliente/presentazione-demo/genera.js` e si rigenera.

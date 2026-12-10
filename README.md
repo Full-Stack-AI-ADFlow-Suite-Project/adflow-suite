@@ -72,6 +72,7 @@ Il percorso completo della demo, con AI e Meta veri, è in [`backend/README.md`]
 | [`docs/design.md`](docs/design.md) | La guida visiva dell'interfaccia |
 | [`docs/sdd/`](docs/sdd/LEGGIMI.md) | Il processo spec-driven: costituzione, registro delle decisioni, i cicli di sviluppo (il primo è l'MVP) |
 | [`docs/cliente/`](docs/cliente/LEGGIMI.md) | Proposta tecnica, pitch, studio economico, costi da dire in demo, presentazione della demo e questionario per l'artigiano |
+| [`docs/registro-demo-fix.md`](docs/registro-demo-fix.md) | Il registro del lavoro sul branch `demo-fix`, dal 7 al 15 dicembre 2026, prima della PR |
 | [`docs/archivio/`](docs/archivio/LEGGIMI.md) | La storia: brief, QA, simulazione di accettazione, testi completi, branch chiusi, i documenti com'erano prima del riordino |
 | [`backend/README.md`](backend/README.md) | Comandi del backend, prove a mano, dati e percorso della demo, Meta, produzione |
 | [`frontend/README.md`](frontend/README.md) | Avvio del frontend, dati di esempio, struttura |
