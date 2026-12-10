@@ -9,6 +9,7 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 - Invita il nuovo artigiano per email con un link di attivazione.
 - Rinomina allinea.py in prepara.py, che crea i database e installa Mailpit.
 - Crea un database da demo con admin e operatore pronti.
+- Calcola il costo delle immagini AI a token, con i prezzi di OpenRouter.
 
 ### Correzioni
 - Correggi i rilievi della revisione esterna del riordino (ADR-127).

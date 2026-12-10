@@ -245,6 +245,11 @@ class AILiteLLM(AIAdapter):
         self._prezzo_uscita = impostazioni.ai_prezzo_uscita_milione
         self._modello_immagini = impostazioni.ai_modello_immagini
         self._prezzo_immagine = impostazioni.ai_prezzo_immagine
+        self._prezzi_immagine_milione = (
+            impostazioni.ai_prezzo_immagine_ingresso_milione,
+            impostazioni.ai_prezzo_immagine_uscita_testo_milione,
+            impostazioni.ai_prezzo_immagine_uscita_milione,
+        )
         for nome, valore in (
             ("AI_MODELLO_VISIONE", self._modello_visione),
             ("AI_MODELLO_TESTO", self._modello_testo),
@@ -397,7 +402,16 @@ class AILiteLLM(AIAdapter):
         )
 
     def _costo_immagine(self, modello: str, risposta: Any) -> Decimal:
-        """Dollari di un'immagine: prima LiteLLM, poi il prezzo di configurazione."""
+        """Dollari di un'immagine (R-44).
+
+        Con i prezzi a token del modello delle immagini in configurazione e i
+        token nella risposta, il costo è token × prezzo: è il caso di
+        OpenRouter, che fa pagare le immagini così. Altrimenti prima LiteLLM,
+        poi il prezzo fisso per immagine della configurazione.
+        """
+        a_token = self._costo_immagine_a_token(getattr(risposta, "usage", None))
+        if a_token is not None:
+            return a_token
         try:
             return Decimal(
                 str(
@@ -406,6 +420,40 @@ class AILiteLLM(AIAdapter):
             )
         except Exception:  # noqa: BLE001 - modello di cui LiteLLM non sa il prezzo
             return self._prezzo_immagine
+
+    def _costo_immagine_a_token(self, uso: Any) -> Decimal | None:
+        """Token × prezzo di un'immagine; ``None`` senza prezzi o senza token.
+
+        I token in uscita hanno due prezzi: quelli dell'immagine e quelli del
+        testo e del ragionamento. Se la risposta non li separa (via OpenRouter
+        LiteLLM dà solo il totale), valgono tutti al prezzo dell'immagine: il
+        costo può risultare un po' più alto del vero, mai più basso.
+        """
+        (
+            ingresso_milione,
+            uscita_testo_milione,
+            uscita_milione,
+        ) = self._prezzi_immagine_milione
+        if not any(self._prezzi_immagine_milione):
+            return None
+        ingresso = _token(uso, "input_tokens", "prompt_tokens")
+        uscita = _token(uso, "output_tokens", "completion_tokens")
+        if ingresso is None and uscita is None:
+            return None
+        uscita = uscita or 0
+        dettagli = _campo(uso, "output_tokens_details") or _campo(
+            uso, "completion_tokens_details"
+        )
+        uscita_immagine = _token(dettagli, "image_tokens")
+        if uscita_immagine is None:
+            uscita_immagine = uscita
+        uscita_immagine = min(uscita_immagine, uscita)
+        uscita_testo = uscita - uscita_immagine
+        return (
+            Decimal(ingresso or 0) * ingresso_milione
+            + Decimal(uscita_testo) * uscita_testo_milione
+            + Decimal(uscita_immagine) * uscita_milione
+        ) / Decimal(1_000_000)
 
     # --- interfaccia -----------------------------------------------------
 
@@ -656,8 +704,8 @@ class AILiteLLM(AIAdapter):
             tipo="immagine",
             provider=PROVIDER,
             modello=modello,
-            token_ingresso=getattr(uso, "input_tokens", None),
-            token_uscita=getattr(uso, "output_tokens", None),
+            token_ingresso=_token(uso, "input_tokens", "prompt_tokens"),
+            token_uscita=_token(uso, "output_tokens", "completion_tokens"),
             immagini=1,
             costo_usd=self._costo_immagine(modello, risposta),
             versione_prompt=VERSIONE_PROMPT_IMMAGINE,
@@ -696,6 +744,24 @@ def _leggi_immagine(risposta: Any, modello: str) -> ImmagineAI:
         modello=modello,
         versione_prompt=VERSIONE_PROMPT_IMMAGINE,
     )
+
+
+def _campo(oggetto: Any, nome: str) -> Any:
+    """Un campo dell'``usage``, che LiteLLM dà come oggetto o come dizionario."""
+    if oggetto is None:
+        return None
+    if isinstance(oggetto, Mapping):
+        return oggetto.get(nome)
+    return getattr(oggetto, nome, None)
+
+
+def _token(oggetto: Any, *nomi: str) -> int | None:
+    """Il primo dei campi ``nomi`` che è un numero di token; ``None`` se nessuno."""
+    for nome in nomi:
+        valore = _campo(oggetto, nome)
+        if isinstance(valore, int) and not isinstance(valore, bool) and valore >= 0:
+            return valore
+    return None
 
 
 def _millisecondi(inizio: float) -> int:

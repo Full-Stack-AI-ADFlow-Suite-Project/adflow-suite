@@ -153,7 +153,15 @@ class Impostazioni(BaseSettings):
     # prezzo del modello (R-44).
     ai_prezzo_ingresso_milione: Decimal = Decimal(0)
     ai_prezzo_uscita_milione: Decimal = Decimal(0)
-    # Dollari per immagine creata, con lo stesso scopo (R-44).
+    # Dollari per milione di token del modello delle immagini (R-44): in
+    # ingresso, in uscita come testo o ragionamento, in uscita come immagine.
+    # Se almeno uno non è 0, un'immagine costa i suoi token per questi prezzi
+    # (OpenRouter fa pagare così le immagini).
+    ai_prezzo_immagine_ingresso_milione: Decimal = Decimal(0)
+    ai_prezzo_immagine_uscita_testo_milione: Decimal = Decimal(0)
+    ai_prezzo_immagine_uscita_milione: Decimal = Decimal(0)
+    # Dollari per immagine creata: senza prezzi a token o senza token nella
+    # risposta, se LiteLLM non conosce il prezzo del modello (R-44).
     ai_prezzo_immagine: Decimal = Decimal(0)
 
     anticipo_minimo_giorni: int = 3
