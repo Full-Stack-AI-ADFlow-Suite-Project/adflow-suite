@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>AdFlow Suite · Il Suo parere sui post</title>
+<style>
+  @page { size: A4; margin: 16mm 17mm 16mm 17mm; }
+  :root {
+    --verde: #2f5d46; --verde-tenue: #eef5f1; --noce: #7a5230;
+    --testo: #1f2a24; --muto: #635d52; --bordo: #c7bfb0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--testo);
+    font-family: Calibri, Carlito, "Source Sans 3", "Segoe UI", Arial, sans-serif;
+    font-size: 11.5pt; line-height: 1.35;
+  }
+  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1.5pt solid var(--verde); padding-bottom: 3mm; }
+  .marchio { font-size: 9pt; font-weight: 700; letter-spacing: 0.14em; color: var(--noce); text-transform: uppercase; }
+  h1 { margin: 1mm 0 0; font-size: 21pt; line-height: 1.1; color: var(--verde); }
+  .dati { font-size: 10pt; color: var(--muto); text-align: right; line-height: 2; }
+  .dati span { display: inline-block; width: 45mm; border-bottom: 0.75pt solid var(--bordo); }
+  .intro { margin: 4mm 0 2mm; color: var(--muto); font-size: 10.5pt; }
+  section { margin-top: 4.5mm; break-inside: avoid; }
+  h2 { margin: 0 0 1.5mm; font-size: 12.5pt; color: var(--verde); }
+  h2 .n { display: inline-block; width: 6.5mm; height: 6.5mm; border-radius: 50%; background: var(--verde); color: #fff; text-align: center; line-height: 6.5mm; font-size: 10pt; margin-right: 2mm; }
+  .domanda { margin: 0 0 3mm 8.5mm; break-inside: avoid; }
+  .domanda p { margin: 0 0 1.5mm; }
+  .domanda p b { color: var(--verde); margin-right: 1mm; }
+  .scala, .scelte { display: flex; gap: 5mm; align-items: center; font-size: 10pt; color: var(--muto); }
+  .scala .tondo { display: inline-flex; width: 7mm; height: 7mm; border: 0.9pt solid var(--verde); border-radius: 50%; align-items: center; justify-content: center; color: var(--testo); font-size: 10pt; }
+  .scelte .casella { display: inline-block; width: 3.8mm; height: 3.8mm; border: 0.9pt solid var(--verde); border-radius: 0.8mm; vertical-align: -0.6mm; margin-right: 1.5mm; }
+  .scelte label { color: var(--testo); }
+  .righe div { height: 8.5mm; border-bottom: 0.75pt solid var(--bordo); }
+  footer { margin-top: 6mm; padding-top: 3mm; border-top: 0.75pt solid var(--bordo); text-align: center; font-size: 11pt; color: var(--verde); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="marchio">AdFlow Suite</div>
+    <h1>Il Suo parere sui post</h1>
+  </div>
+  <div class="dati">
+    Bottega (facoltativo) <span></span><br>
+    Data <span></span>
+  </div>
+</header>
+
+<p class="intro">Ci vogliono circa 5 minuti. Nelle domande con i numeri, 1 vuol dire «per niente» e 5 «moltissimo». Le risposte servono solo a migliorare AdFlow.</p>
+
+<section>
+  <h2><span class="n">1</span>I testi</h2>
+  <div class="domanda">
+    <p><b>1.</b>I testi parlano come parlerebbe Lei della Sua bottega?</p>
+    <div class="scala">per niente <span class="tondo">1</span><span class="tondo">2</span><span class="tondo">3</span><span class="tondo">4</span><span class="tondo">5</span> moltissimo</div>
+  </div>
+  <div class="domanda">
+    <p><b>2.</b>C'è una frase o una parola che Lei non avrebbe mai usato? Quale?</p>
+    <div class="righe"><div></div><div></div><div></div></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>Le immagini</h2>
+  <div class="domanda">
+    <p><b>3.</b>Le foto scelte e le immagini create dall'AI rappresentano bene la Sua attività?</p>
+    <div class="scala">per niente <span class="tondo">1</span><span class="tondo">2</span><span class="tondo">3</span><span class="tondo">4</span><span class="tondo">5</span> moltissimo</div>
+  </div>
+  <div class="domanda">
+    <p><b>4.</b>Pubblicherebbe le immagini create dall'AI? Che cosa cambierebbe?</p>
+    <div class="scelte"><label><span class="casella"></span>Sì</label><label><span class="casella"></span>Solo alcune</label><label><span class="casella"></span>No</label></div>
+    <div class="righe"><div></div><div></div></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Il profilo</h2>
+  <div class="domanda">
+    <p><b>5.</b>Nei post ritrova ciò che conta per Lei: la storia, i prodotti, il modo di lavorare?</p>
+    <div class="scala">per niente <span class="tondo">1</span><span class="tondo">2</span><span class="tondo">3</span><span class="tondo">4</span><span class="tondo">5</span> moltissimo</div>
+  </div>
+  <div class="domanda">
+    <p><b>6.</b>Che cosa manca? Che cosa vorrebbe che si sapesse della Sua bottega?</p>
+    <div class="righe"><div></div><div></div><div></div></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>La campagna</h2>
+  <div class="domanda">
+    <p><b>7.</b>Il numero di post e i giorni di uscita sono:</p>
+    <div class="scelte"><label><span class="casella"></span>Troppi</label><label><span class="casella"></span>Giusti</label><label><span class="casella"></span>Pochi</label></div>
+  </div>
+  <div class="domanda">
+    <p><b>8.</b>Ci sono periodi dell'anno, eventi o novità che vorrebbe raccontare?</p>
+    <div class="righe"><div></div><div></div><div></div></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>La fiducia</h2>
+  <div class="domanda">
+    <p><b>9.</b>Quanto La rassicura che un operatore del consorzio controlli ogni post prima che esca?</p>
+    <div class="scala">per niente <span class="tondo">1</span><span class="tondo">2</span><span class="tondo">3</span><span class="tondo">4</span><span class="tondo">5</span> moltissimo</div>
+  </div>
+  <div class="domanda">
+    <p><b>10.</b>Vorrebbe approvare Lei i post prima che escano?</p>
+    <div class="scelte"><label><span class="casella"></span>Sì, tutti</label><label><span class="casella"></span>Solo alcuni</label><label><span class="casella"></span>No, va bene così</label></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">6</span>Il valore</h2>
+  <div class="domanda">
+    <p><b>11.</b>Userebbe AdFlow per la Sua bottega?</p>
+    <div class="scelte"><label><span class="casella"></span>Sì</label><label><span class="casella"></span>Forse</label><label><span class="casella"></span>No</label></div>
+  </div>
+  <div class="domanda">
+    <p><b>12.</b>Che cosa La convincerebbe di più? E che cosa La frena?</p>
+    <div class="righe"><div></div><div></div><div></div></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">7</span>Per finire</h2>
+  <div class="domanda">
+    <p><b>13.</b>Un consiglio libero: che cosa cambierebbe per primo?</p>
+    <div class="righe"><div></div><div></div><div></div></div>
+  </div>
+</section>
+
+<footer>Grazie per il Suo tempo</footer>
+
+</body>
+</html>

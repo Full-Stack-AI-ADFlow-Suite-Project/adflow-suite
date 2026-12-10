@@ -11,13 +11,19 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 - Crea un database da demo con admin e operatore pronti.
 
 ### Correzioni
+- Correggi i rilievi della revisione esterna del riordino (ADR-127).
 - Fissa opentelemetry-api alla 1.45.1.
 
 ### Documentazione
 - Aggiunge CHANGELOG.md e workflow di aggiornamento automatico.
 - Registra l'ADR-128, il ciclo 002 e la guida della demo dell'invito.
+- Aggiungi la presentazione della demo in docs/cliente.
+- Aggiungi lo script che genera la presentazione della demo.
+- Aggiungi il questionario per l'artigiano in docs/cliente.
 
 ### Manutenzione
+- Archivia test_perimetro_mvp e rifinisci il riordino (ADR-127).
+- Togli da .env.example la variabile dell'orologio di prova (ADR-126).
 - Togli l'ultimo ID di task da .env.example (ADR-127).
 
 ## 0.2.0 · 4 dicembre 2026 · Riordino

@@ -34,7 +34,7 @@ Si consulta quando serve per capire il codice o il perché di una scelta; non di
 | `docs/sicurezza.md`, `docs/design.md` | Le difese e come si verificano; la guida visiva |
 | `docs/sdd/` | Costituzione (le regole che il codice rispetta) e i cicli di sviluppo |
 | `backend/README.md` | Comandi, prove a mano, dati e percorso della demo, Meta, produzione |
-| `docs/cliente/` | Proposta tecnica, pitch, studio economico, costi da dire in demo: per il cliente, non per lo sviluppo |
+| `docs/cliente/` | Proposta tecnica, pitch, studio economico, costi da dire in demo, presentazione della demo, questionario per l'artigiano: per il cliente, non per lo sviluppo |
 | `docs/archivio/` | La storia (mappa in `LEGGIMI.md`); non fa testo |
 
 ## Comandi
