@@ -71,7 +71,7 @@ Il percorso completo della demo, con AI e Meta veri, è in [`backend/README.md`]
 | [`docs/sicurezza.md`](docs/sicurezza.md) | Le difese, come si verificano, che cosa manca |
 | [`docs/design.md`](docs/design.md) | La guida visiva dell'interfaccia |
 | [`docs/sdd/`](docs/sdd/LEGGIMI.md) | Il processo spec-driven: costituzione, registro delle decisioni, i cicli di sviluppo (il primo è l'MVP) |
-| [`docs/cliente/`](docs/cliente/LEGGIMI.md) | Proposta tecnica, pitch, studio economico e presentazione della demo per il consorzio |
+| [`docs/cliente/`](docs/cliente/LEGGIMI.md) | Proposta tecnica, pitch, studio economico, presentazione della demo e questionario per l'artigiano |
 | [`docs/archivio/`](docs/archivio/LEGGIMI.md) | La storia: brief, QA, simulazione di accettazione, testi completi, branch chiusi, i documenti com'erano prima del riordino |
 | [`backend/README.md`](backend/README.md) | Comandi del backend, prove a mano, dati e percorso della demo, Meta, produzione |
 | [`frontend/README.md`](frontend/README.md) | Avvio del frontend, dati di esempio, struttura |
