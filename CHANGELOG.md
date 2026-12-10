@@ -14,6 +14,7 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 ### Documentazione
 - Aggiunge CHANGELOG.md e workflow di aggiornamento automatico.
 - Aggiungi la presentazione della demo in docs/cliente.
+- Aggiungi lo script che genera la presentazione della demo.
 
 ### Manutenzione
 - Archivia test_perimetro_mvp e rifinisci il riordino (ADR-127).
