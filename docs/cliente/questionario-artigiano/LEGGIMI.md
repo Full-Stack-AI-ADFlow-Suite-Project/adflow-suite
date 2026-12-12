@@ -16,7 +16,7 @@ Un questionario breve, 13 domande: due per ciascuna delle sei aree e una finale,
 | Le immagini | 3, 4 | La scelta delle foto, il contesto visivo e le scene delle immagini AI |
 | Il profilo | 5, 6 | Le domande dei passi del profilo: che cosa chiedere in più o in modo diverso |
 | La campagna | 7, 8 | La frequenza proposta, gli eventi e le date speciali nel piano |
-| La fiducia | 9, 10 | Chi approva: la domanda 10 serve per il livello «fai da te» delle prospettive di sviluppo (slide 12 di [`../presentazione-demo.pptx`](../presentazione-demo.pptx)) |
+| La fiducia | 9, 10 | Chi approva: la domanda 10 serve per il livello «fai da te» delle prospettive di sviluppo (slide «Tre livelli, un solo prodotto» di [`../presentazione-demo.pptx`](../presentazione-demo.pptx)) |
 | Il valore | 11, 12 | Se e come proporre il prodotto, e gli ostacoli da togliere |
 | Per finire | 13 | La prima cosa da cambiare secondo l'artigiano |
 

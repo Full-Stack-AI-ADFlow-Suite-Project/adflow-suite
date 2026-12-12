@@ -70,3 +70,11 @@ Una voce per giorno di lavoro, dalla più vecchia alla più recente, con:
 - Una generazione vera con Nano Banana 2.1 via OpenRouter: controllare nello Storico AI i token e il costo di un'immagine (atteso circa 0,034–0,042 $).
 - Ricontrollare i prezzi sulla pagina di OpenRouter: da questo ambiente non era raggiungibile.
 - La presentazione è la versione zero: si cambia in `cliente/presentazione-demo/genera.js` e si rigenera.
+
+## 12/12
+
+**Fatto**
+- Presentazione riordinata sulla traccia dell'esercitazione: copertina, poi la richiesta del cliente (le tre richieste della traccia e la risposta di AdFlow), le quattro scelte (profilo, campagna, human in the loop, l'AI social media manager sotto controllo), web service in due slide, scelte tecnologiche, particolarità, prospettive di sviluppo e passaggio alla demo. Le slide della tutela dell'artigiano e dell'AI sotto controllo diventano una sola; i servizi esterni passano nella prima slide dei web service, gli adattatori veri e finti nelle particolarità. Note del relatore riscritte dove cambia il filo del discorso.
+
+**Prove**
+- Presentazione rigenerata con `node genera.js`: il file supera il controllo di validità; ogni slide guardata dopo la conversione in immagini.
