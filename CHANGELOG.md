@@ -24,6 +24,7 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 - Aggiungi il registro di demo-fix.
 - Segna nel registro di demo-fix l'esito dei test del 10/12.
 - Segna nel registro di demo-fix la chiusura delle PR #205 e #206.
+- Riordina la presentazione della demo sulla traccia dell'esercitazione.
 
 ### Manutenzione
 - Togli l'ultimo ID di task da .env.example (ADR-127).
