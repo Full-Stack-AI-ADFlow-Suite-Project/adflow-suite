@@ -10,6 +10,7 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 - Rinomina allinea.py in prepara.py, che crea i database e installa Mailpit.
 - Crea un database da demo con admin e operatore pronti.
 - Barra di avanzamento della generazione, un solo avviso sulle immagini AI e prompt dei post v5.
+- Mostra nel profilo lo stato dei social letto dalle chiavi Meta.
 - Calcola il costo delle immagini AI a token, con i prezzi di OpenRouter.
 
 ### Correzioni
