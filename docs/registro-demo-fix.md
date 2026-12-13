@@ -24,13 +24,13 @@ Una voce per giorno di lavoro, dalla più vecchia alla più recente, con:
 
 ## Prima della PR
 
-- [ ] `demo-fix` aggiornato con `main` (`git merge origin/main`), se nel frattempo è cambiato
-- [ ] Da `backend/`: `uv run alembic upgrade head`, `uv run pytest`, `uv run black --check .`
-- [ ] Da `frontend/`: `npm run lint`, `npm run build`
-- [ ] Dalla radice: `uv run python scripts/aggiorna_changelog.py`, e commit del risultato
-- [ ] Ogni decisione nuova nel registro `docs/sdd/ADR.md` e in `docs/decisioni.md`, con un numero non ancora usato
-- [ ] La sezione Aperto dell'ultima voce vuota, o con ciò che resta portato nella [roadmap](roadmap.md)
-- [ ] Nella descrizione della PR: che cosa cambia in `core/`, `alembic/`, `requirements*.txt` e nei `domain.py`
+- [x] `demo-fix` aggiornato con `main` (`git merge origin/main`), se nel frattempo è cambiato: `main` non è cambiato
+- [x] Da `backend/`: `uv run alembic upgrade head`, `uv run pytest`, `uv run black --check .`: 4159 passati il 13/12
+- [x] Da `frontend/`: `npm run lint`, `npm run build`
+- [x] Dalla radice: `uv run python scripts/aggiorna_changelog.py`, e commit del risultato
+- [x] Ogni decisione nuova nel registro `docs/sdd/ADR.md` e in `docs/decisioni.md`, con un numero non ancora usato: ADR-128…132
+- [x] La sezione Aperto dell'ultima voce vuota, o con ciò che resta portato nella [roadmap](roadmap.md): restano tre cose da fare a mano sui database e sui `.env` di ognuno, che non sono lavori sul codice
+- [x] Nella descrizione della PR: che cosa cambia in `core/`, `alembic/`, `requirements*.txt` e nei `domain.py`
 
 ---
 
@@ -108,6 +108,6 @@ Una voce per giorno di lavoro, dalla più vecchia alla più recente, con:
 - Dopo i rilievi della revisione con GLM: `uv run pytest`: **4159 passati**, 44 saltati, 1 xfail, **nessun fallito**: i due test di `test_litellm.py` non dipendono più dal `.env` locale. `uv run black --check .` senza errori; il frontend non è cambiato.
 
 **Aperto**
-- I profili già scritti hanno ancora le vecchie note `orari` e `chiusure`, che non si usano più: vanno riportate nei campi nuovi. Vale anche per il profilo della demo in un database creato prima del 13/12: il seed di `app/cli.py` ha gli orari nuovi, ma non tocca un profilo che esiste già.
+- I profili già scritti hanno ancora le vecchie note `orari` e `chiusure`: portato nella [roadmap](roadmap.md), limiti noti. Per la demo, il profilo «Ceramiche d'Autore» del database locale ha la festività «natale» dal 24/08 al 27/08 (forse 24/12–27/12) e il pomeriggio alle 15:30–19:30, mentre la vecchia nota diceva 16–19: da controllare prima della demo.
 - Dal 10/12: ognuno aggiorna il proprio `backend/.env` (modelli, i tre prezzi delle immagini `AI_PREZZO_IMMAGINE_*_MILIONE`, le variabili dell'invito); `prepara.py` copia `.env.example` solo se `.env` manca.
 - Le chiamate di Sonnet generate prima della correzione in altri database hanno ancora costo 0: si ricalcolano dai token con i prezzi della configurazione.
