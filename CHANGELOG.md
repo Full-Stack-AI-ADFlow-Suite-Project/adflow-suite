@@ -30,6 +30,7 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 - Segna nel registro di demo-fix la chiusura delle PR #205 e #206.
 - Riordina la presentazione della demo sulla traccia dell'esercitazione.
 - Riscrivi il questionario per l'artigiano con più domande sui post e sul marketing.
+- Aggiorna alla v6 i prompt citati nel generatore della presentazione.
 
 ### Manutenzione
 - Togli l'ultimo ID di task da .env.example (ADR-127).
