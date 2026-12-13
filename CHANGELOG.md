@@ -33,6 +33,7 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 - Aggiorna alla v6 i prompt citati nel generatore della presentazione.
 - Rigenera la presentazione della demo a otto passi e prompt v6.
 - Aggiunge orari e chiusure alla presentazione della demo.
+- Porta al 13/12 la data dei contenuti della presentazione.
 
 ### Manutenzione
 - Togli l'ultimo ID di task da .env.example (ADR-127).
