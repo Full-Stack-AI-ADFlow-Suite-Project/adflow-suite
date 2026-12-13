@@ -20,6 +20,7 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 - Mostra il messaggio del server sui 401 di login e sessione.
 - Corregge i rilievi della revisione di orari e chiusure.
 - Conta il costo di Sonnet quando LiteLLM risponde 0.
+- Corregge i rilievi della revisione sul costo delle immagini e sui test.
 
 ### Documentazione
 - Aggiunge CHANGELOG.md e workflow di aggiornamento automatico.
@@ -37,6 +38,7 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 - Aggiunge orari e chiusure alla presentazione della demo.
 - Porta al 13/12 la data dei contenuti della presentazione.
 - Segna nel registro il ricalcolo del costo della campagna 2.
+- Aggiorna i costi per la demo con il conto di OpenRouter e segna il pitch come superato.
 
 ### Manutenzione
 - Togli l'ultimo ID di task da .env.example (ADR-127).
