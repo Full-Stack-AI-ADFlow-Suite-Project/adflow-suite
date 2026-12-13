@@ -1,5 +1,7 @@
 # AdFlow Suite · Scaletta e Slide del Pitch (10 minuti)
 
+> **Superato dalla [presentazione della demo](presentazione-demo.pptx)** (si genera da [`presentazione-demo/`](presentazione-demo/LEGGIMI.md)): per presentare AdFlow oggi vale quella. Questa è la scaletta del pitch del 6/11/2026 e non si aggiorna più: numeri, modelli e percorsi sono quelli di allora (13 migrazioni, 1.997 test, GPT-4o e gpt-5-image-mini, prompt v3). Il 13/12/2026 vi è stato corretto solo il profilo, da 9 a 8 passi.
+
 **Evento**: Presentazione finale MVP · 6 novembre 2026
 **Team**: Gianluca, Silvia, Giovanni (coordinamento), Nilton, Angelo
 **Durata massima**: 10 minuti (9 min 15 s nominali + 45 s di margine)
