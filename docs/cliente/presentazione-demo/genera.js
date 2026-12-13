@@ -198,7 +198,7 @@ E poi c'è una cosa che la traccia non chiede, ma che per noi è fondamentale: n
     head(s, "LE SCELTE · 1", "Il profilo, il centro di tutto");
     const cx = 3.55, cy = 4.35, d = 1.95;
     const pills = [
-      [0, "Tono e cortesia"], [40, "Cose da non dire"], [90, "Stagionalità"], [140, "Eventi ricorrenti"],
+      [0, "Tono e cortesia"], [40, "Cose da non dire"], [90, "Stagionalità"], [140, "Eventi e chiusure"],
       [180, "Clienti ideali"], [220, "Prodotti e gamma"], [270, "Storia e valori"], [320, "Canali e frequenza"],
     ];
     const rx = 2.15, ry = 1.85, pw = 1.85, ph = 0.5;
@@ -232,7 +232,7 @@ E poi c'è una cosa che la traccia non chiede, ma che per noi è fondamentale: n
     s.addNotes(
 `Per rispondere a queste richieste abbiamo fatto alcune scelte. La prima è il profilo della bottega, che è il centro di tutto.
 
-L'artigiano lo compila una volta sola, in otto passi. Racconta la sua storia, i prodotti, i clienti che vuole raggiungere, il tono con cui parla, se dà del tu o del lei, le stagioni e gli eventi. E anche le cose da non dire mai. Quando torna, gli chiediamo solo: va bene così, o vuoi modificare?
+L'artigiano lo compila una volta sola, in otto passi. Racconta la sua storia, i prodotti, i clienti che vuole raggiungere, il tono con cui parla, se dà del tu o del lei, le stagioni, gli eventi, e gli orari con le chiusure dell'anno. E anche le cose da non dire mai. Quando torna, gli chiediamo solo: va bene così, o vuoi modificare?
 
 Su questo profilo lavora l'intelligenza artificiale. La storia, i prodotti, il tono, il tu o il lei, e le cose da non dire entrano in ogni richiesta all'AI. L'artigiano non deve sapere niente di marketing: racconta la sua bottega, e basta. Di come lavora l'AI parliamo tra tre slide.
 
@@ -281,7 +281,9 @@ La regola chiave è questa: la frequenza è un impegno. Se scegli tre post a set
 
 L'AI scrive un vero piano editoriale: una strategia e delle uscite, come vedete sulla linea del tempo. Ogni uscita ha un tema e un post per ogni canale, nello stesso giorno. Così l'operatore capisce perché esiste ogni post.
 
-E dove mancano le foto? Lì l'AI crea un'immagine. Ma non un'immagine a caso. Prima scrive il contesto visivo dell'attività: che cosa si fotografa davvero in quella bottega, e che cosa sarebbe fuori luogo. Una gelateria non deve sembrare una falegnameria. Poi le uscite alternano foto vere e immagini create, e se possibile si comincia con una foto vera.`);
+E dove mancano le foto? Lì l'AI crea un'immagine. Ma non un'immagine a caso. Prima scrive il contesto visivo dell'attività: che cosa si fotografa davvero in quella bottega, e che cosa sarebbe fuori luogo. Una gelateria non deve sembrare una falegnameria. Poi le uscite alternano foto vere e immagini create, e se possibile si comincia con una foto vera.
+
+Una volta al mese, se la campagna è abbastanza lunga, un'uscita con immagine AI ricorda orari e chiusure. Il testo lo scrive l'AI, ma gli orari li aggiunge il codice: così non possono essere inventati.`);
   }
 
   // =========================================================
