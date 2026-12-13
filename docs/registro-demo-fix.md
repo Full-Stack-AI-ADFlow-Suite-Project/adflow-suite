@@ -97,7 +97,7 @@ Una voce per giorno di lavoro, dalla più vecchia alla più recente, con:
 - `cliente/pitch.md` segnato come superato dalla presentazione della demo: è la scaletta del 6/11, con i numeri e i modelli di allora, e non si aggiorna più. In `cliente/LEGGIMI.md` lo stato del pitch, della presentazione (rigenerata il 13/12) e dei costi per la demo (numeri del 13/12).
 - Chiusi due aperti del 10/12 con il conto di OpenRouter. I prezzi di `backend/.env` sono quelli fatturati: Sonnet 5.5 a 2 e 10 $ per milione, Nano Banana 2.1 a 1,50, 7,50 e 30 $; il costo di ogni chiamata torna esatto con questi prezzi. La generazione vera con Nano Banana 2.1 è fatta: un'immagine costa circa 0,055 $ sul conto, non 0,034–0,042 $ come atteso, perché ha 1.680 token d'immagine e non 1.120.
 - Chiuso l'aperto sulla generazione vera di R-51, con la campagna 3 (dal 17/12 al 15/01, Sonnet 5.5): un'uscita informativa per mese, il 19/12 e il 9/01, mai la prima, con l'immagine AI su Facebook e Instagram. Le quattro introduzioni non scrivono orari né date; il riquadro sta tra il testo e «Immagine creata con AI».
-- `demo-fix` unito in `main` con un merge fatto da git, senza PR su GitHub (il comando `gh` non c'era): la descrizione della PR è nel messaggio del merge. Versione 0.3.0 nel changelog e tag `v0.3.0`. In `AGENTS.md`: il codice è fermo, resta da sistemare solo la presentazione della demo.
+- Versione 0.3.0 nel changelog. `main` accetta solo PR (regola del repository): `demo-fix` entra con la PR, e il tag `v0.3.0` si mette dopo il merge, sul commit del rilascio. In `AGENTS.md`: il codice è fermo, resta da sistemare solo la presentazione della demo.
 - Chiuso l'aperto del 10/12 sulla presentazione: non è più la versione zero, riordinata il 12/12 e rigenerata oggi.
 
 **Prove**
