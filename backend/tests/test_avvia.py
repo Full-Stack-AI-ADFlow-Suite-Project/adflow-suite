@@ -41,6 +41,57 @@ def test_servizi_con_e_senza_web():
     assert [s.nome for s in avvia._servizi(con_web=False)] == ["api", "worker"]
 
 
+def test_mailpit_si_aggiunge_ai_servizi(tmp_path: Path):
+    posta = avvia.Servizio("posta", ["mailpit"], tmp_path, porta=8025)
+    nomi = [s.nome for s in avvia._servizi(con_web=False, mailpit=posta)]
+    assert nomi == ["api", "worker", "posta"]
+
+
+def _porte_libere(monkeypatch, occupate=()):
+    monkeypatch.setattr(avvia, "_porta_occupata", lambda porta: porta in occupate)
+
+
+def test_mailpit_parte_con_la_posta_locale(monkeypatch, tmp_path: Path):
+    _porte_libere(monkeypatch)
+    eseguibile = tmp_path / ("mailpit.exe" if avvia.WINDOWS else "mailpit")
+    eseguibile.write_text("")
+    monkeypatch.setattr(avvia, "STRUMENTI", tmp_path)
+    servizio, nota = avvia._mailpit({"SMTP_HOST": "localhost", "SMTP_PORT": "1025"})
+    assert nota is None
+    assert servizio.nome == "posta" and servizio.porta == 8025
+    assert servizio.comando == [
+        str(eseguibile),
+        "--smtp",
+        "127.0.0.1:1025",
+        "--listen",
+        "127.0.0.1:8025",
+    ]
+
+
+def test_mailpit_non_parte_con_un_server_di_posta_vero(monkeypatch):
+    _porte_libere(monkeypatch)
+    assert avvia._mailpit({"SMTP_HOST": "smtp.example.test"}) == (None, None)
+
+
+def test_mailpit_gia_acceso_o_porta_presa_da_altri(monkeypatch):
+    _porte_libere(monkeypatch, occupate=(1025, 8025))
+    servizio, nota = avvia._mailpit({})
+    assert servizio is None and "risponde già" in nota
+    _porte_libere(monkeypatch, occupate=(8025,))
+    servizio, nota = avvia._mailpit({})
+    assert servizio is None and "occupata da un altro programma" in nota
+
+
+def test_mailpit_mancante_lo_dice_e_non_blocca(monkeypatch, tmp_path: Path):
+    _porte_libere(monkeypatch)
+    monkeypatch.setattr(avvia, "STRUMENTI", tmp_path)
+    monkeypatch.setattr(avvia.shutil, "which", lambda nome: None)
+    servizio, nota = avvia._mailpit({})
+    assert servizio is None and "prepara.py" in nota
+    servizio, nota = avvia._mailpit({"SMTP_PORT": "abc"})
+    assert servizio is None and "SMTP_PORT" in nota
+
+
 def test_leggi_env_ignora_commenti_e_virgolette(tmp_path: Path):
     env = tmp_path / ".env"
     env.write_text('# commento\nA=1\nB="due"\n\nSENZA_UGUALE\nC = tre \n')
@@ -201,7 +252,8 @@ def _prepara_main(monkeypatch, tmp_path: Path, comandi: dict[str, str]):
         avvia.Servizio(nome, [sys.executable, "-u", "-c", codice], tmp_path)
         for nome, codice in comandi.items()
     ]
-    monkeypatch.setattr(avvia, "_servizi", lambda con_web: servizi)
+    monkeypatch.setattr(avvia, "_servizi", lambda con_web, mailpit=None: servizi)
+    monkeypatch.setattr(avvia, "_mailpit", lambda env: (None, None))
     monkeypatch.setattr(avvia, "_controlli", lambda s: [])
     monkeypatch.setattr(avvia, "FILE_PID", tmp_path / "logs" / "avvia.pid")
     monkeypatch.setattr(avvia, "_leggi_env", lambda *a, **k: {})
@@ -270,3 +322,21 @@ def test_main_rifiuta_secondo_avvia_vivo(monkeypatch, tmp_path: Path, capsys):
     (tmp_path / "logs" / "avvia.pid").write_text(str(os.getppid()))
     assert avvia.main() == 1
     assert "già in esecuzione" in capsys.readouterr().err
+
+
+def test_main_mailpit_che_si_ferma_non_ferma_il_resto(
+    monkeypatch, tmp_path: Path, capsys
+):
+    _, registro = _prepara_main(
+        monkeypatch,
+        tmp_path,
+        {
+            "posta": "raise SystemExit(7)",
+            "corto": "import time; time.sleep(2); raise SystemExit(4)",
+        },
+    )
+    assert avvia.main() == 1
+    errori = capsys.readouterr().err
+    assert "Mailpit si è fermato (codice 7)" in errori
+    ultima = registro.read_text(encoding="utf-8").splitlines()[-1]
+    assert "corto si è fermato (codice 4)" in ultima

@@ -16,7 +16,13 @@ from app.core.percorsi import IdPercorso
 from app.moduli.accesso.service import richiede_ruolo
 
 from . import service
-from .schemas import ArtigianoCreato, CanaleCollegato, NuovoArtigiano, SchedaArtigiano
+from .schemas import (
+    ArtigianoCreato,
+    CanaleCollegato,
+    InvitoMandato,
+    NuovoArtigiano,
+    SchedaArtigiano,
+)
 from .profilo_schemas import ProfiloScrittura, ProfiloPubblico
 
 router = APIRouter(tags=["artigiani"])
@@ -105,3 +111,15 @@ def nuovo_artigiano(
 ) -> ArtigianoCreato:
     response.headers["Cache-Control"] = "no-store"
     return service.crea_artigiano(db, dati)
+
+
+@router.post("/artigiani/{utente_id}/invito", response_model=InvitoMandato)
+def rimanda_invito(
+    utente_id: IdPercorso,
+    db: Annotated[Session, Depends(get_db, scope="function")],
+    operatore: Annotated[Any, Depends(richiede_ruolo("operatore"))],
+    response: Response,
+) -> InvitoMandato:
+    """Un nuovo link di attivazione; quando parte, quelli di prima non valgono più."""
+    response.headers["Cache-Control"] = "no-store"
+    return service.rimanda_invito(db, utente_id)

@@ -23,12 +23,12 @@ Le decisioni in vigore che spiegano il prodotto com'è, una frase ciascuna, con 
 ## Campagna e foto
 | ID | Decisione · perché |
 |---|---|
-| 47, 16 | Due pagine per l'artigiano, Profilo (passi 1–9) e Campagna (passi 10–12), con il Bentornato ai rientri: non si riscrive tutto ogni volta. |
+| 47, 16 | Due pagine per l'artigiano, Profilo (passi 1–8, ADR-132) e Campagna (passi 10–12), con il Bentornato ai rientri: non si riscrive tutto ogni volta. |
 | 35, 25, 119 | Inizio almeno 3 giorni dopo, durata fino a 3 mesi, una sola bozza; dall'ADR-119 campagne sovrapposte ammesse con un avviso. Tempo per generare e rivedere. |
 | 57, 58 | Canali dichiarati sulla campagna, solo se collegati; frequenza per canale ("3 a settimana" su due canali sono 6 post). |
 | 59, 74 | Foto a gruppi con una descrizione e una data facoltativa, che è un'indicazione per l'AI e non un vincolo. |
 | 28 | Al caricamento si controllano formato, peso e lato corto; la qualità la giudica l'AI e la foto non idonea resta fuori, con il motivo. |
-| 70, 73 | Avvisi all'artigiano prima dell'invio, calcolati dal server e senza blocco: può aggiungere foto prima di una respinta. |
+| 70, 73, 129 | Avvisi all'artigiano prima dell'invio, calcolati dal server e senza blocco: può aggiungere foto prima di una respinta. Dall'ADR-129 sulle immagini AI un solo avviso, informativo, quando sono almeno metà dei post. |
 | 81 | La frequenza è un impegno: escono sempre i post scelti, anche con poche foto. La presenza costante è lo scopo del prodotto. |
 
 ## Generazione
@@ -39,6 +39,11 @@ Le decisioni in vigore che spiegano il prodotto com'è, una frase ciascuna, con 
 | 69, 91 | Una scheda per canale e un validatore a due livelli: il blocco ferma ciò che non può uscire, l'avviso lascia lo stile all'operatore. |
 | 14, 98 | Errori dell'AI con un tipo: temporanei ritentati 3 volte, configurazione subito ferma, una foto o un testo rifiutati non fermano la campagna. L'operatore sa se riprovare serve. |
 | 114 | Nell'MVP le foto che mancano diventano immagini AI quadrate, le stesse sui due canali; il codice preseleziona le foto migliori per punteggio. |
+| 129 | Una barra mostra l'avanzamento della generazione, con ogni lavoro pesato per il tempo che richiede (un'immagine AI quanto venti testi). Chi aspetta vede quanto manca. |
+| 129 | I testi dei post (prompt v5) prendono dalla descrizione della foto uno o due particolari e li raccontano come l'artigiano, fedeli alla descrizione del gruppo: un post, non una didascalia. |
+| 130 | Il costo di un'immagine AI è token × prezzo, con tre prezzi del modello delle immagini (ingresso, uscita testo, uscita immagine), come lo fa pagare OpenRouter; se la risposta non separa i token d'uscita, valgono tutti al prezzo dell'immagine. Il costo segue l'uso vero. Via OpenRouter però la risposta porta solo i token dell'immagine, non i 500–650 token di testo che OpenRouter conta in più: il 13/12 ogni immagine è risultata più bassa del conto di circa 0,004 $ (7–8%). |
+| 131 | Orari e chiusure (R-51): l'orario della settimana e le festività sono dati strutturati del profilo; un'uscita al mese per bottega li comunica, solo dove c'è già un'immagine AI e con almeno 4 post per canale. Gli orari li scrive il codice, non l'AI: non si inventano. |
+| 132 | Il profilo ha 8 passi: il passo «Le fotografie» è tolto. «Quante foto puoi preparare al mese?» passa in «Canali e frequenza», perché serve all'avviso `frequenza_alta` (R-25); «chi scatta» e «persone riconoscibili» non si chiedono più, perché nessuna parte del programma le usava. |
 
 ## Revisione e pubblicazione
 | ID | Decisione · perché |
@@ -60,7 +65,7 @@ Le decisioni in vigore che spiegano il prodotto com'è, una frase ciascuna, con 
 | ID | Decisione · perché |
 |---|---|
 | 102 | Sessione che scade senza uso (7 giorni artigiano, 12 ore operatore); l'admin vale come operatore; nessun recupero password per email. |
-| 103 | Nuovo artigiano con una password provvisoria mostrata una sola volta: nessuna password viaggia per email. |
+| 128 | Nuovo artigiano con un invito per email: un link firmato, valido 72 ore e una volta sola, con cui sceglie lui la password; l'operatore non ne vede nessuna e può mandare un nuovo link, che quando parte annulla i precedenti. L'email la manda il worker dopo il salvataggio, con tre tentativi. Nessuno oltre all'artigiano conosce la password, e nessuna password viaggia per email. |
 | 104, 117 | Pagine dell'artigiano (Ingresso, Campagne, Calendario, Archivio foto, Profilo) e dell'operatore (Da approvare, Artigiani, Calendario, Storico AI): ognuno trova in un posto ciò che lo riguarda. |
 | 113, 118 | Uno stile unico per app e pagine statiche; le scelte visive le fa chi sviluppa con una guida e criteri (WCAG AA, telefono). |
 | 124 | Vetrina pubblica su `/` per chi non ha sessione (hero, benefici, come funziona, contatti del consorzio) e pagina `/privacy` raggiungibile senza account; `/accesso` resta la porta del modulo. Il prodotto si presenta da solo prima del login. Entrata con la PR #170. |

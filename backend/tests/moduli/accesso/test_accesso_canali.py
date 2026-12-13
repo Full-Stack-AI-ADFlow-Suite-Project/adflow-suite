@@ -24,8 +24,8 @@ def test_canali_con_login_reale(db, client, ruolo, codice):
     assert risposta.status_code == codice
     if codice == 200:
         assert risposta.json() == [
-            {"canale": "facebook", "collegato": True},
-            {"canale": "instagram", "collegato": True},
+            {"canale": "facebook", "collegato": True, "pubblicazione_reale": False},
+            {"canale": "instagram", "collegato": True, "pubblicazione_reale": False},
         ]
         assert "httponly" in risposta.headers["set-cookie"].lower()
     else:

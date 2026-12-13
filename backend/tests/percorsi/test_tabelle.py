@@ -87,6 +87,20 @@ def test_upgrade_downgrade_completo_e_ultimo_passaggio(motore_test):
     command.upgrade(config, "head")
     command.downgrade(config, "-1")
     with motore_test.connect() as conn:
+        # 015 (R-51): via gli orari strutturati e l'uscita informativa.
+        colonne_profilo = {
+            c["name"] for c in inspect(conn).get_columns("profilo_bottega")
+        }
+        assert {"orari_settimana", "festivita"}.isdisjoint(colonne_profilo)
+        assert {"orari", "chiusure"} <= colonne_profilo
+        assert "informativa" not in {
+            c["name"] for c in inspect(conn).get_columns("uscita")
+        }
+        assert "chiamata_il" in {
+            c["name"] for c in inspect(conn).get_columns("pubblicazione")
+        }
+    command.downgrade(config, "-1")
+    with motore_test.connect() as conn:
         assert "chiamata_il" not in {
             c["name"] for c in inspect(conn).get_columns("pubblicazione")
         }
@@ -130,7 +144,7 @@ def test_upgrade_downgrade_completo_e_ultimo_passaggio(motore_test):
             set(inspect(conn).get_table_names()) - {"alembic_version"}
             == TABELLE | TABELLE_CODA
         )
-        assert conn.scalar(text("select version_num from alembic_version")) == "014"
+        assert conn.scalar(text("select version_num from alembic_version")) == "015"
         contesto = MigrationContext.configure(conn, opts={"include_name": del_modello})
         assert compare_metadata(contesto, metadata) == []
 

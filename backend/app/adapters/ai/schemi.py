@@ -140,6 +140,8 @@ class UscitaDelPiano(BaseModel):
     numero: int
     tema: str
     gruppo_id: int | None
+    # R-51: l'uscita su orari e chiusure; il controllo del piano dice dove può stare.
+    informativa: bool
     scena: Scena | None
     post: list[PostDelPiano]
 

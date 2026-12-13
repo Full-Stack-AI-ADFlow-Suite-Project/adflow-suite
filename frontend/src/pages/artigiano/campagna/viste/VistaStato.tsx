@@ -8,6 +8,7 @@ import layout from "../../../../components/Layout.module.css";
 import {
   Alert,
   Badge,
+  Box,
   Button,
   Group,
   Image,
@@ -26,6 +27,7 @@ import { CanaliTolti } from "./CanaliTolti";
 import { ContattoConsorzio } from "./ContattoConsorzio";
 import { RichiestaConsorzio } from "./RichiestaConsorzio";
 import { CalendarioCampagnaView } from "../../../../components/CalendarioCampagnaView";
+import { AvanzamentoGenerazione } from "../../../../components/AvanzamentoGenerazione";
 
 /** I motivi di una respinta come li legge l'artigiano (R-18). */
 const MOTIVO: Record<string, string> = {
@@ -114,11 +116,14 @@ export function VistaStato({
   campagna,
   onNuovaCampagna,
   onRisposta,
+  onAggiornata,
 }: {
   campagna: CampagnaDettaglio;
   onNuovaCampagna: () => void;
   /** Dopo la risposta alla richiesta del consorzio: l'elenco si rilegge. */
   onRisposta?: () => void;
+  /** La generazione è finita o si è fermata: la campagna si rilegge. */
+  onAggiornata?: () => void;
 }) {
   const pubblicazione = `Pubblicazione dal ${new Date(
     campagna.inizio + "T00:00:00",
@@ -135,6 +140,12 @@ export function VistaStato({
               "{campagna.titolo}". Poi li rivede il consorzio: non devi fare
               nulla.
             </Alert>
+            <Box mb="md">
+              <AvanzamentoGenerazione
+                campagnaId={campagna.id}
+                onFine={onAggiornata}
+              />
+            </Box>
             <Passi
               voci={[
                 {

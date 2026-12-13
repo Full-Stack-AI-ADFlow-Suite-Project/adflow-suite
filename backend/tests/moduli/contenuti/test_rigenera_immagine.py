@@ -243,6 +243,34 @@ def test_ca103_foto_vera_solo_quel_post_diventa_immagine_ai(db, ai):
     assert post.versione_corrente.legami_foto[0].foto_id != vera.id
 
 
+def test_r51_tornando_all_immagine_ai_torna_il_riquadro_degli_orari(db, ai):
+    """R-51: sull'uscita informativa il riquadro torna con l'immagine AI."""
+    campagna = campagna_in_revisione(db)
+    campagna.profilo_snapshot = {
+        **campagna.profilo_snapshot,
+        "orari_settimana": {
+            giorno: [{"apre": "09:00", "chiude": "13:00"}]
+            for giorno in ("lun", "mar", "mer", "gio", "ven", "sab", "dom")
+        },
+    }
+    mazzo = campagne.gruppi_della_campagna(db, campagna.id)[0]
+    uscita = fabbrica_uscita(db, campagna, mazzo)
+    uscita.informativa = True
+    post = _post(
+        db, campagna, uscita, mazzo.foto[0], riempitivo=None, testo="Testo di prova"
+    )
+
+    accendi_rigenerazione_immagine(db, post.id, False, None, ADESSO)
+    interventi.rigenera_immagine(db, post.id, None, False, None, ADESSO)
+
+    db.refresh(post)
+    assert post.versione_corrente.testo == (
+        "Testo di prova\n\n"
+        "I nostri orari:\nda lunedì a domenica: 9:00–13:00\n\n"
+        f"{DICITURA_IMMAGINE_AI}"
+    )
+
+
 def test_ca103_riscrivi_testo_segue_una_rigenerazione_e_un_ciclo(db, ai):
     """CA-103: «Riscrivi anche il testo» crea `rigenera_totale` e conta un ciclo."""
     _, _, _, primo, _ = _scena(db)

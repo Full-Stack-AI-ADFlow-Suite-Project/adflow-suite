@@ -21,9 +21,10 @@ from app.core.config import leggi_impostazioni
 from app.core.coda import GENERA_CAMPAGNA, accoda
 from app.core.coda import app as coda_app
 from app.moduli.artigiani import service as artigiani
+from app.moduli.artigiani.models import ProfiloBottega
 from app.moduli.campagne import service as campagne
 from app.moduli.contenuti import generazione, jobs
-from app.moduli.contenuti.models import ErroreGenerazione, Post
+from app.moduli.contenuti.models import ErroreGenerazione, Post, Uscita
 from app.moduli.contenuti.service import (
     piano_corrente,
     post_della_campagna,
@@ -1112,3 +1113,112 @@ def test_ca115_il_finto_non_mette_un_post_nella_stessa_ora_occupata(db, ai):
             and quando.date() == quando_occupato.date()
             and quando.hour == quando_occupato.hour
         )
+
+
+# --- R-51: l'uscita su orari e chiusure ----------------------------------------
+
+_FASCE = [{"apre": "09:00", "chiude": "13:00"}, {"apre": "15:30", "chiude": "19:30"}]
+ORARI_SETTIMANA = {g: _FASCE for g in ("mar", "mer", "gio", "ven", "sab")} | {
+    "lun": [],
+    "dom": [],
+}
+
+
+def _campagna_con_orari(db, *, n_foto: int = 4, bottega=None, **campi):
+    """Come ``_campagna``, con orari e festività nel profilo della bottega."""
+    if bottega is None:
+        bottega = profilo(
+            db,
+            nome="Ceramiche Bianchi",
+            canali=list(DUE_CANALI),
+            frequenza="f3_4",
+            orari_settimana=ORARI_SETTIMANA,
+            festivita=[{"nome": "Patrono", "dal": "01-29", "al": None}],
+        )
+    dati = dict(profilo_id=bottega.id, inizio=INIZIO, fine=FINE)
+    dati.update(campi)
+    campagna = campagna_inviata(db, **dati)
+    mazzo = campagne.gruppi_della_campagna(db, campagna.id)[0]
+    for _ in range(n_foto - 4):
+        foto(db, gruppo=mazzo)
+    db.commit()
+    return campagna
+
+
+def test_r51_una_sola_uscita_con_immagine_ai_comunica_orari_e_chiusure(db, ai):
+    """4 foto e 6 post chiesti: l'ultima delle 2 uscite con immagine AI."""
+    campagna = _campagna_con_orari(db)
+
+    _job(campagna.id)
+
+    assert campagna.stato == "in_revisione"
+    assert _chiamate(ai, "pianifica_campagna")[0]["mesi_per_orari"] == ["2030-01"]
+    uscite = uscite_della_campagna(db, campagna.id)
+    assert [u.informativa for u in uscite] == [False] * 5 + [True]
+    for canale in DUE_CANALI:
+        informativo = _post_del_canale(db, campagna, canale)[5]
+        assert informativo.riempitivo == "immagine_ai"
+        testo = informativo.versione_corrente.testo
+        assert "I nostri orari:\nlunedì: chiuso\n" in testo
+        assert "da martedì a sabato: 9:00–13:00 e 15:30–19:30" in testo
+        assert "Chiusure in arrivo:\nPatrono: 29 gennaio" in testo
+        assert testo.endswith("Immagine creata con AI")
+        assert informativo.versione_corrente.errori_validazione == []
+        altri = _post_del_canale(db, campagna, canale)[:5]
+        assert all("I nostri orari" not in p.versione_corrente.testo for p in altri)
+    scritti = [c for c in _chiamate(ai, "genera_post") if c.get("orari_e_chiusure")]
+    assert len(scritti) == 2
+
+
+def test_r51_senza_orari_nel_profilo_nessuna_uscita_e_informativa(db, ai):
+    campagna = _campagna(db, n_foto=4)
+
+    _job(campagna.id)
+
+    assert _chiamate(ai, "pianifica_campagna")[0]["mesi_per_orari"] == []
+    assert not any(u.informativa for u in uscite_della_campagna(db, campagna.id))
+
+
+def test_r51_senza_immagini_ai_nessuna_uscita_e_informativa(db, ai):
+    campagna = _campagna_con_orari(db, n_foto=6)
+
+    _job(campagna.id)
+
+    assert campagna.stato == "in_revisione"
+    assert not any(u.informativa for u in uscite_della_campagna(db, campagna.id))
+
+
+def test_r51_sotto_i_4_post_non_si_comunicano_gli_orari(db, ai):
+    # 7 giorni con 2 post a settimana: 2 post per canale.
+    campagna = _campagna_con_orari(
+        db, fine=INIZIO + timedelta(days=6), frequenza="f1_2"
+    )
+    limiti = {"facebook": {"post_chiesti": 2}, "instagram": {"post_chiesti": 2}}
+    assert generazione.mesi_per_orari(db, campagna, limiti) == []
+
+
+def test_r51_un_mese_gia_coperto_da_un_altra_campagna_resta_fuori(db, ai):
+    prima = _campagna_con_orari(db)
+    _job(prima.id)
+    assert any(u.informativa for u in uscite_della_campagna(db, prima.id))
+    bottega = db.get(ProfiloBottega, prima.profilo_id)
+    seconda = _campagna_con_orari(
+        db, bottega=bottega, inizio=date(2030, 1, 21), fine=date(2030, 2, 17)
+    )
+    limiti = {"facebook": {"post_chiesti": 6}}
+    assert generazione.mesi_per_orari(db, seconda, limiti) == ["2030-02"]
+
+
+def test_r51_un_post_informativo_passato_a_una_foto_vera_non_copre_il_mese(db, ai):
+    prima = _campagna_con_orari(db)
+    _job(prima.id)
+    for post in post_della_campagna(db, prima.id):
+        if db.get(Uscita, post.uscita_id).informativa:
+            post.riempitivo = None
+    db.flush()
+    bottega = db.get(ProfiloBottega, prima.profilo_id)
+    seconda = _campagna_con_orari(
+        db, bottega=bottega, inizio=date(2030, 1, 21), fine=date(2030, 2, 17)
+    )
+    limiti = {"facebook": {"post_chiesti": 6}}
+    assert generazione.mesi_per_orari(db, seconda, limiti) == ["2030-01", "2030-02"]

@@ -1,10 +1,15 @@
-"""Avvia API, worker e frontend con un solo comando, e li ferma insieme.
+"""Avvia API, worker, frontend e posta locale con un solo comando, e li ferma insieme.
 
 Dalla radice del repository:
 
-    uv run python avvia.py                tutto: API, worker e frontend
-    uv run python avvia.py --senza-web    solo API e worker
+    uv run python avvia.py                tutto: API, worker, frontend e Mailpit
+    uv run python avvia.py --senza-web    solo API, worker e Mailpit
     uv run python avvia.py --no-log       nessuna scrittura in logs/
+
+Mailpit (il catcher della posta, http://localhost:8025) parte se `SMTP_HOST`
+in `backend/.env` è questa macchina e `prepara.py` l'ha scaricato in
+`.strumenti/` (o è nel PATH). Con un server di posta vero non parte. Se le
+sue porte sono già occupate si dà per acceso e non si riavvia.
 
 Per riavviare si preme Ctrl+C (ferma tutto) e si rilancia il comando: l'API si
 ricarica da sola a ogni modifica, il worker no. Se una porta è già occupata o un
@@ -52,6 +57,9 @@ FILE_LOG_RUNTIME = CARTELLA_LOGS / "app_runtime.log"
 FILE_REGISTRO_AVVII = CARTELLA_LOGS / "registro_avvii.log"
 FILE_PID = CARTELLA_LOGS / "avvia.pid"
 WINDOWS = os.name == "nt"
+STRUMENTI = RADICE / ".strumenti"
+PORTA_MAILPIT_WEB = 8025
+HOST_LOCALI = {"localhost", "127.0.0.1", "::1", ""}
 
 SECONDI_ATTESA_API = 45
 _COLORI_ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
@@ -83,7 +91,7 @@ def _stampa_sicura(messaggio: str, file=None) -> None:
         )
 
 
-def _servizi(con_web: bool) -> list[Servizio]:
+def _servizi(con_web: bool, mailpit: Servizio | None = None) -> list[Servizio]:
     servizi = [
         Servizio(
             "api",
@@ -112,7 +120,51 @@ def _servizi(con_web: bool) -> list[Servizio]:
         # Su Windows `npm` è `npm.cmd`: `which` trova quello giusto.
         npm = shutil.which("npm") or "npm"
         servizi.append(Servizio("web", [npm, "run", "dev"], FRONTEND, porta=5173))
+    if mailpit is not None:
+        servizi.append(mailpit)
     return servizi
+
+
+def _eseguibile_mailpit() -> str | None:
+    locale = STRUMENTI / ("mailpit.exe" if WINDOWS else "mailpit")
+    if locale.is_file():
+        return str(locale)
+    return shutil.which("mailpit")
+
+
+def _mailpit(env: dict[str, str]) -> tuple[Servizio | None, str | None]:
+    """Il servizio Mailpit da avviare, oppure perché non parte (una riga)."""
+    if env.get("SMTP_HOST", "localhost").strip().lower() not in HOST_LOCALI:
+        return None, None  # server di posta vero: niente catcher locale
+    porta_smtp_testo = env.get("SMTP_PORT", "1025").strip() or "1025"
+    if not porta_smtp_testo.isdigit():
+        return None, "SMTP_PORT non è un numero: Mailpit non parte."
+    porta_smtp = int(porta_smtp_testo)
+    occupate = [p for p in (porta_smtp, PORTA_MAILPIT_WEB) if _porta_occupata(p)]
+    if len(occupate) == 2:
+        return None, (
+            f"La posta locale risponde già (porte {porta_smtp} e "
+            f"{PORTA_MAILPIT_WEB}): uso quella."
+        )
+    if occupate:
+        return None, (
+            f"La porta {occupate[0]} è occupata da un altro programma: Mailpit "
+            "non parte e le email non arriveranno."
+        )
+    eseguibile = _eseguibile_mailpit()
+    if eseguibile is None:
+        return None, (
+            "Mailpit non è installato: le email (inviti, notifiche) non "
+            "arriveranno. `uv run python prepara.py` lo scarica."
+        )
+    comando = [
+        eseguibile,
+        "--smtp",
+        f"127.0.0.1:{porta_smtp}",
+        "--listen",
+        f"127.0.0.1:{PORTA_MAILPIT_WEB}",
+    ]
+    return Servizio("posta", comando, RADICE, porta=PORTA_MAILPIT_WEB), None
 
 
 def _porta_occupata(porta: int) -> bool:
@@ -165,7 +217,7 @@ def _controlli(servizi: list[Servizio]) -> list[str]:
         problemi.append("`uv` non è installato: serve per API e worker.")
     if not (BACKEND / ".env").exists():
         problemi.append(
-            "Manca backend/.env: `uv run python allinea.py` lo crea da .env.example."
+            "Manca backend/.env: `uv run python prepara.py` lo crea da .env.example."
         )
     else:
         errore_db = _database_raggiungibile(_leggi_env())
@@ -472,7 +524,10 @@ def main() -> int:
     )
     argomenti = parser.parse_args()
 
-    servizi = _servizi(con_web=not argomenti.senza_web)
+    mailpit, nota_posta = _mailpit(_leggi_env())
+    servizi = _servizi(con_web=not argomenti.senza_web, mailpit=mailpit)
+    if nota_posta:
+        _stampa_sicura(f"[avviso] {nota_posta}")
     problemi = _controlli(servizi)
     registrazione = not argomenti.no_log
     if registrazione:
@@ -514,9 +569,22 @@ def main() -> int:
         for servizio, processo in avviati:
             if servizio.nome == "api" and servizio.porta:
                 _controlla_api_in_background(servizio, processo)
+        posta_avvisata = False
         while True:
             for servizio, processo in avviati:
                 if processo.poll() is not None:
+                    if servizio.nome == "posta":
+                        # La posta locale non è indispensabile: se Mailpit si
+                        # ferma, API, worker e frontend restano accesi.
+                        if not posta_avvisata:
+                            _stampa_sicura(
+                                f"! Mailpit si è fermato (codice "
+                                f"{processo.returncode}): le email non arrivano "
+                                "più, il resto continua.",
+                                file=sys.stderr,
+                            )
+                            posta_avvisata = True
+                        continue
                     motivo = (
                         f"{servizio.nome} si è fermato (codice {processo.returncode})"
                     )

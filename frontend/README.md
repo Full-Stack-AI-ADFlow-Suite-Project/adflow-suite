@@ -21,8 +21,8 @@ verso il backend su http://localhost:8000 (`vite.config.ts`).
 ## API vere e dati di esempio
 
 Di default le pagine chiamano le API vere: serve il backend avviato
-(`uv run uvicorn app.main:app --reload` da `backend/`), con il worker per la
-generazione e la pubblicazione e gli utenti del seed (`backend/README.md`).
+(`uv run uvicorn app.main:app --reload` da `backend/`), con il worker (generazione,
+pubblicazione e inviti) e gli utenti del seed (`backend/README.md`).
 
 Per lavorare a una pagina senza il backend ci sono i dati di esempio di
 `src/api/esempi/`, con la forma delle API di architettura §3. Si accendono con un file
@@ -39,6 +39,8 @@ Utenti di esempio, password `prova`:
 | `mario@falegnameriabianchi.it` | artigiano | `/campagna` |
 | `laura@consorzio.example` | operatore | `/da-approvare` |
 | `admin@consorzio.example` | admin | `/da-approvare` |
+
+La pagina dell'invito (ADR-128) si prova con il link `/attiva#t=prova`, per l'artigiano di prova Giulia Neri. Il link "già usato" vale finché la pagina resta aperta: con un ricaricamento gli esempi ripartono da capo. Gli artigiani creati da Nuovo artigiano esistono solo in memoria e non hanno una scheda.
 
 ## Controlli
 

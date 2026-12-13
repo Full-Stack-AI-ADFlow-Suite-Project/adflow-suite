@@ -539,3 +539,25 @@ def test_pubblica_campagna_vuole_campagna_e_canale(
 ) -> None:
     with pytest.raises(SystemExit):
         cli.main(argomenti)
+
+
+# --- prova-email (ADR-128) ----------------------------------------------------
+
+
+def test_prova_email_manda_al_server_configurato(posta, capsys) -> None:
+    from app.cli import main
+
+    assert main(["prova-email", "--a", "consorzio@example.test"]) == 0
+    (email,) = posta.inviate
+    assert email.destinatario == "consorzio@example.test"
+    assert email.oggetto == "Prova della posta di AdFlow"
+    assert "Email accettata da" in capsys.readouterr().out
+
+
+def test_prova_email_non_riuscita_dice_cosa_controllare(posta, capsys) -> None:
+    from app.cli import main
+
+    posta.fallimenti = 1
+    assert main(["prova-email", "--a", "consorzio@example.test"]) == 1
+    errore = capsys.readouterr().err
+    assert "Invio non riuscito" in errore and "SMTP_TLS" in errore

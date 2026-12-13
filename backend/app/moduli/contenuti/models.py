@@ -67,6 +67,10 @@ class Uscita(Base):
     )
     numero: Mapped[int] = mapped_column(Integer, nullable=False)
     tema: Mapped[str] = mapped_column(Text, nullable=False)
+    # R-51: l'uscita che comunica orari e chiusure, al più una al mese per bottega.
+    informativa: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
 
 
 class Post(Base):

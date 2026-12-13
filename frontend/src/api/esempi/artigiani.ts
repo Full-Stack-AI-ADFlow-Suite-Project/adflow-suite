@@ -13,8 +13,8 @@ import { sessioneEsempio, USA_ESEMPI } from "./accesso";
 export { USA_ESEMPI } from "./accesso";
 
 export const canaliEsempio: CanaleCollegato[] = [
-  { canale: "facebook", collegato: true },
-  { canale: "instagram", collegato: true },
+  { canale: "facebook", collegato: true, pubblicazione_reale: true },
+  { canale: "instagram", collegato: true, pubblicazione_reale: false },
 ];
 
 export const profiloEsempio: ProfiloBottega = {
@@ -115,11 +115,11 @@ const PROFILO_BASE: ProfiloPubblico = {
   cortesia: "tu",
   vincoli: "Niente sconti non autorizzati",
   frequenza: "f3_4",
-  orari: null,
   social_esistenti: null,
   foto_policy: { quantita_mese: "da5_a12" },
   eventi_ricorrenti: null,
-  chiusure: null,
+  orari_settimana: null,
+  festivita: null,
   aggiornato_il: "2026-10-10T00:00:00Z",
 };
 function chiaveProfilo(): { chiave: string; id: number } {

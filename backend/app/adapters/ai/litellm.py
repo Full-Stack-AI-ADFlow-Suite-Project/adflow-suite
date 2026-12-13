@@ -62,7 +62,8 @@ DIMENSIONE_IMMAGINE = "1024x1024"
 QUALITA_IMMAGINE = "medium"
 FORMATI_IMMAGINE = {"PNG": "image/png", "JPEG": "image/jpeg"}
 # Del profilo l'AI vede solo ciò che serve a scrivere: non il referente, il
-# sito o i profili social.
+# sito o i profili social. Orari e chiusure non ci sono: il post che li comunica
+# li riceve dal codice, in fondo al testo (R-51).
 CAMPI_DEL_PROFILO = (
     "nome",
     "citta",
@@ -81,7 +82,6 @@ CAMPI_DEL_PROFILO = (
     "cortesia",
     "vincoli",
     "eventi_ricorrenti",
-    "chiusure",
 )
 
 R = TypeVar("R", bound=BaseModel)
@@ -101,7 +101,7 @@ _FILTRO = ("content_policy", "moderation_blocked", "safety system")
 
 @lru_cache
 def _prompt(nome: str) -> str:
-    """Il testo di ``prompts/<nome>.md``; il nome porta la versione (``piano_v5``)."""
+    """Il testo di ``prompts/<nome>.md``; il nome porta la versione (``piano_v6``)."""
     return (CARTELLA_PROMPT / f"{nome}.md").read_text(encoding="utf-8")
 
 
@@ -245,6 +245,11 @@ class AILiteLLM(AIAdapter):
         self._prezzo_uscita = impostazioni.ai_prezzo_uscita_milione
         self._modello_immagini = impostazioni.ai_modello_immagini
         self._prezzo_immagine = impostazioni.ai_prezzo_immagine
+        self._prezzi_immagine_milione = (
+            impostazioni.ai_prezzo_immagine_ingresso_milione,
+            impostazioni.ai_prezzo_immagine_uscita_testo_milione,
+            impostazioni.ai_prezzo_immagine_uscita_milione,
+        )
         for nome, valore in (
             ("AI_MODELLO_VISIONE", self._modello_visione),
             ("AI_MODELLO_TESTO", self._modello_testo),
@@ -376,17 +381,25 @@ class AILiteLLM(AIAdapter):
             ) from None
 
     def _uso(self, tipo: str, modello: str, risposta: Any) -> UsoAI:
-        """Token e costo in dollari (R-44): prima LiteLLM, poi i prezzi di configurazione."""
+        """Token e costo in dollari (R-44): prima LiteLLM, poi i prezzi di configurazione.
+
+        LiteLLM, per un modello che non ha nel listino, a volte risponde 0 invece
+        di un errore (così per ``openrouter/anthropic/claude-sonnet-5.5``): con
+        dei token, un costo 0 vale come prezzo sconosciuto.
+        """
         uso = getattr(risposta, "usage", None)
         ingresso = getattr(uso, "prompt_tokens", None)
         uscita = getattr(uso, "completion_tokens", None)
         try:
             costo = Decimal(str(litellm.completion_cost(completion_response=risposta)))
         except Exception:  # noqa: BLE001 - modello di cui LiteLLM non sa il prezzo
+            costo = None
+        if not costo and (ingresso or uscita):
             costo = (
                 Decimal(ingresso or 0) * self._prezzo_ingresso
                 + Decimal(uscita or 0) * self._prezzo_uscita
             ) / Decimal(1_000_000)
+        costo = costo or Decimal(0)
         return UsoAI(
             tipo=tipo,
             provider=PROVIDER,
@@ -397,15 +410,62 @@ class AILiteLLM(AIAdapter):
         )
 
     def _costo_immagine(self, modello: str, risposta: Any) -> Decimal:
-        """Dollari di un'immagine: prima LiteLLM, poi il prezzo di configurazione."""
+        """Dollari di un'immagine (R-44).
+
+        Con i prezzi a token del modello delle immagini in configurazione e i
+        token nella risposta, il costo è token × prezzo: è il caso di
+        OpenRouter, che fa pagare le immagini così. Altrimenti prima LiteLLM,
+        poi il prezzo fisso per immagine della configurazione. Un costo 0 di
+        LiteLLM vale come prezzo sconosciuto, come in ``_uso``: un'immagine
+        creata non è mai gratis.
+        """
+        a_token = self._costo_immagine_a_token(getattr(risposta, "usage", None))
+        if a_token is not None:
+            return a_token
         try:
-            return Decimal(
+            costo = Decimal(
                 str(
                     litellm.completion_cost(completion_response=risposta, model=modello)
                 )
             )
         except Exception:  # noqa: BLE001 - modello di cui LiteLLM non sa il prezzo
             return self._prezzo_immagine
+        return costo or self._prezzo_immagine
+
+    def _costo_immagine_a_token(self, uso: Any) -> Decimal | None:
+        """Token × prezzo di un'immagine; ``None`` senza prezzi o senza token.
+
+        I token in uscita hanno due prezzi: quelli dell'immagine e quelli del
+        testo e del ragionamento. Se la risposta non li separa, valgono tutti al
+        prezzo dell'immagine. Via OpenRouter la risposta porta solo i token
+        dell'immagine, senza quelli del testo: il costo risulta un po' più basso
+        del conto (roadmap, limiti noti).
+        """
+        (
+            ingresso_milione,
+            uscita_testo_milione,
+            uscita_milione,
+        ) = self._prezzi_immagine_milione
+        if not any(self._prezzi_immagine_milione):
+            return None
+        ingresso = _token(uso, "input_tokens", "prompt_tokens")
+        uscita = _token(uso, "output_tokens", "completion_tokens")
+        if ingresso is None and uscita is None:
+            return None
+        uscita = uscita or 0
+        dettagli = _campo(uso, "output_tokens_details") or _campo(
+            uso, "completion_tokens_details"
+        )
+        uscita_immagine = _token(dettagli, "image_tokens")
+        if uscita_immagine is None:
+            uscita_immagine = uscita
+        uscita_immagine = min(uscita_immagine, uscita)
+        uscita_testo = uscita - uscita_immagine
+        return (
+            Decimal(ingresso or 0) * ingresso_milione
+            + Decimal(uscita_testo) * uscita_testo_milione
+            + Decimal(uscita_immagine) * uscita_milione
+        ) / Decimal(1_000_000)
 
     # --- interfaccia -----------------------------------------------------
 
@@ -480,6 +540,7 @@ class AILiteLLM(AIAdapter):
         *,
         non_prima_di: datetime,
         orari_occupati: Sequence[Mapping[str, Any]] = (),
+        mesi_per_orari: Sequence[str] = (),
         piano_precedente: Mapping[str, Any] | None = None,
         violazioni: Sequence[Mapping[str, Any]] | None = None,
     ) -> PianoAI:
@@ -499,6 +560,7 @@ class AILiteLLM(AIAdapter):
             },
             "non_prima_di": non_prima_di,
             "orari_occupati": [dict(uno) for uno in orari_occupati],
+            "mesi_per_orari": list(mesi_per_orari),
             "canali": {
                 canale: {
                     "post_chiesti": limite["post_chiesti"],
@@ -530,17 +592,17 @@ class AILiteLLM(AIAdapter):
             "piano",
             self._modello_testo,
             [
-                {"role": "system", "content": _prompt("piano_v5")},
+                {"role": "system", "content": _prompt("piano_v6")},
                 {"role": "user", "content": _json(richiesta)},
             ],
             RispostaPiano,
-            versione_prompt="piano_v5",
+            versione_prompt="piano_v6",
         )
         return PianoAI(
             contenuto=risposta.model_dump(),
             provider=PROVIDER,
             modello=self._modello_testo,
-            versione_prompt="piano_v5",
+            versione_prompt="piano_v6",
         )
 
     def genera_post(
@@ -574,6 +636,7 @@ class AILiteLLM(AIAdapter):
                 "foto": [_valutazione(foto) for foto in post.foto],
                 "senza_foto": not post.foto,
                 "immagine_creata_con_ai": post.riempitivo == "immagine_ai",
+                "orari_e_chiusure": post.informativa,
             },
             "scheda_del_canale": dict(scheda),
         }
@@ -594,11 +657,11 @@ class AILiteLLM(AIAdapter):
             "testo",
             self._modello_testo,
             [
-                {"role": "system", "content": _prompt("post_v4")},
+                {"role": "system", "content": _prompt("post_v6")},
                 {"role": "user", "content": _json(richiesta)},
             ],
             RispostaPost,
-            versione_prompt="post_v4",
+            versione_prompt="post_v6",
         )
         hashtag = [uno.strip().lstrip("#").strip() for uno in risposta.hashtag]
         return PostScritto(
@@ -606,7 +669,7 @@ class AILiteLLM(AIAdapter):
             hashtag=[uno for uno in hashtag if uno],
             provider=PROVIDER,
             modello=self._modello_testo,
-            versione_prompt="post_v4",
+            versione_prompt="post_v6",
         )
 
     def genera_immagine(self, prompt: str) -> ImmagineAI:
@@ -656,8 +719,8 @@ class AILiteLLM(AIAdapter):
             tipo="immagine",
             provider=PROVIDER,
             modello=modello,
-            token_ingresso=getattr(uso, "input_tokens", None),
-            token_uscita=getattr(uso, "output_tokens", None),
+            token_ingresso=_token(uso, "input_tokens", "prompt_tokens"),
+            token_uscita=_token(uso, "output_tokens", "completion_tokens"),
             immagini=1,
             costo_usd=self._costo_immagine(modello, risposta),
             versione_prompt=VERSIONE_PROMPT_IMMAGINE,
@@ -696,6 +759,24 @@ def _leggi_immagine(risposta: Any, modello: str) -> ImmagineAI:
         modello=modello,
         versione_prompt=VERSIONE_PROMPT_IMMAGINE,
     )
+
+
+def _campo(oggetto: Any, nome: str) -> Any:
+    """Un campo dell'``usage``, che LiteLLM dà come oggetto o come dizionario."""
+    if oggetto is None:
+        return None
+    if isinstance(oggetto, Mapping):
+        return oggetto.get(nome)
+    return getattr(oggetto, nome, None)
+
+
+def _token(oggetto: Any, *nomi: str) -> int | None:
+    """Il primo dei campi ``nomi`` che è un numero di token; ``None`` se nessuno."""
+    for nome in nomi:
+        valore = _campo(oggetto, nome)
+        if isinstance(valore, int) and not isinstance(valore, bool) and valore >= 0:
+            return valore
+    return None
 
 
 def _millisecondi(inizio: float) -> int:

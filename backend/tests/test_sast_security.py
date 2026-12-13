@@ -94,6 +94,10 @@ def _impostazioni_produzione(**extra) -> Impostazioni:
         database_url_test="postgresql+psycopg://app:pass@db/app_test",
         ambiente="produzione",
         login_limite_segreto="segreto-casuale-di-test-lungo-32-caratteri",
+        inviti_segreto="segreto-degli-inviti-di-test-lungo-32-caratteri",
+        smtp_tls="starttls",
+        url_pubblico_app="https://adflow.example.test",
+        consorzio_email="consorzio@example.com",
         **extra,
     )
 

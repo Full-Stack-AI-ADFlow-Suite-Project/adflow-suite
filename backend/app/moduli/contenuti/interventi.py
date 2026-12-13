@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.adapters.ai import PostAI, ottieni_ai
 from app.core.config import leggi_impostazioni
 from app.core.errori import DatiNonValidi, StatoNonValido
+from app.moduli.artigiani import service as artigiani
 from app.moduli.campagne import service as campagne
 
 from .domain import (
@@ -23,7 +24,6 @@ from .domain import (
     MODIFICA,
     RIGENERA,
     RIGENERA_IMMAGINE,
-    SCHEDE_CANALE,
     STATI_CHE_USANO_LA_FOTO,
     TIPI_INTERVENTO_IN_CORSO,
 )
@@ -34,6 +34,9 @@ from .generazione import (
     _foto_ai,
     _gruppo_dell_uscita,
     _snapshot,
+    blocco_degli_orari,
+    con_orari,
+    scheda_per_il_testo,
 )
 from .immagini_ai import (
     IMMAGINE_NON_CREATA,
@@ -298,7 +301,12 @@ def rigenera_immagine(
         corrente = uno.versione_corrente
         testo = corrente.testo
         if uno.riempitivo != IMMAGINE_AI:
-            testo = con_dicitura(testo)
+            # Torna un'immagine AI: tornano la dicitura e, sull'uscita
+            # informativa, il riquadro di orari e chiusure (R-51).
+            uno.riempitivo = IMMAGINE_AI
+            testo = con_dicitura(
+                con_orari(testo, blocco_degli_orari(campagna, uscita, uno))
+            )
         errori = [
             dict(errore)
             for errore in valida_testo(
@@ -484,8 +492,10 @@ def cambia_foto(
     posizioni (caroselli, congelati) si copiano. Testo e hashtag restano quelli
     della versione corrente, salvo la dicitura: da un'immagine AI a una foto
     vera il testo perde «Immagine creata con AI» e il post non è più
-    ``immagine_ai``. Gli errori del validatore si ricalcolano. La spunta cade,
-    non nascono cicli (R-03) e non si tocca l'autore delle versioni vecchie.
+    ``immagine_ai``. Un post che non è più ``immagine_ai`` perde anche il
+    riquadro di orari e chiusure (R-51). Gli errori del validatore si
+    ricalcolano. La spunta cade, non nascono cicli (R-03) e non si tocca
+    l'autore delle versioni vecchie.
 
     Con ``riscrivi_testo`` (solo in ``in_revisione``) accende l'intervento
     ``rigenera_totale``: il testo lo riscrive il job ``rigenera_post``, con un
@@ -521,6 +531,9 @@ def cambia_foto(
     testo = corrente.testo
     if record.riempitivo == IMMAGINE_AI and scelta.origine != "creata_ai":
         testo = senza_dicitura(testo)
+    if record.riempitivo == IMMAGINE_AI:
+        # R-51: senza l'immagine AI il post non è più informativo.
+        testo = artigiani.senza_orari(testo)
     errori = [
         dict(errore)
         for errore in valida_testo(
@@ -725,6 +738,8 @@ def rigenera(
     }
     foto = [per_id[l.foto_id] for l in corrente.legami_foto if l.foto_id in per_id]
     gruppo = _gruppo_dell_uscita(db, campagna, uscita)
+    # R-51: come in generazione, il riquadro di orari e chiusure lo mette il codice.
+    orari = blocco_degli_orari(campagna, uscita, record)
     da_scrivere = PostAI(
         canale=record.canale,
         tema=uscita.tema,
@@ -741,6 +756,7 @@ def rigenera(
             if record.riempitivo == IMMAGINE_AI and foto
             else None
         ),
+        informativa=orari is not None,
     )
     dicitura = record.riempitivo == IMMAGINE_AI and bool(foto)
     rifiutate = [v.testo for v in record.versioni if v.testo.strip()]
@@ -756,7 +772,7 @@ def rigenera(
                 snapshot,
                 _campagna_ai(campagna),
                 da_scrivere,
-                SCHEDE_CANALE[record.canale],
+                scheda_per_il_testo(record.canale, orari),
                 testo_precedente=precedente,
                 violazioni=errori,
                 versioni_rifiutate=rifiutate,
@@ -774,6 +790,7 @@ def rigenera(
             db, campagna.id, ai.ultimo_uso, post_id=record.id, tentativo=riscrittura
         )
         scritto_dall_ai = scritto.testo
+        scritto = replace(scritto, testo=con_orari(scritto.testo, orari))
         if dicitura:
             scritto = replace(scritto, testo=con_dicitura(scritto.testo))
         errori = valida_testo(scritto.testo, scritto.hashtag, record.canale, snapshot)

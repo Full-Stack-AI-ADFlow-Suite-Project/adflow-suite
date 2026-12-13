@@ -634,8 +634,7 @@ function conAvvisi(c: CampagnaDettaglio): CampagnaDettaglio {
     .filter((g) => g.origine === "caricate")
     .reduce((n, g) => n + g.foto.length, 0);
   const avvisi: string[] = [];
-  if (chiesti > 0 && nFoto < chiesti) avvisi.push("foto_poche");
-  if (chiesti > nFoto && chiesti - nFoto > nFoto / 2)
+  if (canali.length > 0 && chiesti > 0 && (chiesti - nFoto) * 2 >= chiesti)
     avvisi.push("riempitivi_molti");
   const qMese = profiloEsempio.foto_policy.quantita_mese;
   const postSett = POST_A_SETTIMANA[profiloEsempio.frequenza] ?? 3;

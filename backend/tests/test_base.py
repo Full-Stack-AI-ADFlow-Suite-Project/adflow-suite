@@ -87,6 +87,10 @@ def test_la_vecchia_variabile_dell_orologio_non_conta_piu() -> None:
         database_url_test="postgresql://finto",
         login_limite_segreto="s" * 32,
         cookie_secure=True,
+        inviti_segreto="i" * 32,
+        smtp_tls="starttls",
+        url_pubblico_app="https://adflow.example.test",
+        consorzio_email="consorzio@example.com",
     )
     impostazioni = Impostazioni(
         **valori, ambiente="produzione", OROLOGIO_GIORNI_AVANTI=12

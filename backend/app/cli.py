@@ -10,8 +10,13 @@ Da ``backend/``::
     python -m app.cli demo --foto CARTELLA [--quante N]
     python -m app.cli pubblica-campagna --campagna ID --canale facebook
     python -m app.cli pubblica-tutte --canale facebook
+    python -m app.cli prova-email --a INDIRIZZO
 
 La password si chiede a terminale: non passa dagli argomenti né finisce in git.
+
+``prova-email`` manda un'email di prova con il server di posta di
+``backend/.env`` (``SMTP_*``): si usa dopo averlo configurato, prima di invitare
+il primo artigiano (ADR-128). In locale arriva a Mailpit.
 
 ``prova-ai`` genera una campagna `inviata` con il provider scelto in
 ``backend/.env`` (``AI_PROVIDER=litellm`` per quello vero) e stampa cosa ha
@@ -55,6 +60,7 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.adapters.email import Email, ErroreInvio, ottieni_email
 from app.adapters.archivio import ottieni_archivio
 from app.core.coda import PUBBLICA_CAMPAGNA, accoda
 from app.core.coda import app as coda_app
@@ -122,7 +128,22 @@ PROFILO_SEED = dict(
             "tipo": "fiera_mercatino",
         }
     ],
-    chiusure="Due settimane ad agosto.",
+    # R-51: chiusa domenica e lunedì; martedì–sabato su due fasce.
+    orari_settimana={
+        **{
+            giorno: [
+                {"apre": "09:00", "chiude": "13:00"},
+                {"apre": "15:30", "chiude": "19:30"},
+            ]
+            for giorno in ("mar", "mer", "gio", "ven", "sab")
+        },
+        "lun": [],
+        "dom": [],
+    },
+    festivita=[
+        {"nome": "Ferie estive", "dal": "08-08", "al": "08-22"},
+        {"nome": "Natale e Santo Stefano", "dal": "12-25", "al": "12-26"},
+    ],
 )
 
 
@@ -777,7 +798,39 @@ def _parser() -> argparse.ArgumentParser:
         choices=CANALI,
         help="canale da pubblicare (obbligatorio, si ripete per averne più d'uno)",
     )
+    posta = comandi.add_parser(
+        "prova-email", help="manda un'email di prova con il server di posta configurato"
+    )
+    posta.add_argument("--a", required=True, dest="a", help="indirizzo di destinazione")
     return parser
+
+
+def esegui_prova_email(indirizzo: str) -> int:
+    """Manda un'email di prova; dice solo se il server l'ha accettata."""
+    impostazioni = leggi_impostazioni()
+    try:
+        ottieni_email().invia(
+            Email(
+                destinatario=indirizzo,
+                oggetto="Prova della posta di AdFlow",
+                corpo=(
+                    "Se leggi questa email, AdFlow può mandare gli inviti agli "
+                    "artigiani.\n"
+                ),
+            )
+        )
+    except ErroreInvio as errore:
+        print(
+            f"Invio non riuscito ({errore}): controlla SMTP_HOST, SMTP_PORT, "
+            "SMTP_TLS, SMTP_UTENTE e SMTP_PASSWORD in backend/.env.",
+            file=sys.stderr,
+        )
+        return 1
+    print(
+        f"Email accettata da {impostazioni.smtp_host}:{impostazioni.smtp_port} "
+        f"(cifratura: {impostazioni.smtp_tls})."
+    )
+    return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -820,6 +873,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return esegui_pubblica_campagna(argomenti.campagna, argomenti.canale)
         elif argomenti.comando == "pubblica-tutte":
             return esegui_pubblica_tutte(argomenti.canale)
+        elif argomenti.comando == "prova-email":
+            return esegui_prova_email(argomenti.a)
         elif argomenti.comando == "cambia-password":
             password = _chiedi_password("Nuova password")
             with transazione() as db:

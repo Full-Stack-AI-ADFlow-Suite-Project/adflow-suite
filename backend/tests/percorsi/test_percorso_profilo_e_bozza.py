@@ -274,7 +274,8 @@ def test_percorso_profilo_bozza_e_archivio(
     profilo_seed = api("GET", "/profilo").json()
     assert profilo_seed["nome"] == BOTTEGA_SEED
     assert api("GET", "/canali").json() == [
-        {"canale": c, "collegato": True} for c in DUE_CANALI
+        {"canale": c, "collegato": True, "pubblicazione_reale": False}
+        for c in DUE_CANALI
     ]
 
     # "Modifica" salva senza duplicare la riga sul database (CA-06)

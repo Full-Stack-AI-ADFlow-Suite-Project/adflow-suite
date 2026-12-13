@@ -12,7 +12,11 @@ from app.main import app
 from app.moduli.accesso import service as accesso
 from app.moduli.artigiani import service
 from app.moduli.artigiani.models import AccountSocial, ProfiloBottega
-from app.moduli.artigiani.profilo_schemas import ProfiloScrittura
+from app.moduli.artigiani import domain
+from app.moduli.artigiani.profilo_schemas import (
+    ProfiloScrittura,
+    giorni_della_festivita,
+)
 from tests.moduli.accesso.fabbrica import utente, PASSWORD_DI_PROVA
 from tests.moduli.artigiani.fabbrica import profilo
 from tests.moduli.campagne.fabbrica import campagna_inviata
@@ -28,6 +32,14 @@ DATI = {
     "canali": ["facebook", "instagram"],
     "frequenza": "f3_4",
 }
+# R-51: chiuso il lunedì, mattina e pomeriggio gli altri giorni.
+_SETTIMANA = {
+    giorno: [
+        {"apre": "09:00", "chiude": "13:00"},
+        {"apre": "15:30", "chiude": "19:30"},
+    ]
+    for giorno in ("mar", "mer", "gio", "ven", "sab", "dom")
+} | {"lun": []}
 
 
 def test_ca05_profilo_assente_restituisce_404(client, utente_di_prova):
@@ -60,8 +72,8 @@ def test_ca06_crea_legge_e_modifica_senza_duplicare(db, client, utente_di_prova)
         == 1
     )
     assert client.get("/api/canali").json() == [
-        {"canale": "facebook", "collegato": True},
-        {"canale": "instagram", "collegato": True},
+        {"canale": "facebook", "collegato": True, "pubblicazione_reale": False},
+        {"canale": "instagram", "collegato": True, "pubblicazione_reale": False},
     ]
 
 
@@ -114,8 +126,42 @@ def test_ca07_obbligatorio_mancante_non_crea(db, client, utente_di_prova, campo)
         ),
         ("storia", "Privato\x00"),
         ("storia", "Privato\ud800"),
-        ("orari", {"lunedi": "Privato\x00"}),
-        ("orari", {"numero": float("inf")}),
+        # R-51: le vecchie note libere non si scrivono più.
+        ("orari", {"nota": "Privato"}),
+        ("chiusure", "Privato"),
+        ("orari_settimana", {"lun": "Privato\x00"}),
+        ("orari_settimana", {"lun": []}),
+        (
+            "orari_settimana",
+            dict(_SETTIMANA, lun=[{"apre": "25:00", "chiude": "26:00"}]),
+        ),
+        (
+            "orari_settimana",
+            dict(_SETTIMANA, lun=[{"apre": "13:00", "chiude": "09:00"}]),
+        ),
+        (
+            "orari_settimana",
+            dict(
+                _SETTIMANA,
+                lun=[
+                    {"apre": "09:00", "chiude": "13:00"},
+                    {"apre": "12:00", "chiude": "18:00"},
+                ],
+            ),
+        ),
+        (
+            "orari_settimana",
+            dict(_SETTIMANA, lun=[{"apre": "09:00", "chiude": "10:00"}] * 3),
+        ),
+        ("orari_settimana", {giorno: [] for giorno in _SETTIMANA}),
+        ("festivita", [{"nome": "Privato", "dal": "02-30", "al": None}]),
+        ("festivita", [{"nome": "Privato", "dal": "13-01", "al": None}]),
+        ("festivita", [{"nome": " ", "dal": "08-15", "al": None}]),
+        ("festivita", [{"nome": "Privato", "dal": "08-15"}]),
+        # R-51: al più 20 voci, e un periodo dura al più 60 giorni.
+        ("festivita", [{"nome": "Privato", "dal": "08-15", "al": None}] * 21),
+        ("festivita", [{"nome": "Privato", "dal": "08-22", "al": "08-08"}]),
+        ("festivita", [{"nome": "Privato", "dal": "07-01", "al": "08-30"}]),
         ("id", 999),
         ("utente_id", 999),
         ("logo", "../../Privato"),
@@ -156,7 +202,12 @@ def test_profilo_completo_roundtrip_e_sostituzione_opzionali(client, utente_di_p
             "profili": "Pagina",
             "cosa_funziona": "Foto",
         },
-        orari={"lunedi": ["09:00", "18:00"]},
+        orari_settimana=_SETTIMANA,
+        festivita=[
+            {"nome": "Ferragosto", "dal": "08-15", "al": None},
+            {"nome": "Feste", "dal": "12-24", "al": "01-06"},
+            {"nome": "Bisestile", "dal": "02-29", "al": None},
+        ],
         eventi_ricorrenti=[
             {"nome": "Fiera", "quando": "ottobre", "tipo": "fiera_mercatino"}
         ],
@@ -277,3 +328,32 @@ def test_prime_scritture_concorrenti_creano_un_solo_profilo(motore_test):
         from app.moduli.accesso.models import Utente
 
         controllo.delete(controllo.get(Utente, persona_id))
+
+
+def test_r51_salvare_il_profilo_non_cancella_le_vecchie_note(
+    db, client, utente_di_prova
+):
+    """Le note libere di prima restano nella tabella, per migrare i profili."""
+    persona = utente_di_prova()
+    record = profilo(
+        db,
+        utente_id=persona.id,
+        orari={"nota": "Mar-Sab 9-13"},
+        chiusure="Chiuso ad agosto",
+    )
+    db.commit()
+    risposta = client.put("/api/profilo", json=dict(DATI, orari_settimana=_SETTIMANA))
+    assert risposta.status_code == 200
+    assert "orari" not in risposta.json() and "chiusure" not in risposta.json()
+    db.refresh(record)
+    assert record.orari == {"nota": "Mar-Sab 9-13"}
+    assert record.chiusure == "Chiuso ad agosto"
+    assert record.orari_settimana == _SETTIMANA
+
+
+def test_r51_durata_di_una_festivita():
+    """Un periodo con la fine prima dell'inizio finisce l'anno dopo."""
+    assert giorni_della_festivita("08-15", "08-15") == 1
+    assert giorni_della_festivita("12-24", "01-06") == 14
+    assert giorni_della_festivita("07-01", "08-29") == domain.MAX_GIORNI_FESTIVITA
+    assert giorni_della_festivita("08-22", "08-08") == 353

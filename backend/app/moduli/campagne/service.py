@@ -859,15 +859,10 @@ def dettaglio_campagna(
     # Calcolo avvisi informativi (R-25, CA-54)
     n_foto_caricate = sum(len(g.foto) for g in gruppi_db if g.origine == "caricate")
     avvisi: list[str] = []
-    for _canale in canali:
-        if chiesti > 0 and n_foto_caricate < chiesti:
-            if "foto_poche" not in avvisi:
-                avvisi.append("foto_poche")
-        if chiesti > n_foto_caricate and (chiesti - n_foto_caricate) > (
-            n_foto_caricate / 2
-        ):
-            if "riempitivi_molti" not in avvisi:
-                avvisi.append("riempitivi_molti")
+    # Almeno metà dei post di ogni canale avrà un'immagine AI: i post chiesti
+    # sono gli stessi per tutti i canali, quindi basta un conto.
+    if canali and chiesti > 0 and (chiesti - n_foto_caricate) * 2 >= chiesti:
+        avvisi.append("riempitivi_molti")
 
     if isinstance(foto_policy_val, str):
         try:
@@ -1420,13 +1415,17 @@ def riprova_campagna(db: Session, campagna_id: int, ora: datetime) -> Campagna:
     return rec
 
 
-def campagna_per_calendario(
+def campagna_leggibile(
     db: Session,
     campagna_id: int,
     utente_id: int,
     ruolo: str,
 ) -> Campagna:
-    """R-45: proprietà prima dello stato, senza esporre campagne altrui."""
+    """La campagna, se chi chiede la può leggere: il proprietario o un operatore.
+
+    A un artigiano la campagna di un altro risulta inesistente (404), come in
+    ``dettaglio_campagna``. Usata da ``contenuti`` per calendario e avanzamento.
+    """
     if ruolo not in ("artigiano", "operatore", "admin"):
         raise NonPermesso("Non hai i permessi per visualizzare le campagne.")
     record = campagna(db, campagna_id)
@@ -1434,6 +1433,17 @@ def campagna_per_calendario(
         profilo = artigiani_service.profilo_di(db, utente_id)
         if profilo is None or profilo.id != record.profilo_id:
             raise NonTrovato("Campagna non trovata.")
+    return record
+
+
+def campagna_per_calendario(
+    db: Session,
+    campagna_id: int,
+    utente_id: int,
+    ruolo: str,
+) -> Campagna:
+    """R-45: proprietà prima dello stato, senza esporre campagne altrui."""
+    record = campagna_leggibile(db, campagna_id, utente_id, ruolo)
     if record.stato not in (ATTIVA, SOSPESA, CONCLUSA, ANNULLATA):
         raise StatoNonValido("Il calendario è disponibile dopo l'approvazione.")
     return record

@@ -41,9 +41,13 @@ class ProfiloBottega(Base):
     vincoli: Mapped[str | None] = mapped_column(Text, nullable=True)
     canali: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False)
     frequenza: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Sostituiti da `orari_settimana` e `festivita` (R-51): restano per i
+    # profili scritti prima, non si mostrano e non vanno all'AI.
     orari: Mapped[dict[str, Any] | list[Any] | None] = mapped_column(
         JSONB, nullable=True
     )
+    orari_settimana: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    festivita: Mapped[list[Any] | None] = mapped_column(JSONB, nullable=True)
     social_esistenti: Mapped[dict[str, Any] | list[Any] | None] = mapped_column(
         JSONB, nullable=True
     )

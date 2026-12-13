@@ -23,6 +23,10 @@ from app.core.errori import (
 )
 from app.core.security import genera_token, hash_password, hash_token, verifica_password
 
+from app.adapters.email import Email, ottieni_email
+from app.core.coda import INVIA_INVITO, accoda
+
+from . import invito
 from .models import Sessione, Utente
 from .email import candidati_login, identita_login, normalizza_email
 
@@ -80,9 +84,14 @@ def login(
     # Il vincolo storico distingue maiuscole/minuscole: in presenza di due
     # identità equivalenti non scegliamo arbitrariamente quella con più privilegi.
     record = candidati[0] if len(candidati) == 1 else None
-    password_valida = verifica_password(
-        password, record.password_hash if record is not None else _hash_fittizio()
+    # Un account in attesa di attivazione costa una verifica scrypt come gli
+    # altri: il tempo di risposta non dice chi non ha ancora attivato.
+    hash_da_verificare = (
+        record.password_hash
+        if record is not None and not invito.in_attesa(record.password_hash)
+        else _hash_fittizio()
     )
+    password_valida = verifica_password(password, hash_da_verificare)
     if (
         record is None
         or not password_valida
@@ -384,15 +393,170 @@ def artigiani(db: Session) -> list[Utente]:
     )
 
 
-def crea_artigiano(db: Session, email: str, nome: str) -> tuple[Utente, str]:
-    """Crea l'utente artigiano: password casuale restituita solo al chiamante (R-37).
+def crea_artigiano(db: Session, email: str, nome: str) -> Utente:
+    """Crea l'utente artigiano in attesa di attivazione (R-37, ADR-128).
 
-    Il profilo sarà compilato al primo accesso. Nessun cambio password
-    obbligatorio (ADR-114); nessun commit o log di credenziali.
+    Nessuna password: l'account ha un hash che nessuna password verifica,
+    finché l'artigiano non ne sceglie una dal link dell'invito. Il profilo
+    sarà compilato al primo accesso. Nessun commit.
     """
-    password = genera_token()
     try:
-        record = crea_utente(db, email, password, nome, "artigiano")
+        record = crea_utente(db, email, genera_token(), nome, "artigiano")
     except EmailGiaRegistrata:
         raise StatoNonValido("Email già registrata.") from None
-    return record, password
+    record.password_hash = invito.hash_in_attesa()
+    db.flush()
+    return record
+
+
+def in_attesa_di_attivazione(record: Utente) -> bool:
+    """Vero se l'artigiano non ha ancora scelto la password dall'invito."""
+    return invito.in_attesa(record.password_hash)
+
+
+def chiedi_invito(db: Session, utente_id: int, *, nuovo: bool) -> None:
+    """Mette in coda l'email con il link di attivazione (ADR-128).
+
+    L'email la manda il job ``invia_invito`` dopo il salvataggio della
+    richiesta: nessuna connessione o riga resta impegnata durante l'SMTP, e il
+    job riprova se la posta non risponde. Con ``nuovo`` il job manda un link
+    nuovo e, solo se l'email parte, annulla i precedenti.
+
+    Raises:
+        NonTrovato: l'id non è di un artigiano.
+        StatoNonValido: l'artigiano ha già attivato l'accesso.
+    """
+    record = db.get(Utente, utente_id)
+    if record is None or record.ruolo != "artigiano":
+        raise NonTrovato("Artigiano non trovato.")
+    if not invito.in_attesa(record.password_hash):
+        raise StatoNonValido("L'artigiano ha già attivato l'accesso.")
+    accoda(INVIA_INVITO, utente_id=utente_id, nuovo=nuovo)
+
+
+def manda_invito(db: Session, utente_id: int, ora: datetime, *, nuovo: bool) -> bool:
+    """Manda l'email dell'invito; la chiama il job ``invia_invito``.
+
+    Restituisce ``False`` se non c'è niente da mandare (l'account non esiste
+    più, non è un artigiano attivo o ha già attivato). Con ``nuovo`` il link è
+    firmato su un hash in attesa nuovo, che si salva solo dopo che il server di
+    posta ha accettato l'email: se la posta non parte, il link già mandato
+    resta valido. Il cambio è condizionato all'hash letto, così un'attivazione
+    nel frattempo non viene sovrascritta. Nessuna riga resta bloccata durante
+    l'invio.
+
+    Raises:
+        ErroreInvio: il server di posta non ha accettato l'email; il job riprova.
+    """
+    record = db.get(Utente, utente_id, populate_existing=True)
+    if (
+        record is None
+        or record.ruolo != "artigiano"
+        or not record.attivo
+        or not invito.in_attesa(record.password_hash)
+    ):
+        return False
+    hash_letto = record.password_hash
+    hash_del_link = invito.hash_in_attesa() if nuovo else hash_letto
+    indirizzo = invito.link(invito.crea_token(record.id, hash_del_link, ora))
+    oggetto, corpo = invito.testo_email(record.nome, indirizzo)
+    ottieni_email().invia(
+        Email(destinatario=record.email, oggetto=oggetto, corpo=corpo)
+    )
+    if nuovo:
+        db.execute(
+            update(Utente)
+            .where(Utente.id == record.id, Utente.password_hash == hash_letto)
+            .values(password_hash=hash_del_link)
+            .execution_options(synchronize_session=False)
+        )
+    return True
+
+
+MESSAGGIO_INVITO_NON_VALIDO = (
+    "Il link non è valido: è scaduto o è già stato usato. "
+    "Chiedi al consorzio di mandartene uno nuovo."
+)
+
+
+class InvitoNonValido(StatoNonValido):
+    """Il link è sbagliato, scaduto o già usato: la stessa risposta per tutti."""
+
+
+def _valido_per(record: Utente | None, letto: tuple[int, int, str], ora) -> bool:
+    utente_id, scadenza, firma = letto
+    return (
+        record is not None
+        and record.ruolo == "artigiano"
+        and record.attivo
+        and invito.in_attesa(record.password_hash)
+        and invito.firma_valida(utente_id, scadenza, firma, record.password_hash, ora)
+    )
+
+
+def _utente_dell_invito(
+    db: Session, token: str, ora: datetime, *, blocca: bool
+) -> Utente:
+    """L'artigiano del link; altrimenti l'errore.
+
+    La firma si controlla prima di prendere qualsiasi lucchetto: un link falso
+    non blocca nessuna riga. Con ``blocca`` la riga si blocca solo dopo, e la
+    firma si ricontrolla sulla riga bloccata (un'attivazione o un nuovo invio
+    arrivati nel frattempo la rendono non valida). Link alterato, scaduto, già
+    usato, di un account disattivato o di chi non è artigiano danno lo stesso
+    messaggio: il link non rivela niente.
+    """
+    letto = invito.leggi_token(token)
+    if letto is None:
+        raise InvitoNonValido(MESSAGGIO_INVITO_NON_VALIDO)
+    record = db.get(Utente, letto[0], populate_existing=True)
+    if not _valido_per(record, letto, ora):
+        raise InvitoNonValido(MESSAGGIO_INVITO_NON_VALIDO)
+    if blocca:
+        record = db.scalar(
+            select(Utente)
+            .where(Utente.id == letto[0])
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        if not _valido_per(record, letto, ora):
+            raise InvitoNonValido(MESSAGGIO_INVITO_NON_VALIDO)
+    return record
+
+
+def verifica_invito(db: Session, token: str, ora: datetime) -> Utente:
+    """L'artigiano a cui è stato mandato il link, se il link vale ancora.
+
+    Sola lettura: non blocca niente e non consuma il link.
+    """
+    return _utente_dell_invito(db, token, ora, blocca=False)
+
+
+def attiva_accesso(db: Session, token: str, password: str, ora: datetime) -> Utente:
+    """L'artigiano sceglie la password dal link: il link non vale più (ADR-128).
+
+    Il blocco sulla riga dell'utente, preso dopo il controllo della firma, fa
+    vincere una sola attivazione anche con due richieste insieme. Nessun
+    commit; la sessione si apre con il login.
+
+    Raises:
+        InvitoNonValido: link alterato, scaduto o già usato.
+        DatiNonValidi: password più corta di 12 caratteri, fatta solo di spazi
+            o non valida.
+    """
+    record = _utente_dell_invito(db, token, ora, blocca=True)
+    if (
+        not _testo_valido(password)
+        or len(password) < invito.PASSWORD_MINIMA
+        or len(password) > 1024
+        or not password.strip()
+    ):
+        raise DatiNonValidi(
+            f"La password deve avere almeno {invito.PASSWORD_MINIMA} caratteri, "
+            "non solo spazi."
+        )
+    record.password_hash = hash_password(password)
+    record.deve_cambiare_password = False
+    db.execute(delete(Sessione).where(Sessione.utente_id == record.id))
+    db.flush()
+    return record

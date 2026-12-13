@@ -8,10 +8,10 @@ import {
   Alert,
   Anchor,
   Badge,
+  Box,
   Button,
   Card,
   Group,
-  Loader,
   Stack,
   Text,
   Title,
@@ -22,6 +22,7 @@ import type { CampagnaDettaglio } from "../../../api/campagne";
 import { ApiErrore } from "../../../api/http";
 import type { VediCampagna } from "../../../api/revisione";
 import { approva, riprova } from "../../../api/revisione";
+import { AvanzamentoGenerazione } from "../../../components/AvanzamentoGenerazione";
 import { Riga } from "../../artigiano/campagna/Riga";
 import { ChiediArtigiano } from "../vedi-campagna/decisioni/ChiediArtigiano";
 import { Respingi } from "../vedi-campagna/decisioni/Respingi";
@@ -153,10 +154,12 @@ export function Decidi({
             : "Analisi delle foto e piano editoriale."}{" "}
           Se resta ferma per 30 minuti passa a generazione fallita.
         </Text>
-        <Group gap="xs" mt="xs" c="yellow">
-          <Loader size="xs" color="yellow" />
-          <Text size="sm">L'AI sta lavorando.</Text>
-        </Group>
+        <Box mt="xs">
+          <AvanzamentoGenerazione
+            campagnaId={vista.campagna.id}
+            onFine={ricarica}
+          />
+        </Box>
       </>
     );
   } else if (stato === "generazione_fallita") {

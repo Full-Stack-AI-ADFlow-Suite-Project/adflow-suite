@@ -11,7 +11,7 @@ AdFlow prepara e pubblica le campagne social degli artigiani di un consorzio. L'
 - **Congelato** (codice e test restano, l'interfaccia lo nasconde): archivio come rimpiazzo (R-27), caroselli (R-21), spunta (R-30), nota interna (R-32), togli canale.
 
 ## 2. Flusso
-**2.1 Profilo e campagna.** **Profilo** (passi 1–9, una volta; ai rientri il Bentornato: "Va bene così" o "Modifica", R-10). **Campagna** (passi 10–12): bozza con titolo, periodo, descrizione e canali collegati (R-08, R-12, R-22); gruppi di foto facoltativi (R-13); riepilogo con gli avvisi che non bloccano (R-25), dichiarazione (R-41) e invio, che salva la fotografia del profilo (R-11).
+**2.1 Profilo e campagna.** **Profilo** (passi 1–8, una volta; ai rientri il Bentornato: "Va bene così" o "Modifica", R-10). **Campagna** (passi 10–12): bozza con titolo, periodo, descrizione e canali collegati (R-08, R-12, R-22); gruppi di foto facoltativi (R-13); riepilogo con gli avvisi che non bloccano (R-25), dichiarazione (R-41) e invio, che salva la fotografia del profilo (R-11).
 
 **2.2 Generazione** a tappe salvate (R-24): analisi delle foto → piano con i post chiesti dalla frequenza (R-05, R-26), mai fermo per mancanza di foto → immagini AI per i post scoperti (R-28, R-43) e foto sistemate (R-42) → testo e hashtag per canale, con il validatore (R-09, R-21). Fine: post `da_approvare`, campagna `in_revisione`, notifica agli operatori. Errori: R-35. Costi e storico: R-44, R-50.
 
@@ -49,7 +49,7 @@ AdFlow prepara e pubblica le campagne social degli artigiani di un consorzio. L'
 | R-21 | Scheda per canale: avviso oltre Facebook **500** caratteri e **3** hashtag, Instagram **600** e **5**; blocco oltre Facebook **5000** e **30**, Instagram **2200** e **30**. Un post = **1** foto; foto da **4:5** a **1,91:1**, immagini AI **1:1**. |
 | R-22 | Canali della campagna: almeno uno, solo con account `collegato` (422 in bozza, 409 all'invio). Frequenza per canale. |
 | R-24 | Generazione a tappe salvate; Riprova non rifà ciò che è salvato. |
-| R-25 | Avvisi che non bloccano: `foto_poche`, `riempitivi_molti` (più di **1** post scoperto ogni **2** foto), `frequenza_alta` (post/settimana × **4** oltre la fascia di foto al mese del profilo), `campagne_sovrapposte`. |
+| R-25 | Avvisi che non bloccano: `riempitivi_molti` (almeno **metà** dei post di un canale avrà un'immagine AI: si dice la percentuale e quante immagini su quanti post, ADR-129), `frequenza_alta` (post/settimana × **4** oltre la fascia di foto al mese del profilo), `campagne_sovrapposte`. |
 | R-26 | La frequenza è un impegno: escono i post chiesti, non meno. Prezzo e fatturazione fuori MVP. |
 | R-27 | Congelato come rimpiazzo nel piano. Archivio della bottega: le foto idonee delle campagne chiuse e dei gruppi senza campagna, meno quelle segnate in una respinta; una foto già uscita su un canale torna lì dopo **90** giorni. Dall'ADR-119 si propone in Cambia immagine. |
 | R-28 | I post scoperti hanno un'immagine AI quadrata **1:1** (foto `creata_ai`), la stessa per l'uscita sui due canali; nessun tetto. |
@@ -61,7 +61,7 @@ AdFlow prepara e pubblica le campagne social degli artigiani di un consorzio. L'
 | R-34 | Riprogramma un post `fallito` dentro il periodo, ≥ adesso + **15** min. La campagna è `conclusa` quando ogni post è chiuso; con un `fallito`, solo a periodo finito. |
 | R-35 | Errori dell'AI: `temporaneo` e `risposta` → **3** esecuzioni, poi `generazione_fallita`; `configurazione` → subito; `richiesta` o `rifiuto` su una foto → foto non idonea, sul testo → versione vuota con un blocco. Ferma da **30** minuti in `inviata` o `in_generazione` → `generazione_fallita`. |
 | R-36 | Cambia foto (in pagina «Cambia immagine»): foto del gruppo, poi della campagna, poi dell'archivio, non già in un altro post dello stesso canale; stesso testo; con «Riscrivi anche il testo», in revisione, segue una rigenerazione («Rifai il post»). Sposta: nuova data nel periodo, ≥ **15** min, diversa da prima; se cambia il giorno, gli altri post ancora da fare della stessa uscita vengono con lui, ciascuno alla sua ora (se uno non può, non si sposta niente). |
-| R-37 | Nuovo artigiano: email e nome; password generata e mostrata una volta; email già usata → 409. |
+| R-37 | Nuovo artigiano: email e nome; l'operatore non vede nessuna password: all'artigiano arriva per email il link per sceglierla, valido 72 ore e una volta sola (ADR-128); l'email la manda il worker, che riprova se la posta non risponde; finché non attiva, dalla sua scheda si manda un nuovo link e, quando parte, i precedenti non valgono più; email già usata → 409. |
 | R-38 | Da approvare ordinate per "entro quando". Elenco degli artigiani con canali, campagne e prossima scadenza; pagina e campagne dell'artigiano (ADR-117). |
 | R-41 | Dichiarazione obbligatoria all'invio e su ogni foto di una richiesta: prodotti della bottega, consenso delle persone. |
 | R-42 | Sistemazione locale delle foto: rotazione, GPS tolto, lato corto **1080 px**, JPEG; da 4:5 a 1,91:1 nessun taglio; fuori, ritaglio sul soggetto se toglie al più il **35%**, al centro se al più il **10%**, altrimenti bordi sfocati. Mai deformata; l'originale resta. |
@@ -73,13 +73,14 @@ AdFlow prepara e pubblica le campagne social degli artigiani di un consorzio. L'
 | R-48 | Calendario settimanale da lunedì a domenica (Europe/Rome): l'artigiano i suoi post, l'operatore quelli di tutti. |
 | R-49 | Rigenera immagine, solo in revisione, max **3** per post, con una nota facoltativa; con «Riscrivi anche il testo» segue una rigenerazione (R-03). |
 | R-50 | Storico dell'AI: ogni chiamata, riuscita o fallita, con prompt, richiesta (foto come id), risposta, esito, durata; numeri per versione del prompt e voto da 1 a 5. Mai nei log. |
+| R-51 | Orari e chiusure (ADR-131): al passo «Eventi e chiusure» del profilo l'orario della settimana (per ogni giorno chiuso, o al più due fasce) e le festività e ferie che tornano ogni anno, al posto delle note libere `orari` e `chiusure`. Una campagna con almeno **4** post per canale ha, in ogni suo mese, un'uscita su orari e chiusure, scelta dall'AI tra quelle con immagine AI su ogni canale e controllata dal piano; mai con foto vere, al più **una al mese** per bottega, contando le altre campagne in programma o pubblicate. Senza orari nel profilo, sotto i 4 post o senza un'immagine AI nel mese non c'è, e orari e festività non si usano. Il testo lo scrive l'AI senza orari né date; il codice ci aggiunge in fondo l'orario della settimana e le festività fino alla fine del mese dopo, prima di "Immagine creata con AI". Al più 20 festività, ognuna di al più 60 giorni. Se l'operatore dà al post una foto vera, il post perde il riquadro e non conta più per il mese; con una nuova immagine AI il riquadro torna. La modifica a mano dell'operatore resta com'è scritta, anche senza riquadro. |
 
 ## 6. Criteri di accettazione
 Ogni criterio ha un test, che di norma porta l'ID nel nome (`test_ca09_…`; qualcuno lo porta nel docstring, come CA-83): il test è il contratto, il testo completo di ogni criterio è in `archivio/completi/spec.md` §6.
 
 | Area | Criteri |
 |---|---|
-| Accesso e ruoli | CA-01…CA-05, CA-61…CA-63, CA-79 |
+| Accesso e ruoli | CA-01…CA-05, CA-61…CA-63, CA-79, CA-117…CA-121 (invito dell'artigiano, ciclo 002) |
 | Profilo e campagna dell'artigiano | CA-06…CA-16, CA-48, CA-54, CA-70, CA-100 |
 | Generazione e AI | CA-17…CA-20, CA-50, CA-57…CA-60, CA-68, CA-80, CA-82, CA-101, CA-106…CA-109, CA-113, CA-115 |
 | Revisione e interventi | CA-21…CA-31, CA-64…CA-67, CA-69, CA-71, CA-72, CA-84, CA-85, CA-102…CA-105 |

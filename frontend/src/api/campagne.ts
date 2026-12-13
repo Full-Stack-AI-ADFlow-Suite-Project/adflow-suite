@@ -450,3 +450,37 @@ export function calendario(campagnaId: number): Promise<CalendarioCampagna> {
     `/campagne/${campagnaId}/calendario`,
   );
 }
+
+/** AvanzamentoGenerazione: GET /campagne/{id}/avanzamento. */
+export interface AvanzamentoGenerazione {
+  stato: StatoCampagna;
+  tappa: "analisi" | "piano" | "post" | "fine";
+  /** Da 0 a 100: ogni lavoro pesa quanto dura (un'immagine AI ~20 testi). */
+  percentuale: number;
+  post_scritti: number;
+  post_totali: number;
+  immagini_create: number;
+  immagini_totali: number;
+  /** Prima del piano post e immagini sono una stima. */
+  stimato: boolean;
+}
+
+export function avanzamento(
+  campagnaId: number,
+): Promise<AvanzamentoGenerazione> {
+  if (USA_ESEMPI)
+    return Promise.resolve({
+      stato: "in_generazione",
+      tappa: "post",
+      percentuale: 45,
+      post_scritti: 10,
+      post_totali: 26,
+      immagini_create: 3,
+      immagini_totali: 8,
+      stimato: false,
+    });
+  return richiesta<AvanzamentoGenerazione>(
+    "GET",
+    `/campagne/${campagnaId}/avanzamento`,
+  );
+}

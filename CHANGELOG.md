@@ -4,17 +4,54 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 
 ## Non rilasciato
 
+### Documentazione
+- Correggi nel registro come demo-fix entra in main.
+
+## 0.3.0 · 13 dicembre 2026 · Demo
+
+Le correzioni per la demo, dal 7 al 13 dicembre 2026, raccontate giorno per giorno in `docs/registro-demo-fix.md`: invito dell'artigiano per email (ADR-128), ritocchi nati provando la demo (ADR-129), costo delle immagini a token (ADR-130), orari e chiusure (R-51, ADR-131), profilo a 8 passi (ADR-132), costo dei testi di Sonnet, presentazione della demo e questionario per l'artigiano. Dopo questa versione il codice è fermo; resta da sistemare la presentazione della demo.
+
 ### Funzioni
 - Genera la sezione Non rilasciato del changelog dai commit.
+- Invita il nuovo artigiano per email con un link di attivazione.
+- Rinomina allinea.py in prepara.py, che crea i database e installa Mailpit.
+- Crea un database da demo con admin e operatore pronti.
+- Barra di avanzamento della generazione, un solo avviso sulle immagini AI e prompt dei post v5.
+- Mostra nel profilo lo stato dei social letto dalle chiavi Meta.
+- Calcola il costo delle immagini AI a token, con i prezzi di OpenRouter.
+- Aggiungi orari strutturati e un post al mese su orari e chiusure.
+- Porta il profilo a 8 passi e sposta le foto al mese in canali e frequenza.
 
 ### Correzioni
 - Fissa opentelemetry-api alla 1.45.1.
+- Mostra il messaggio del server sui 401 di login e sessione.
+- Corregge i rilievi della revisione di orari e chiusure.
+- Conta il costo di Sonnet quando LiteLLM risponde 0.
+- Corregge i rilievi della revisione sul costo delle immagini e sui test.
 
 ### Documentazione
 - Aggiunge CHANGELOG.md e workflow di aggiornamento automatico.
+- Registra l'ADR-128, il ciclo 002 e la guida della demo dell'invito.
+- Aggiungi la presentazione della demo in docs/cliente.
+- Aggiungi lo script che genera la presentazione della demo.
+- Aggiungi il questionario per l'artigiano in docs/cliente.
+- Aggiungi il registro di demo-fix.
+- Segna nel registro di demo-fix l'esito dei test del 10/12.
+- Segna nel registro di demo-fix la chiusura delle PR #205 e #206.
+- Riordina la presentazione della demo sulla traccia dell'esercitazione.
+- Riscrivi il questionario per l'artigiano con più domande sui post e sul marketing.
+- Aggiorna alla v6 i prompt citati nel generatore della presentazione.
+- Rigenera la presentazione della demo a otto passi e prompt v6.
+- Aggiunge orari e chiusure alla presentazione della demo.
+- Porta al 13/12 la data dei contenuti della presentazione.
+- Segna nel registro il ricalcolo del costo della campagna 2.
+- Aggiorna i costi per la demo con il conto di OpenRouter e segna il pitch come superato.
+- Completa la lista prima della PR e porta in roadmap le vecchie note degli orari.
+- Segna in AGENTS.md che il codice è fermo dopo la demo.
 
 ### Manutenzione
 - Togli l'ultimo ID di task da .env.example (ADR-127).
+- Aggiorna backend/.env.example.
 
 ## 0.2.0 · 4 dicembre 2026 · Riordino
 

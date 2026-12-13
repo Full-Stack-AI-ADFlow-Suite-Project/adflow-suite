@@ -56,8 +56,8 @@ export async function richiesta<T>(
     body: corpo === undefined ? undefined : JSON.stringify(corpo),
   });
 
-  if (risposta.status === 401) {
-    if (opzioni.gestisci401 !== false) gestore401?.();
+  if (risposta.status === 401 && opzioni.gestisci401 !== false) {
+    gestore401?.();
     throw new ApiErrore(401, "Sessione scaduta.");
   }
   if (risposta.status === 204) return undefined as T;

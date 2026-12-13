@@ -115,6 +115,11 @@ def ai(monkeypatch) -> AILiteLLM:
             "openai_api_key": "chiave-di-prova",
             "ai_prezzo_ingresso_milione": Decimal("2"),
             "ai_prezzo_uscita_milione": Decimal("10"),
+            # Senza prezzi a token delle immagini, qualunque sia il .env locale:
+            # chi li vuole usa ``ai_a_token``.
+            "ai_prezzo_immagine_ingresso_milione": Decimal("0"),
+            "ai_prezzo_immagine_uscita_testo_milione": Decimal("0"),
+            "ai_prezzo_immagine_uscita_milione": Decimal("0"),
         }
     )
     monkeypatch.setattr(modulo, "leggi_impostazioni", lambda: impostazioni)
@@ -319,7 +324,7 @@ def test_ultimo_uso_ha_modello_token_e_costo_di_litellm(completion, ai):
     assert (scritto.provider, scritto.modello, scritto.versione_prompt) == (
         "litellm",
         "testo-di-prova",
-        "post_v4",
+        "post_v6",
     )
 
 
@@ -336,6 +341,26 @@ def test_senza_il_prezzo_di_litellm_vale_quello_della_configurazione(
     ai.genera_post(SNAPSHOT, CAMPAGNA, _post(), domain.SCHEDE_CANALE["instagram"])
     # 1 milione in ingresso a 2 dollari + mezzo milione in uscita a 10
     assert ai.ultimo_uso.costo_usd == Decimal("7")
+
+
+def test_un_costo_zero_di_litellm_con_dei_token_vale_la_configurazione(
+    completion, ai, monkeypatch
+):
+    # Così LiteLLM risponde per un modello che non ha nel listino, come
+    # openrouter/anthropic/claude-sonnet-5.5: 0 e nessun errore.
+    monkeypatch.setattr(litellm, "completion_cost", lambda **_: 0.0)
+    completion.metti(
+        risposta({"testo": "Un vaso.", "hashtag": []}, token=(1_000_000, 500_000))
+    )
+    ai.genera_post(SNAPSHOT, CAMPAGNA, _post(), domain.SCHEDE_CANALE["instagram"])
+    assert ai.ultimo_uso.costo_usd == Decimal("7")
+
+
+def test_senza_token_un_costo_zero_di_litellm_resta_zero(completion, ai, monkeypatch):
+    monkeypatch.setattr(litellm, "completion_cost", lambda **_: 0.0)
+    completion.metti(risposta({"testo": "Un vaso.", "hashtag": []}, token=(0, 0)))
+    ai.genera_post(SNAPSHOT, CAMPAGNA, _post(), domain.SCHEDE_CANALE["instagram"])
+    assert ai.ultimo_uso.costo_usd == Decimal("0")
 
 
 def test_un_errore_cancella_l_uso_della_chiamata_di_prima(completion, ai):
@@ -381,6 +406,31 @@ def test_il_post_con_immagine_ai_manda_cio_che_l_immagine_mostra(completion, ai)
     dati = json.loads(completion.chiamate[0]["messages"][1]["content"])
     assert dati["post"]["immagine_ai"] == "Il banco di lavoro"
     assert dati["post"]["immagine_creata_con_ai"] is True
+
+
+ORARI_E_CHIUSURE = ("orari", "chiusure", "orari_settimana", "festivita")
+
+
+def test_al_profilo_per_l_ai_non_vanno_orari_e_chiusure(completion, ai):
+    """R-51: orari e festività li scrive il codice; le vecchie note non si usano.
+
+    Piano e post ricevono il profilo da ``_del_profilo``: qui la richiesta vera
+    di un post, e la lista dei campi che vale anche per il piano.
+    """
+    completion.metti(risposta({"testo": "Un vaso.", "hashtag": []}))
+    snapshot = {
+        **SNAPSHOT,
+        "orari": {"nota": "9-13 e 16-19"},
+        "chiusure": "il lunedì",
+        "orari_settimana": {"lun": [], "mar": [{"apre": "09:00", "chiude": "13:00"}]},
+        "festivita": [{"nome": "Natale", "dal": "12-25", "al": "12-26"}],
+    }
+    ai.genera_post(snapshot, CAMPAGNA, _post(), domain.SCHEDE_CANALE["instagram"])
+
+    profilo = json.loads(completion.chiamate[0]["messages"][1]["content"])["profilo"]
+    assert set(profilo) <= set(modulo.CAMPI_DEL_PROFILO)
+    assert not set(ORARI_E_CHIUSURE) & set(profilo)
+    assert not set(ORARI_E_CHIUSURE) & set(modulo.CAMPI_DEL_PROFILO)
 
 
 def test_le_rigenerazioni_mandano_versioni_scartate_proposta_e_nota(completion, ai):
@@ -585,6 +635,7 @@ def test_il_piano_arriva_nella_forma_che_il_controllo_si_aspetta(completion, ai)
                 "numero": numero,
                 "tema": f"Tema {numero}",
                 "gruppo_id": 1,
+                "informativa": False,
                 "scena": None,
                 "post": [
                     {
@@ -613,7 +664,7 @@ def test_il_piano_arriva_nella_forma_che_il_controllo_si_aspetta(completion, ai)
     assert (scritto.provider, scritto.modello, scritto.versione_prompt) == (
         "litellm",
         "testo-di-prova",
-        "piano_v5",
+        "piano_v6",
     )
     assert scritto.contenuto == piano
     assert (
@@ -733,7 +784,7 @@ def test_i_tipi_di_foto_dello_schema_sono_quelli_di_campagne():
     assert set(TipoFoto.__args__) == set(TIPI_CONTENUTO)
 
 
-@pytest.mark.parametrize("nome", ["analisi_v4", "piano_v5", "post_v4"])
+@pytest.mark.parametrize("nome", ["analisi_v4", "piano_v6", "post_v6"])
 def test_i_prompt_esistono_e_hanno_la_versione_nel_nome(nome):
     assert modulo._prompt(nome).strip()
 
@@ -828,6 +879,17 @@ def test_senza_il_prezzo_di_litellm_l_immagine_costa_quanto_dice_la_configurazio
     assert (ai.ultimo_uso.token_ingresso, ai.ultimo_uso.token_uscita) == (None, None)
 
 
+def test_un_costo_zero_di_litellm_per_l_immagine_vale_il_prezzo_fisso(
+    generazione, ai, monkeypatch
+):
+    monkeypatch.setattr(litellm, "completion_cost", lambda **_: 0.0)
+    generazione.metti(_immagine_ai(_png()))
+
+    ai.genera_immagine("Un prompt")
+
+    assert ai.ultimo_uso.costo_usd == Decimal("0.04")
+
+
 def _risposta_openrouter(codificata: str):
     """La risposta vera di litellm per un modello di immagini via OpenRouter.
 
@@ -873,6 +935,105 @@ def test_la_risposta_osservata_via_openrouter_si_legge_e_costa_la_configurazione
     assert (uso.esito, uso.immagini) == ("ok", 1)
     assert (uso.token_ingresso, uso.token_uscita) == (2593, 4175)
     assert uso.costo_usd == Decimal("0.04")
+
+
+@pytest.fixture
+def ai_a_token(monkeypatch) -> AILiteLLM:
+    """L'adattatore con i prezzi a token di Nano Banana 2.1 su OpenRouter."""
+    impostazioni = leggi_impostazioni().model_copy(
+        update={
+            "ai_provider": "litellm",
+            "ai_modello_visione": "visione-di-prova",
+            "ai_modello_testo": "testo-di-prova",
+            "ai_modello_immagini": "immagini-di-prova",
+            "openai_api_key": "chiave-di-prova",
+            "ai_prezzo_immagine": Decimal("0.04"),
+            "ai_prezzo_immagine_ingresso_milione": Decimal("1.50"),
+            "ai_prezzo_immagine_uscita_testo_milione": Decimal("7.50"),
+            "ai_prezzo_immagine_uscita_milione": Decimal("30"),
+        }
+    )
+    monkeypatch.setattr(modulo, "leggi_impostazioni", lambda: impostazioni)
+    return AILiteLLM()
+
+
+def test_con_i_prezzi_a_token_l_immagine_costa_i_suoi_token_non_litellm(
+    generazione, ai_a_token
+):
+    """R-44: token × prezzo, anche se LiteLLM saprebbe un prezzo (0,0425)."""
+    generazione.metti(
+        _immagine_ai(
+            _png(),
+            usage=SimpleNamespace(
+                input_tokens=100,
+                output_tokens=1500,
+                output_tokens_details=SimpleNamespace(image_tokens=1120),
+            ),
+        )
+    )
+
+    ai_a_token.genera_immagine("Un prompt")
+
+    uso = ai_a_token.ultimo_uso
+    assert (uso.token_ingresso, uso.token_uscita, uso.immagini) == (100, 1500, 1)
+    # 100 × 1,50 + 380 × 7,50 + 1120 × 30, per milione
+    assert uso.costo_usd == Decimal("0.0366")
+
+
+def test_senza_i_token_dell_immagine_separati_l_uscita_vale_al_prezzo_dell_immagine(
+    generazione, ai_a_token
+):
+    """La forma osservata via OpenRouter: solo il totale dei token in uscita.
+
+    Tutti al prezzo dell'immagine, il più alto: il costo non risulta mai più
+    basso del vero.
+    """
+    generazione.metti(_risposta_openrouter(_png()))
+
+    ai_a_token.genera_immagine("Un prompt")
+
+    uso = ai_a_token.ultimo_uso
+    assert (uso.token_ingresso, uso.token_uscita) == (2593, 4175)
+    # 2593 × 1,50 + 4175 × 30, per milione
+    assert uso.costo_usd == Decimal("0.1291395")
+
+
+def test_i_token_dell_immagine_si_leggono_anche_nella_forma_chat_e_da_dizionario(
+    generazione, ai_a_token
+):
+    generazione.metti(
+        _immagine_ai(
+            _png(),
+            usage={
+                "prompt_tokens": 100,
+                "completion_tokens": 1500,
+                "completion_tokens_details": {"image_tokens": 1120},
+            },
+        )
+    )
+
+    ai_a_token.genera_immagine("Un prompt")
+
+    uso = ai_a_token.ultimo_uso
+    assert (uso.token_ingresso, uso.token_uscita) == (100, 1500)
+    assert uso.costo_usd == Decimal("0.0366")
+
+
+def test_con_i_prezzi_a_token_ma_senza_token_l_immagine_costa_come_prima(
+    generazione, ai_a_token, monkeypatch
+):
+    """Senza ``usage`` restano LiteLLM e poi il prezzo fisso (R-44)."""
+    generazione.metti(_immagine_ai(_png()))
+    ai_a_token.genera_immagine("Un prompt")
+    assert ai_a_token.ultimo_uso.costo_usd == Decimal("0.0425")
+
+    def sconosciuto(**_):
+        raise litellm.NotFoundError(message="senza prezzo", **ARGOMENTI)
+
+    monkeypatch.setattr(litellm, "completion_cost", sconosciuto)
+    generazione.metti(_immagine_ai(_png()))
+    ai_a_token.genera_immagine("Un prompt")
+    assert ai_a_token.ultimo_uso.costo_usd == Decimal("0.04")
 
 
 def test_la_risposta_chat_senza_immagini_in_data_resta_un_errore_risposta(

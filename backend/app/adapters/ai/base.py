@@ -100,6 +100,8 @@ class PostAI:
     foto: list[FotoAI] = field(default_factory=list)
     # Per un post `immagine_ai`: che cosa mostra l'immagine, dal suo prompt.
     immagine_ai: str | None = None
+    # R-51: il post comunica orari e chiusure, che il codice aggiunge in fondo.
+    informativa: bool = False
 
 
 @dataclass
@@ -202,6 +204,7 @@ class AIAdapter(ABC):
         *,
         non_prima_di: datetime,
         orari_occupati: Sequence[Mapping[str, Any]] = (),
+        mesi_per_orari: Sequence[str] = (),
         piano_precedente: Mapping[str, Any] | None = None,
         violazioni: Sequence[Mapping[str, Any]] | None = None,
     ) -> PianoAI:
@@ -225,6 +228,9 @@ class AIAdapter(ABC):
                 bottega che cadono nel periodo (``{"canale", "data_ora"}``):
                 il piano non mette un post nella stessa ora dello stesso
                 canale (R-12). Il controllo non lo verifica.
+            mesi_per_orari: i mesi (``"AAAA-MM"``) in cui una delle uscite con
+                immagine AI è quella su orari e chiusure (``informativa``),
+                una per mese; vuoto se nessuna uscita lo è (R-51).
             piano_precedente, violazioni: nelle riscritture, il piano che non
                 ha passato il controllo e le regole che non rispettava (R-09).
         """

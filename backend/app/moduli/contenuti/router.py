@@ -11,8 +11,9 @@ from app.core.orologio import adesso
 from app.core.percorsi import IdPercorso, IdQueryOpzionale
 from app.moduli.accesso.service import richiede_ruolo
 
-from . import service, settimana
+from . import avanzamento, service, settimana
 from .schemas import (
+    AvanzamentoGenerazione,
     CalendarioCampagna,
     CalendarioSettimana,
     ChiamataAIDettaglio,
@@ -50,6 +51,18 @@ def calendario(
 ) -> CalendarioCampagna:
     response.headers["Cache-Control"] = "no-store"
     return service.calendario_campagna(db, id, utente.id, utente.ruolo)
+
+
+@router.get("/campagne/{id}/avanzamento", response_model=AvanzamentoGenerazione)
+def avanzamento_generazione(
+    id: IdPercorso,
+    db: Annotated[Session, Depends(get_db, scope="function")],
+    utente: Annotated[Any, Depends(richiede_ruolo("artigiano", "operatore"))],
+    response: Response,
+) -> AvanzamentoGenerazione:
+    """Quanto della generazione è fatto: per la barra delle pagine campagna."""
+    response.headers["Cache-Control"] = "no-store"
+    return avanzamento.avanzamento(db, id, utente.id, utente.ruolo)
 
 
 # --- Storico dell'AI (R-50): solo operatore, l'admin passa ---------------------

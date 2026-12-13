@@ -6,6 +6,8 @@ Monorepo: `backend/` (FastAPI + worker Procrastinate, PostgreSQL), `frontend/` (
 
 L'MVP è chiuso (tag `v0.1.0-mvp`) e il repository è stato riordinato come base per lo sviluppo futuro (ADR-127). Non esiste un "prossimo task": ogni lavoro nuovo è una scelta esplicita della persona. I lavori grandi seguono il processo spec-driven di `docs/sdd/` (un ciclo per cartella, `LEGGIMI.md` spiega come); le correzioni piccole sono una PR.
 
+**Il codice è fermo dal 13/12/2026** (tag `v0.3.0`), dopo le correzioni per la demo raccontate in `docs/registro-demo-fix.md`. Resta da sistemare solo la presentazione della demo: si cambia in `docs/cliente/presentazione-demo/genera.js` e si rigenera, con commit `docs:` (`docs/cliente/presentazione-demo/LEGGIMI.md`). Ogni altra modifica, anche piccola, si fa solo se la persona la chiede.
+
 ## Come lavori
 
 - Fai ciò che la persona chiede in chat, e solo quello. Non proporre lavori presi dalla documentazione, non cercare nella roadmap o nei task che cosa fare, non riprendere le note di una sessione precedente. Se vedi altro da fare, dillo in una riga e lascia scegliere.
@@ -34,7 +36,7 @@ Si consulta quando serve per capire il codice o il perché di una scelta; non di
 | `docs/sicurezza.md`, `docs/design.md` | Le difese e come si verificano; la guida visiva |
 | `docs/sdd/` | Costituzione (le regole che il codice rispetta) e i cicli di sviluppo |
 | `backend/README.md` | Comandi, prove a mano, dati e percorso della demo, Meta, produzione |
-| `docs/cliente/` | Proposta tecnica, pitch, studio economico: per il cliente, non per lo sviluppo |
+| `docs/cliente/` | Proposta tecnica, pitch, studio economico, costi da dire in demo, presentazione della demo, questionario per l'artigiano: per il cliente, non per lo sviluppo |
 | `docs/archivio/` | La storia (mappa in `LEGGIMI.md`); non fa testo |
 
 ## Comandi
@@ -42,8 +44,8 @@ Si consulta quando serve per capire il codice o il perché di una scelta; non di
 Serve `uv`: `uv run` usa `.venv` senza attivarlo, così i comandi sono gli stessi su Windows, macOS e Linux. Si lanciano uno alla volta (`&&` non funziona in ogni shell).
 
 Dalla radice:
-- `uv run python allinea.py` prepara l'ambiente, anche la prima volta: aggiorna `main` senza toccare il lavoro in corso, crea `.venv`, installa le dipendenze di `backend/requirements-dev.txt`, copia `backend/.env.example` in `backend/.env`, porta il database all'ultima migrazione.
-- `uv run python allinea.py --stato` mostra branch, ambiente e migrazione senza toccare nulla.
+- `uv run python prepara.py` prepara l'ambiente, anche la prima volta: aggiorna `main` senza toccare il lavoro in corso, crea `.venv`, installa le dipendenze di `backend/requirements-dev.txt`, copia `backend/.env.example` in `backend/.env`, porta il database all'ultima migrazione.
+- `uv run python prepara.py --stato` mostra branch, ambiente e migrazione senza toccare nulla.
 
 Da `backend/`:
 - `uv run uvicorn app.main:app --reload` avvia l'API.

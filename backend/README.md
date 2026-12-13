@@ -1,14 +1,14 @@
 # AdFlow Suite · Backend
 
-Monolite a moduli (FastAPI, SQLAlchemy 2 + Alembic, PostgreSQL 16) più un worker Procrastinate con la coda dentro PostgreSQL; AI con LiteLLM, social con l'API di Meta, entrambi dietro un adattatore con un provider finto per sviluppo e test. Python 3.11+; le dipendenze dell'applicazione sono in `requirements.txt`, quelle per test e sviluppo in `requirements-dev.txt`, che include le prime. La prima installazione si fa dalla radice con `uv run python allinea.py` ([README principale](../README.md)).
+Monolite a moduli (FastAPI, SQLAlchemy 2 + Alembic, PostgreSQL 16) più un worker Procrastinate con la coda dentro PostgreSQL; AI con LiteLLM, social con l'API di Meta, entrambi dietro un adattatore con un provider finto per sviluppo e test. Python 3.11+; le dipendenze dell'applicazione sono in `requirements.txt`, quelle per test e sviluppo in `requirements-dev.txt`, che include le prime. La prima installazione si fa dalla radice con `uv run python prepara.py` ([README principale](../README.md)).
 
 ## Comandi
 
 Da questa cartella, uno alla volta:
 
 ```bash
-createdb adflow                                                           # database dell'applicazione (una volta sola)
-createdb adflow_test                                                      # database dei test (una volta sola)
+createdb adflow                                                           # database dell'applicazione (una volta sola; lo fa anche prepara.py)
+createdb adflow_test                                                      # database dei test (una volta sola; lo fa anche prepara.py)
 uv run alembic upgrade head                                               # database all'ultima migrazione
 uv run uvicorn app.main:app --reload                                      # API su http://localhost:8000, documentate su /docs
 uv run python -m procrastinate -a app.worker.app worker --concurrency 1   # worker, con il tick di pubblicazione ogni minuto e i job in coda
@@ -20,14 +20,16 @@ uv run black --check .                                                    # form
 `pytest` e `black --check`, con `alembic upgrade head`, sono i controlli che GitHub rilancia a ogni PR (`.github/workflows/backend.yml`); per il frontend `npm run lint` e `npm run build` (`frontend.yml`).
 
 - **Database dei test.** Il nome `adflow_test` su `localhost:5432` è un vincolo (RL-012): le fixture verificano di essere collegate proprio lì, poi lo svuotano e lo riportano all'ultima migrazione a ogni esecuzione. Con un altro nome o un'altra porta la suite non parte.
-- **Utenti.** Il seed chiede a terminale la password di `artigiano@example.com`, `operatore@example.com` e `admin@example.com` e crea gli account social finti dell'artigiano; si può rilanciare. Altri comandi: `app.cli crea-utente --email … --nome … --ruolo artigiano|operatore|admin` e `app.cli cambia-password --email …`, che chiude le sessioni dell'utente.
+- **Database nuovo per una demo.** Dalla radice, `uv run python backend/scripts/nuovo_database.py NOME` crea il database NOME sullo stesso PostgreSQL di `DATABASE_URL`, lo porta all'ultima migrazione e mette `admin@example.com` e `operatore@example.com`, entrambi con password `password`; gli artigiani li invita poi l'operatore. Per usarlo si scrive NOME in fondo a `DATABASE_URL` in `.env` e si riavvia `avvia.py`. Non tocca un database che esiste già, rifiuta i nomi in `_test` e, con `AMBIENTE=produzione`, si rifiuta: la password è nota a tutti.
+- **Utenti.** Il seed chiede a terminale la password di `artigiano@example.com`, `operatore@example.com` e `admin@example.com` e crea gli account social finti dell'artigiano; si può rilanciare. Altri comandi: `app.cli crea-utente --email … --nome … --ruolo artigiano|operatore|admin`, `app.cli cambia-password --email …`, che chiude le sessioni dell'utente, e `app.cli prova-email --a …`, che manda un'email di prova con il server di posta configurato. Gli artigiani nuovi li crea l'operatore dalla pagina Nuovo artigiano: ricevono per email il link per scegliere la password (ADR-128).
 - **`.env`.** `CONSORZIO_NOME`, `CONSORZIO_TELEFONO` e `CONSORZIO_EMAIL` sono i soli dati di `GET /api/consorzio`; `SESSIONE_ARTIGIANO_GIORNI=7` e `SESSIONE_OPERATORE_ORE=12` (anche per l'admin) sono la durata della sessione senza uso. Controllo: `GET /api/health` risponde `{"stato":"ok"}`.
 
 ## Prove a mano
 
 - **Ora.** API e worker usano sempre l'ora vera: non c'è un orologio da spostare (ADR-126). Per far uscire subito i post di una campagna approvata c'è `app.cli pubblica-campagna` (sezione Pubblicazione reale su Meta); nei test l'ora si sostituisce.
 - **AI e social.** `AI_PROVIDER=finto` e `SOCIAL_PROVIDER=finto` non chiamano servizi esterni. Con `AI_PROVIDER=litellm` e una chiave non valida la generazione fallisce subito con l'errore `configurazione`, mostrato accanto a Riprova.
-- **Email.** Le notifiche vanno al catcher locale Mailpit (`SMTP_HOST`, `SMTP_PORT`; pagina su http://localhost:8025).
+- **Email.** Notifiche e inviti vanno al catcher locale Mailpit (`SMTP_HOST=localhost`, `SMTP_PORT=1025`; pagina su http://localhost:8025): `prepara.py` lo scarica in `.strumenti/` e `avvia.py` lo avvia con il resto. Mailpit tiene le email in memoria: si svuota a ogni riavvio.
+- **Invito.** L'email la manda il worker qualche secondo dopo la creazione: con `avvia.py` acceso il worker c'è già. Il link dell'email porta a `URL_PUBBLICO_APP` (in locale `http://localhost:5173`), vale `INVITO_VALIDITA_ORE` (72) e una volta sola. Per provarlo come artigiano si apre il link in una finestra in incognito: nella stessa finestra c'è già la sessione dell'operatore.
 
 ## Dati della demo
 
@@ -52,7 +54,7 @@ Le foto passano gli stessi controlli del caricamento (JPEG, PNG o WebP; lato cor
 
 Da database vuoto, con `AI_PROVIDER=litellm`, `SOCIAL_PROVIDER=meta`, il tunnel acceso e i dati qui sopra; i CA sono quelli di `docs/prodotto.md` §6.
 
-1. L'operatore crea un artigiano nuovo e vede la password provvisoria una volta (CA-79); l'artigiano entra e arriva al passo 1 del profilo.
+1. L'operatore crea un artigiano nuovo: nessuna password a schermo, all'artigiano arriva in Mailpit il link per sceglierla; in incognito l'artigiano la sceglie, entra e arriva al passo 1 del profilo; lo stesso link aperto di nuovo non vale più (CA-79, ADR-128). Il passo per passo è in [`docs/guida-demo-invito.md`](../docs/guida-demo-invito.md).
 2. L'artigiano della demo crea una campagna di 7 giorni su Facebook e Instagram che inizia tra 4 giorni, con meno foto dei post; il passo 12 dice quanti post avranno un'immagine AI (CA-54); senza la dichiarazione l'invio è rifiutato, con la dichiarazione parte (CA-14).
 3. La generazione dà i post per canale, con le foto migliori per punteggio e le immagini AI con la dicitura (CA-17, CA-57, CA-80); il costo è in Vedi campagna (CA-82).
 4. In Vedi campagna l'operatore modifica un testo, ne rigenera un altro, cambia la foto di un post (CA-71) e chiede all'artigiano la foto di un secondo post (CA-86); in un'altra finestra l'artigiano la carica con la dichiarazione e invia (CA-87, CA-88, CA-90); l'operatore la usa con Cambia foto e approva; calendario per giorno (CA-56).
@@ -97,11 +99,12 @@ Prende ogni campagna attiva che ha ancora post approvati su quel canale (quelle 
 
 Le regole di sicurezza sono in `docs/sdd/constitution.md` §3 e il riepilogo delle difese in `docs/sicurezza.md`; ciò che manca per un'esposizione pubblica è in `docs/roadmap.md`. Il testo completo di questa sezione, con l'esempio di Nginx, è in `docs/archivio/sicurezza-accesso.md`.
 
-- **`.env`.** `AMBIENTE=produzione`; `LOGIN_LIMITE_SEGRETO` casuale di almeno 32 caratteri, uguale su tutte le istanze (il valore di `.env.example` è rifiutato); `EMAIL_TEST_ENVIRONMENT=false`.
+- **`.env`.** `AMBIENTE=produzione`; `LOGIN_LIMITE_SEGRETO` casuale di almeno 32 caratteri, uguale su tutte le istanze (il valore di `.env.example` è rifiutato); `EMAIL_TEST_ENVIRONMENT=false`; `INVITI_SEGRETO` casuale di almeno 32 caratteri, uguale su tutte le istanze, API e worker (cambiarlo annulla gli inviti non ancora usati); `CONSORZIO_EMAIL`, il mittente degli inviti; `URL_PUBBLICO_APP` HTTPS, l'indirizzo da cui le persone aprono l'applicazione.
+- **Posta.** Gli inviti agli artigiani partono per email (ADR-128): senza un server di posta nessun artigiano nuovo può entrare. Serve un fornitore SMTP (quello del dominio del consorzio o uno transazionale europeo) e, sul dominio di `CONSORZIO_EMAIL`, i record SPF, DKIM e DMARC che il fornitore indica. In `.env`: `SMTP_HOST`, `SMTP_PORT` (587 con `SMTP_TLS=starttls`, 465 con `SMTP_TLS=ssl`), `SMTP_UTENTE`, `SMTP_PASSWORD`; `SMTP_TLS=nessuno` è rifiutato. Prova: `uv run python -m app.cli prova-email --a un-tuo-indirizzo`, poi un invito a un indirizzo di prova. L'email dell'invito la manda il worker (job `invia_invito`, tre tentativi): se non arriva, il motivo è nel log del worker. Con un server vero partono davvero anche le notifiche agli operatori, e `avvia.py` non avvia Mailpit.
 - **Proxy.** Uvicorn sta dietro un proxy che termina HTTPS, sovrascrive gli header del client e non scrive access log; accetta gli header inoltrati solo da lì: `uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 2 --proxy-headers --forwarded-allow-ips 127.0.0.1 --no-access-log`, mai `--forwarded-allow-ips '*'`. Le cinque intestazioni di sicurezza le manda il backend (`core/intestazioni_sicurezza.py`); il proxy le ripete con `always` solo su `/api/`. La prova locale con TLS vero è `tests/moduli/accesso/test_proxy_http_reale.py` (issue #17).
 - **Cookie.** `adflow_sessione` è httpOnly, `SameSite=Lax`, `Path=/`; in produzione sempre Secure, e `COOKIE_SECURE=false` è rifiutato.
 - **Limite degli accessi.** 5 tentativi per IP e 5 per account ogni 900 secondi (`LOGIN_LIMITE_TENTATIVI`, `LOGIN_FINESTRA_SECONDI`), poi 429 con `Retry-After`; 503 se il database non risponde. I contatori stanno in `limite_login` con chiavi HMAC di IP e account. Lo stesso segreto, con una chiave derivata, firma gli indirizzi pubblici delle foto: cambiarlo azzera i contatori e invalida gli indirizzi già dati a Instagram.
-- **Eventi di sicurezza.** Il logger `adflow.sicurezza` scrive su stderr una riga JSON per `auth_failure`, `auth_invalid_input`, `invalid_session`, `role_denied`, `login_rate_limited`, `login_limiter_unavailable`, con `request_id` generato dal server; mai corpo, URL, IP, email, password, token o cookie.
+- **Eventi di sicurezza.** Il logger `adflow.sicurezza` scrive su stderr una riga JSON per `auth_failure`, `auth_invalid_input`, `invalid_session`, `role_denied`, `login_rate_limited`, `login_limiter_unavailable`, `invite_invalid`, con `request_id` generato dal server; mai corpo, URL, IP, email, password, token o cookie.
 - **Email.** email-validator senza DNS; il login trova anche la forma storica di un indirizzo; gli indirizzi `.test` valgono solo fuori produzione.
 - **Valutazione di sicurezza.** `uv run python scripts/esegui_valutazione_sicurezza.py` (con `--security-only` solo i probe), solo su `adflow_test`; il log JSONL va in `security-assessment-logs/`, ignorato da git.
 

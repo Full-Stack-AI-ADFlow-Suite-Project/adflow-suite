@@ -13,12 +13,12 @@ from starlette.concurrency import run_in_threadpool
 
 from app.core.db import get_db
 from app.core.orologio import adesso
-from app.core.limite_login import prenota
+from app.core.limite_login import prenota, prenota_invito
 from app.core.eventi_sicurezza import registra, id_richiesta
 
 from . import service
 from .models import Utente
-from .schemas import Login, UtentePubblico
+from .schemas import Attivazione, InvitoValido, Login, TokenInvito, UtentePubblico
 from .email import identita_login
 
 
@@ -33,13 +33,14 @@ class RottaAccesso(APIRoute):
         originale = super().get_route_handler()
 
         async def senza_credenziali(request: Request) -> Response:
-            if request.url.path == "/api/auth/login" and request.method == "POST":
-                await run_in_threadpool(
-                    prenota,
-                    "ip",
-                    request.client.host if request.client else "assente",
-                    adesso(),
-                )
+            ip = request.client.host if request.client else "assente"
+            if request.method == "POST" and request.url.path == "/api/auth/login":
+                await run_in_threadpool(prenota, "ip", ip, adesso())
+            elif request.method == "POST" and request.url.path in (
+                "/api/auth/invito",
+                "/api/auth/attiva",
+            ):
+                await run_in_threadpool(prenota_invito, ip, adesso())
             try:
                 return await originale(request)
             except RequestValidationError:
@@ -103,3 +104,37 @@ def me(
 ) -> Utente:
     response.headers["Cache-Control"] = "no-store"
     return utente
+
+
+@router.post("/auth/invito", response_model=InvitoValido)
+def invito(
+    dati: TokenInvito,
+    request: Request,
+    response: Response,
+    db: Annotated[Session, Depends(get_db, scope="function")],
+    ora: Annotated[datetime, Depends(adesso)],
+) -> Utente:
+    """Dice se il link di attivazione vale ancora, senza consumarlo (ADR-128)."""
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        return service.verifica_invito(db, dati.token, ora)
+    except service.InvitoNonValido:
+        registra("invite_invalid", id_richiesta(request))
+        raise
+
+
+@router.post("/auth/attiva", response_model=InvitoValido)
+def attiva(
+    dati: Attivazione,
+    request: Request,
+    response: Response,
+    db: Annotated[Session, Depends(get_db, scope="function")],
+    ora: Annotated[datetime, Depends(adesso)],
+) -> Utente:
+    """L'artigiano sceglie la password; poi entra dalla pagina di accesso."""
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        return service.attiva_accesso(db, dati.token, dati.password, ora)
+    except service.InvitoNonValido:
+        registra("invite_invalid", id_richiesta(request))
+        raise

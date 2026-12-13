@@ -355,6 +355,17 @@ def test_proxy_fidato_cookie_login_logout(db, trusted, secure):
         ("cookie_secure", False),
         ("email_test_environment", True),
         ("login_limite_segreto", "corto"),
+        ("inviti_segreto", "corto"),
+        ("inviti_segreto", "solo-sviluppo-cambiare-in-produzione"),
+        ("smtp_tls", "nessuno"),
+        ("url_pubblico_app", "http://adflow.example.test"),
+        ("url_pubblico_app", ""),
+        ("url_pubblico_app", "https://utente:password@adflow.example.test"),
+        ("url_pubblico_app", "https://adflow.example.test/?x=1"),
+        ("url_pubblico_app", "https://adflow.example.test/#frammento"),
+        ("url_pubblico_app", "https://adflow.example.test:porta"),
+        ("consorzio_email", ""),
+        ("consorzio_email", "senza-chiocciola"),
     ],
 )
 def test_produzione_rifiuta_configurazione_insicura(campo, valore):
@@ -363,10 +374,40 @@ def test_produzione_rifiuta_configurazione_insicura(campo, valore):
         database_url_test="finto",
         ambiente="produzione",
         login_limite_segreto="a" * 40,
+        inviti_segreto="b" * 40,
+        smtp_tls="starttls",
+        url_pubblico_app="https://adflow.example.test",
+        consorzio_email="consorzio@example.com",
     )
+    # La configurazione di base è valida: ogni caso fallisce per il suo campo.
+    Impostazioni(_env_file=None, **dati)
     dati[campo] = valore
     with pytest.raises(ValidationError):
         Impostazioni(_env_file=None, **dati)
+
+
+@pytest.mark.parametrize("ambiente", ["sviluppo", "produzione"])
+def test_credenziali_smtp_in_chiaro_verso_un_server_remoto_rifiutate(ambiente):
+    dati = dict(
+        _env_file=None,
+        database_url="finto",
+        database_url_test="finto",
+        ambiente=ambiente,
+        login_limite_segreto="a" * 40,
+        inviti_segreto="b" * 40,
+        url_pubblico_app="https://adflow.example.test",
+        consorzio_email="consorzio@example.com",
+        smtp_host="smtp.example.test",
+        smtp_utente="consorzio@example.com",
+        smtp_password="segreta",
+        smtp_tls="nessuno",
+    )
+    with pytest.raises(ValidationError):
+        Impostazioni(**dati)
+    Impostazioni(**{**dati, "smtp_tls": "starttls"})
+    if ambiente == "sviluppo":
+        # Verso il catcher locale le credenziali non escono dalla macchina.
+        Impostazioni(**{**dati, "smtp_host": "localhost"})
 
 
 def test_cookie_produzione_sempre_secure(client, monkeypatch):

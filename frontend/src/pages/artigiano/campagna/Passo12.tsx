@@ -29,13 +29,19 @@ import { useAltreCampagne } from "./useAltreCampagne";
 import { postASettimana } from "../../../api/abbonamento";
 
 
-/** I testi degli avvisi di R-25; `foto_poche` dice quanti post avranno un'immagine AI. */
-function testoAvviso(avviso: string, daCreareConAI: number): string | null {
+/** I testi degli avvisi di R-25; `riempitivi_molti` dà la quota di immagini AI per canale. */
+function testoAvviso(
+  avviso: string,
+  daCreareConAI: number,
+  chiesti: number,
+): string | null {
   switch (avviso) {
-    case "foto_poche":
-      return `Le foto caricate sono meno dei post chiesti: ${daCreareConAI} post per canale avranno un'immagine creata con l'AI.`;
     case "riempitivi_molti":
-      return "I post senza una tua foto sono più di uno ogni due foto caricate: aggiungine qualcuna, se puoi.";
+      return `Il ${Math.round(
+        (daCreareConAI / chiesti) * 100,
+      )}% dei tuoi post avrà un'immagine generata dall'AI: ${daCreareConAI} ${
+        daCreareConAI === 1 ? "immagine" : "immagini"
+      } su ${chiesti}.`;
     case "frequenza_alta":
       return "Il ritmo è alto rispetto alle foto che hai dichiarato di poter fare: valuta se abbassarlo nel profilo.";
     case "campagne_sovrapposte":
@@ -102,7 +108,7 @@ export function Passo12({
     ) + 1;
 
   const avvisi = campagna.avvisi
-    .map((a) => testoAvviso(a, mancanti))
+    .map((a) => testoAvviso(a, mancanti, chiesti))
     .filter((t): t is string => t !== null);
 
   const blocchi: string[] = [];

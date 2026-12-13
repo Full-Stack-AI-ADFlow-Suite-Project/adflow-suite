@@ -6,6 +6,7 @@ import pytest
 from sqlalchemy import select
 
 from app import cli
+from app.adapters.social import SocialMeta, usa_social
 from app.main import app
 from app.moduli.accesso.service import utente_corrente
 from app.moduli.accesso import service as accesso
@@ -25,8 +26,8 @@ def test_canali_seed_facebook_instagram_collegati(db, client):
     risposta = client.get("/api/canali")
     assert risposta.status_code == 200
     assert risposta.json() == [
-        {"canale": "facebook", "collegato": True},
-        {"canale": "instagram", "collegato": True},
+        {"canale": "facebook", "collegato": True, "pubblicazione_reale": False},
+        {"canale": "instagram", "collegato": True, "pubblicazione_reale": False},
     ]
 
 
@@ -45,17 +46,31 @@ def test_account_non_collegato_non_abilita_canale(db, client, utente_di_prova, s
     db.flush()
     risposta = client.get("/api/canali")
     assert risposta.json() == [
-        {"canale": "facebook", "collegato": False},
-        {"canale": "instagram", "collegato": True},
+        {"canale": "facebook", "collegato": False, "pubblicazione_reale": False},
+        {"canale": "instagram", "collegato": True, "pubblicazione_reale": False},
     ]
     assert "SegretoNonEsposto" not in risposta.text
+
+
+def test_pubblicazione_reale_dalle_chiavi_meta(db, client, utente_di_prova):
+    """Il canale è reale solo se l'adattatore ha le sue chiavi; il token non esce."""
+    record = utente_di_prova()
+    profilo(db, utente_id=record.id, canali=["facebook", "instagram"])
+    meta = SocialMeta(pagina_id="123", token="TokenNonEsposto", instagram_id="")
+    with usa_social(meta):
+        risposta = client.get("/api/canali")
+    assert risposta.json() == [
+        {"canale": "facebook", "collegato": True, "pubblicazione_reale": True},
+        {"canale": "instagram", "collegato": True, "pubblicazione_reale": False},
+    ]
+    assert "TokenNonEsposto" not in risposta.text
 
 
 def test_senza_profilo_tutti_non_collegati(client, utente_di_prova):
     utente_di_prova()
     assert client.get("/api/canali").json() == [
-        {"canale": "facebook", "collegato": False},
-        {"canale": "instagram", "collegato": False},
+        {"canale": "facebook", "collegato": False, "pubblicazione_reale": False},
+        {"canale": "instagram", "collegato": False, "pubblicazione_reale": False},
     ]
 
 

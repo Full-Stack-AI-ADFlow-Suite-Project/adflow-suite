@@ -135,11 +135,11 @@ function profiloDi(id: number, b: BottegaEsempio): ProfiloPubblico {
     cortesia: "tu",
     vincoli: b.da_non_dire,
     frequenza: b.frequenza,
-    orari: null,
     social_esistenti: null,
     foto_policy: { quantita_mese: "da5_a12" },
     eventi_ricorrenti: null,
-    chiusure: null,
+    orari_settimana: null,
+    festivita: null,
     aggiornato_il: "2026-10-10T00:00:00Z",
   };
 }
@@ -156,6 +156,7 @@ export async function schedaArtigianoEsempio(
     nome: a.nome,
     email: a.email,
     attivo: a.attivo,
+    in_attesa_di_attivazione: false,
     profilo: bottega ? profiloDi(id, bottega) : null,
     canali_collegati: a.canali,
   };

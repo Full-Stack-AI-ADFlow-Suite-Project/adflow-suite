@@ -1,6 +1,10 @@
-/** Creazioni di prova: si ricordano le sole email, mai le password. */
+/** Creazioni di prova: si ricordano le sole email; l'invito "parte" sempre. */
 import { ApiErrore } from "../http";
-import type { ArtigianoCreato, NuovoArtigiano } from "../artigiani";
+import type {
+  ArtigianoCreato,
+  InvitoMandato,
+  NuovoArtigiano,
+} from "../artigiani";
 
 const emailUsate = new Set([
   "mario@falegnameriabianchi.it",
@@ -18,9 +22,16 @@ export async function creaArtigianoEsempio(
     throw new ApiErrore(422, "Compilare email e nome con dati validi.");
   if (emailUsate.has(email)) throw new ApiErrore(409, "Email già registrata.");
   emailUsate.add(email);
-  const casuali = crypto.getRandomValues(new Uint8Array(18));
-  const password_provvisoria = btoa(String.fromCharCode(...casuali))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_");
-  return { id: prossimoId++, email, nome, password_provvisoria };
+  return {
+    id: prossimoId++,
+    email,
+    nome,
+    invito_valido_ore: 72,
+  };
+}
+
+export async function rimandaInvitoEsempio(id: number): Promise<InvitoMandato> {
+  if (id < 100)
+    throw new ApiErrore(409, "L'artigiano ha già attivato l'accesso.");
+  return { invito_valido_ore: 72 };
 }
