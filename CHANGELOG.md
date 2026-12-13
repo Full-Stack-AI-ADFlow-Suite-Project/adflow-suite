@@ -18,6 +18,7 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 ### Correzioni
 - Fissa opentelemetry-api alla 1.45.1.
 - Mostra il messaggio del server sui 401 di login e sessione.
+- Corregge i rilievi della revisione di orari e chiusure.
 
 ### Documentazione
 - Aggiunge CHANGELOG.md e workflow di aggiornamento automatico.
