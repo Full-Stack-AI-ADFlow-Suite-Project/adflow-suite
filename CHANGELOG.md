@@ -13,6 +13,7 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 - Mostra nel profilo lo stato dei social letto dalle chiavi Meta.
 - Calcola il costo delle immagini AI a token, con i prezzi di OpenRouter.
 - Aggiungi orari strutturati e un post al mese su orari e chiusure.
+- Porta il profilo a 8 passi e sposta le foto al mese in canali e frequenza.
 
 ### Correzioni
 - Fissa opentelemetry-api alla 1.45.1.
