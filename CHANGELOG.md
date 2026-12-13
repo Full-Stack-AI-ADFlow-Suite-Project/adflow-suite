@@ -39,6 +39,7 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 - Porta al 13/12 la data dei contenuti della presentazione.
 - Segna nel registro il ricalcolo del costo della campagna 2.
 - Aggiorna i costi per la demo con il conto di OpenRouter e segna il pitch come superato.
+- Completa la lista prima della PR e porta in roadmap le vecchie note degli orari.
 
 ### Manutenzione
 - Togli l'ultimo ID di task da .env.example (ADR-127).
