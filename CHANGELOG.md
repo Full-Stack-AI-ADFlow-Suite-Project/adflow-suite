@@ -12,9 +12,11 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 - Barra di avanzamento della generazione, un solo avviso sulle immagini AI e prompt dei post v5.
 - Mostra nel profilo lo stato dei social letto dalle chiavi Meta.
 - Calcola il costo delle immagini AI a token, con i prezzi di OpenRouter.
+- Aggiungi orari strutturati e un post al mese su orari e chiusure.
 
 ### Correzioni
 - Fissa opentelemetry-api alla 1.45.1.
+- Mostra il messaggio del server sui 401 di login e sessione.
 
 ### Documentazione
 - Aggiunge CHANGELOG.md e workflow di aggiornamento automatico.
