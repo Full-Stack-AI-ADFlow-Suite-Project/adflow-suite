@@ -319,7 +319,7 @@ def test_ultimo_uso_ha_modello_token_e_costo_di_litellm(completion, ai):
     assert (scritto.provider, scritto.modello, scritto.versione_prompt) == (
         "litellm",
         "testo-di-prova",
-        "post_v5",
+        "post_v6",
     )
 
 
@@ -585,6 +585,7 @@ def test_il_piano_arriva_nella_forma_che_il_controllo_si_aspetta(completion, ai)
                 "numero": numero,
                 "tema": f"Tema {numero}",
                 "gruppo_id": 1,
+                "informativa": False,
                 "scena": None,
                 "post": [
                     {
@@ -613,7 +614,7 @@ def test_il_piano_arriva_nella_forma_che_il_controllo_si_aspetta(completion, ai)
     assert (scritto.provider, scritto.modello, scritto.versione_prompt) == (
         "litellm",
         "testo-di-prova",
-        "piano_v5",
+        "piano_v6",
     )
     assert scritto.contenuto == piano
     assert (
@@ -733,7 +734,7 @@ def test_i_tipi_di_foto_dello_schema_sono_quelli_di_campagne():
     assert set(TipoFoto.__args__) == set(TIPI_CONTENUTO)
 
 
-@pytest.mark.parametrize("nome", ["analisi_v4", "piano_v5", "post_v5"])
+@pytest.mark.parametrize("nome", ["analisi_v4", "piano_v6", "post_v6"])
 def test_i_prompt_esistono_e_hanno_la_versione_nel_nome(nome):
     assert modulo._prompt(nome).strip()
 

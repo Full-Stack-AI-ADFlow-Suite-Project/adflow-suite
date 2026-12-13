@@ -21,6 +21,9 @@ from app.core.errori import NonTrovato
 from app.moduli.accesso import service as accesso
 from .profilo_schemas import ProfiloPubblico, ProfiloScrittura
 
+# R-51: orari e chiusure della bottega, per il post che li comunica.
+from .orari import ha_orari, testo_degli_orari  # noqa: F401
+
 
 def stato_canali(db: Session, utente_id: int) -> list[CanaleCollegato]:
     """Stato di ogni canale MVP del solo utente autenticato (R-22).

@@ -5,7 +5,13 @@
  */
 import { Card, SimpleGrid, Stack, Text } from "@mantine/core";
 
-import { PASSI, SCELTE, type ProfiloPubblico } from "../../../api/artigiani";
+import {
+  festivitaLeggibile,
+  PASSI,
+  righeOrari,
+  SCELTE,
+  type ProfiloPubblico,
+} from "../../../api/artigiani";
 
 type Righe = [string, string | null | undefined][];
 
@@ -81,8 +87,11 @@ function passi(p: ProfiloPubblico): Righe[] {
           )
           .join("; "),
       ],
-      ["Chiusure", p.chiusure],
-      ["Orari", !Array.isArray(p.orari) ? testo(p.orari?.nota) : null],
+      [
+        "Orari",
+        p.orari_settimana ? righeOrari(p.orari_settimana).join("\n") : null,
+      ],
+      ["Festività e ferie", p.festivita?.map(festivitaLeggibile).join("\n")],
     ],
   ];
 }
@@ -105,7 +114,10 @@ export function ProfiloInSolaLettura({
                 <Text size="xs" c="dimmed">
                   {etichetta}
                 </Text>
-                <Text size="sm" style={{ overflowWrap: "anywhere" }}>
+                <Text
+                  size="sm"
+                  style={{ overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}
+                >
                   {valore?.trim() || "Non indicato"}
                 </Text>
               </div>

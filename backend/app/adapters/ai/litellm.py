@@ -62,7 +62,8 @@ DIMENSIONE_IMMAGINE = "1024x1024"
 QUALITA_IMMAGINE = "medium"
 FORMATI_IMMAGINE = {"PNG": "image/png", "JPEG": "image/jpeg"}
 # Del profilo l'AI vede solo ciò che serve a scrivere: non il referente, il
-# sito o i profili social.
+# sito o i profili social. Orari e chiusure non ci sono: il post che li comunica
+# li riceve dal codice, in fondo al testo (R-51).
 CAMPI_DEL_PROFILO = (
     "nome",
     "citta",
@@ -81,7 +82,6 @@ CAMPI_DEL_PROFILO = (
     "cortesia",
     "vincoli",
     "eventi_ricorrenti",
-    "chiusure",
 )
 
 R = TypeVar("R", bound=BaseModel)
@@ -101,7 +101,7 @@ _FILTRO = ("content_policy", "moderation_blocked", "safety system")
 
 @lru_cache
 def _prompt(nome: str) -> str:
-    """Il testo di ``prompts/<nome>.md``; il nome porta la versione (``piano_v5``)."""
+    """Il testo di ``prompts/<nome>.md``; il nome porta la versione (``piano_v6``)."""
     return (CARTELLA_PROMPT / f"{nome}.md").read_text(encoding="utf-8")
 
 
@@ -528,6 +528,7 @@ class AILiteLLM(AIAdapter):
         *,
         non_prima_di: datetime,
         orari_occupati: Sequence[Mapping[str, Any]] = (),
+        mesi_per_orari: Sequence[str] = (),
         piano_precedente: Mapping[str, Any] | None = None,
         violazioni: Sequence[Mapping[str, Any]] | None = None,
     ) -> PianoAI:
@@ -547,6 +548,7 @@ class AILiteLLM(AIAdapter):
             },
             "non_prima_di": non_prima_di,
             "orari_occupati": [dict(uno) for uno in orari_occupati],
+            "mesi_per_orari": list(mesi_per_orari),
             "canali": {
                 canale: {
                     "post_chiesti": limite["post_chiesti"],
@@ -578,17 +580,17 @@ class AILiteLLM(AIAdapter):
             "piano",
             self._modello_testo,
             [
-                {"role": "system", "content": _prompt("piano_v5")},
+                {"role": "system", "content": _prompt("piano_v6")},
                 {"role": "user", "content": _json(richiesta)},
             ],
             RispostaPiano,
-            versione_prompt="piano_v5",
+            versione_prompt="piano_v6",
         )
         return PianoAI(
             contenuto=risposta.model_dump(),
             provider=PROVIDER,
             modello=self._modello_testo,
-            versione_prompt="piano_v5",
+            versione_prompt="piano_v6",
         )
 
     def genera_post(
@@ -622,6 +624,7 @@ class AILiteLLM(AIAdapter):
                 "foto": [_valutazione(foto) for foto in post.foto],
                 "senza_foto": not post.foto,
                 "immagine_creata_con_ai": post.riempitivo == "immagine_ai",
+                "orari_e_chiusure": post.informativa,
             },
             "scheda_del_canale": dict(scheda),
         }
@@ -642,11 +645,11 @@ class AILiteLLM(AIAdapter):
             "testo",
             self._modello_testo,
             [
-                {"role": "system", "content": _prompt("post_v5")},
+                {"role": "system", "content": _prompt("post_v6")},
                 {"role": "user", "content": _json(richiesta)},
             ],
             RispostaPost,
-            versione_prompt="post_v5",
+            versione_prompt="post_v6",
         )
         hashtag = [uno.strip().lstrip("#").strip() for uno in risposta.hashtag]
         return PostScritto(
@@ -654,7 +657,7 @@ class AILiteLLM(AIAdapter):
             hashtag=[uno for uno in hashtag if uno],
             provider=PROVIDER,
             modello=self._modello_testo,
-            versione_prompt="post_v5",
+            versione_prompt="post_v6",
         )
 
     def genera_immagine(self, prompt: str) -> ImmagineAI:

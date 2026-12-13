@@ -128,7 +128,22 @@ PROFILO_SEED = dict(
             "tipo": "fiera_mercatino",
         }
     ],
-    chiusure="Due settimane ad agosto.",
+    # R-51: chiusa domenica e lunedì; martedì–sabato su due fasce.
+    orari_settimana={
+        **{
+            giorno: [
+                {"apre": "09:00", "chiude": "13:00"},
+                {"apre": "15:30", "chiude": "19:30"},
+            ]
+            for giorno in ("mar", "mer", "gio", "ven", "sab")
+        },
+        "lun": [],
+        "dom": [],
+    },
+    festivita=[
+        {"nome": "Ferie estive", "dal": "08-08", "al": "08-22"},
+        {"nome": "Natale e Santo Stefano", "dal": "12-25", "al": "12-26"},
+    ],
 )
 
 

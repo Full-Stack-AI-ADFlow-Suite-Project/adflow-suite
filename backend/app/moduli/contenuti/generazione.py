@@ -46,7 +46,7 @@ from app.moduli.campagne import service as campagne
 from app.moduli.notifiche import service as notifiche
 
 from . import service
-from .domain import APPROVATO, DA_APPROVARE, IMMAGINE_AI, SCHEDE_CANALE
+from .domain import APPROVATO, DA_APPROVARE, IMMAGINE_AI, PUBBLICATO, SCHEDE_CANALE
 from .immagini_ai import (
     blocco_immagine_non_creata,
     con_dicitura,
@@ -61,7 +61,12 @@ from .models import (
     VersionePost,
     VersionePostFoto,
 )
-from .piano import controlla_piano, limiti_per_canale
+from .piano import (
+    MIN_POST_PER_ORARI,
+    controlla_piano,
+    limiti_per_canale,
+    mesi_del_periodo,
+)
 from .validatore import BLOCCO, TESTO_VUOTO, testo_salvabile, valida_testo
 
 # architettura §4: il job gira al massimo 3 volte, a 30 secondi una dall'altra.
@@ -72,6 +77,10 @@ RISCRITTURE = 3
 # Gli attacchi degli altri post che l'AI riceve (post v3).
 ATTACCHI_MAX = 10
 ATTACCO_LUNGHEZZA = 120
+# R-51: lo spazio minimo per l'introduzione del post su orari e chiusure.
+MIN_CARATTERI_INTRODUZIONE = 150
+# R-51: i post che contano per «un post su orari e chiusure al mese».
+STATI_IN_PROGRAMMA = (DA_APPROVARE, APPROVATO, PUBBLICATO)
 # Un passo è un gruppo, il piano o un post: molti più passi sono un errore.
 MAX_PASSI = 1000
 
@@ -337,6 +346,44 @@ def orari_occupati(db: Session, campagna: Any) -> list[dict[str, str]]:
     return sorted(orari, key=lambda voce: (voce["data_ora"], voce["canale"]))
 
 
+def mesi_per_orari(db: Session, campagna: Any, limiti: dict[str, Any]) -> list[str]:
+    """I mesi del periodo in cui va un'uscita su orari e chiusure (R-51).
+
+    Nessuno se il profilo non ha gli orari o se la campagna chiede meno di
+    ``MIN_POST_PER_ORARI`` post per canale. Restano fuori i mesi in cui un'altra
+    campagna della bottega ha già un post su orari e chiusure in programma o
+    pubblicato. Il piano mette l'uscita solo in un mese con un'immagine AI.
+    """
+    if not artigiani.ha_orari(_snapshot(campagna)):
+        return []
+    chiesti = max((limite["post_chiesti"] for limite in limiti.values()), default=0)
+    if chiesti < MIN_POST_PER_ORARI:
+        return []
+    altre = [
+        altra.id
+        for altra in campagne.campagne_di(db, campagna.profilo_id)
+        if altra.id != campagna.id
+    ]
+    gia_usati: set[str] = set()
+    if altre:
+        for quando in db.scalars(
+            select(Post.data_ora)
+            .join(Uscita, Post.uscita_id == Uscita.id)
+            .where(
+                Post.campagna_id.in_(altre),
+                Uscita.informativa.is_(True),
+                Post.stato.in_(STATI_IN_PROGRAMMA),
+            )
+        ):
+            giorno = quando.astimezone(ROMA).date()
+            gia_usati.add(f"{giorno.year:04d}-{giorno.month:02d}")
+    return [
+        mese
+        for mese in mesi_del_periodo(campagna.inizio, campagna.fine)
+        if mese not in gia_usati
+    ]
+
+
 def _gruppi_preselezionati_ai(
     gruppi: list[Any], limiti: dict[str, Any]
 ) -> list[GruppoAI]:
@@ -376,6 +423,7 @@ def _pianifica(db: Session, campagna: Any, adesso: datetime) -> None:
     margine = leggi_impostazioni().margine_slot_minuti
     gruppi_ai = _gruppi_preselezionati_ai(gruppi, limiti)
     occupati = orari_occupati(db, campagna)
+    mesi_orari = mesi_per_orari(db, campagna, limiti)
 
     with _nella_tappa(PIANO):
         ai = ottieni_ai()
@@ -390,6 +438,7 @@ def _pianifica(db: Session, campagna: Any, adesso: datetime) -> None:
                     SCHEDE_CANALE,
                     non_prima_di=adesso + timedelta(minutes=margine),
                     orari_occupati=occupati,
+                    mesi_per_orari=mesi_orari,
                     piano_precedente=precedente,
                     violazioni=violazioni,
                 )
@@ -404,6 +453,7 @@ def _pianifica(db: Session, campagna: Any, adesso: datetime) -> None:
                 fine=campagna.fine,
                 adesso=adesso,
                 margine_minuti=margine,
+                mesi_per_orari=mesi_orari,
             )
             if not violazioni:
                 break
@@ -439,6 +489,7 @@ def _pianifica(db: Session, campagna: Any, adesso: datetime) -> None:
             gruppo_id=uscita.get("gruppo_id"),
             numero=uscita["numero"],
             tema=uscita["tema"],
+            informativa=uscita.get("informativa") is True,
         )
         db.add(riga)
         db.flush()
@@ -531,6 +582,7 @@ def _scrivi(
             if post.riempitivo == IMMAGINE_AI and foto
             else None
         ),
+        informativa=uscita.informativa,
     )
 
     with _nella_tappa(TESTI, post.canale):
@@ -543,6 +595,7 @@ def _scrivi(
                 snapshot,
                 post.id,
                 dicitura=post.riempitivo == IMMAGINE_AI and bool(foto),
+                orari=blocco_degli_orari(campagna, uscita, post),
             )
             testo, hashtag = scritto.testo, list(scritto.hashtag)
             firma = (scritto.provider, scritto.modello, scritto.versione_prompt)
@@ -628,11 +681,14 @@ def _testo_validato(
     post_id: int,
     *,
     dicitura: bool = False,
+    orari: str | None = None,
 ) -> tuple[Any, list[dict[str, Any]]]:
     """Il testo dell'AI e ciò che il validatore ci trova, dopo le riscritture.
 
     Con ``dicitura`` il testo porta «Immagine creata con AI» in fondo, e il
-    validatore la conta nei caratteri (R-43).
+    validatore la conta nei caratteri (R-43). Con ``orari`` il riquadro di
+    orari e chiusure va prima della dicitura, e all'AI resta lo spazio per
+    l'introduzione (R-51).
     """
     precedente, errori = None, None
     altri = attacchi_degli_altri_post(db, campagna.id, post.canale, post_id)
@@ -644,7 +700,7 @@ def _testo_validato(
                 snapshot,
                 _campagna_ai(campagna),
                 post,
-                SCHEDE_CANALE[post.canale],
+                scheda_per_il_testo(post.canale, orari),
                 testo_precedente=precedente,
                 violazioni=errori,
                 altri_post=altri,
@@ -660,6 +716,7 @@ def _testo_validato(
             db, campagna.id, ai.ultimo_uso, post_id=post_id, tentativo=riscrittura
         )
         scritto_dall_ai = scritto.testo
+        scritto = replace(scritto, testo=con_orari(scritto.testo, orari))
         if dicitura:
             scritto = replace(scritto, testo=con_dicitura(scritto.testo))
         errori = valida_testo(scritto.testo, scritto.hashtag, post.canale, snapshot)
@@ -667,6 +724,34 @@ def _testo_validato(
             break
         precedente = scritto_dall_ai
     return scritto, [dict(errore) for errore in errori]
+
+
+# --- Orari e chiusure (R-51) --------------------------------------------------
+
+
+def blocco_degli_orari(campagna: Any, uscita: Uscita, post: Post) -> str | None:
+    """Il riquadro di orari e chiusure del post, se è dell'uscita informativa."""
+    if not uscita.informativa:
+        return None
+    giorno = post.data_ora.astimezone(ROMA).date()
+    return artigiani.testo_degli_orari(_snapshot(campagna), giorno)
+
+
+def scheda_per_il_testo(canale: str, orari: str | None) -> dict[str, Any]:
+    """La scheda del canale per l'AI; con il riquadro degli orari, meno spazio."""
+    scheda = dict(SCHEDE_CANALE[canale])
+    if orari:
+        scheda["max_caratteri"] = max(
+            MIN_CARATTERI_INTRODUZIONE, scheda["max_caratteri"] - len(orari) - 2
+        )
+    return scheda
+
+
+def con_orari(testo: str, orari: str | None) -> str:
+    """Il testo con il riquadro degli orari in fondo, una volta sola (R-51)."""
+    if not orari or orari in testo:
+        return testo
+    return f"{testo.rstrip()}\n\n{orari}"
 
 
 # --- Errori -------------------------------------------------------------------

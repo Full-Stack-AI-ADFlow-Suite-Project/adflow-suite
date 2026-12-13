@@ -35,9 +35,12 @@ import {
   PASSO_CAMPO,
   profiloVuoto,
   salvaProfilo,
+  festivitaLeggibile,
+  righeOrari,
   SCELTE,
   type DatiProfilo,
 } from "../../../api/artigiani";
+import { OrariEFestivita } from "./OrariEFestivita";
 import { Passo7 } from "./passo7";
 import { ScegliAbbonamento } from "./ScegliAbbonamento";
 import { StatoAccountSocial } from "./StatoAccountSocial";
@@ -50,7 +53,7 @@ const DESCRIZIONI_PASSI = [
   "Scegli come parlare ai tuoi clienti: i post seguiranno la voce della tua bottega.",
   "Scegli dove pubblicare e quanti post preparare: queste preferenze guideranno le campagne.",
   "Dicci quante foto puoi preparare e chi le scatta: ci aiuta a organizzare i post.",
-  "Segnala fiere, ricorrenze e chiusure: ci aiuta a proporre le date per i post.",
+  "Segnala fiere e ricorrenze, i tuoi orari e le chiusure: ci aiutano a proporre le date e a dire ai clienti quando trovarti.",
   "Controlla il profilo prima di salvarlo. Puoi tornare a ogni passo per correggerlo.",
 ];
 
@@ -208,7 +211,7 @@ export function Profilo() {
       value={dati?.[campo] || null}
       error={errori[campo]}
       clearable={!required}
-      onChange={(v) => cambia(campo, required ? v ?? "" : v)}
+      onChange={(v) => cambia(campo, required ? (v ?? "") : v)}
     />
   );
 
@@ -547,21 +550,10 @@ export function Profilo() {
                     >
                       Aggiungi evento
                     </Button>
-                    {testo("chiusure", "Quando chiude la tua bottega?", true)}
-                    <Textarea
-                      label="Quali sono i tuoi orari e le tue disponibilità?"
-                      value={
-                        !Array.isArray(dati.orari) &&
-                        typeof dati.orari?.nota === "string"
-                          ? dati.orari.nota
-                          : ""
-                      }
-                      onChange={(e) =>
-                        cambia("orari", {
-                          ...dati.orari,
-                          nota: e.currentTarget.value,
-                        })
-                      }
+                    <OrariEFestivita
+                      dati={dati}
+                      cambia={cambia}
+                      errori={errori}
                     />
                   </>
                 )}
@@ -743,12 +735,13 @@ function Riepilogo({ dati: p, passo }: { dati: DatiProfilo; passo: number }) {
             )
             .join("; ") ?? null,
         ],
-        ["Chiusure", p.chiusure],
         [
           "Orari",
-          !Array.isArray(p.orari) && typeof p.orari?.nota === "string"
-            ? p.orari.nota
-            : null,
+          p.orari_settimana ? righeOrari(p.orari_settimana).join("\n") : null,
+        ],
+        [
+          "Festività e ferie",
+          p.festivita?.map(festivitaLeggibile).join("\n") ?? null,
         ],
       ];
       break;

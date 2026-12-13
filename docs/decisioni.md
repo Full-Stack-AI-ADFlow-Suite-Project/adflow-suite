@@ -42,6 +42,7 @@ Le decisioni in vigore che spiegano il prodotto com'è, una frase ciascuna, con 
 | 129 | Una barra mostra l'avanzamento della generazione, con ogni lavoro pesato per il tempo che richiede (un'immagine AI quanto venti testi). Chi aspetta vede quanto manca. |
 | 129 | I testi dei post (prompt v5) prendono dalla descrizione della foto uno o due particolari e li raccontano come l'artigiano, fedeli alla descrizione del gruppo: un post, non una didascalia. |
 | 130 | Il costo di un'immagine AI è token × prezzo, con tre prezzi del modello delle immagini (ingresso, uscita testo, uscita immagine), come lo fa pagare OpenRouter; se la risposta non separa i token d'uscita, valgono tutti al prezzo dell'immagine. Il costo segue l'uso vero, e non risulta mai più basso del vero. |
+| 131 | Orari e chiusure (R-51): l'orario della settimana e le festività sono dati strutturati del profilo; un'uscita al mese per bottega li comunica, solo dove c'è già un'immagine AI e con almeno 4 post per canale. Gli orari li scrive il codice, non l'AI: non si inventano. |
 
 ## Revisione e pubblicazione
 | ID | Decisione · perché |

@@ -115,11 +115,11 @@ const PROFILO_BASE: ProfiloPubblico = {
   cortesia: "tu",
   vincoli: "Niente sconti non autorizzati",
   frequenza: "f3_4",
-  orari: null,
   social_esistenti: null,
   foto_policy: { quantita_mese: "da5_a12" },
   eventi_ricorrenti: null,
-  chiusure: null,
+  orari_settimana: null,
+  festivita: null,
   aggiornato_il: "2026-10-10T00:00:00Z",
 };
 function chiaveProfilo(): { chiave: string; id: number } {

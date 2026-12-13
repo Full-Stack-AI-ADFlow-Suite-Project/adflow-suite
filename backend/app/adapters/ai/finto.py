@@ -81,6 +81,8 @@ TEMI_DEI_RIEMPITIVI = (
     "Fatto a mano, con cura",
     "Il tempo giusto per fare le cose bene",
 )
+# R-51: il tema dell'uscita su orari e chiusure.
+TEMA_DEGLI_ORARI = "Quando trovarci in bottega"
 MESSAGGI = {
     "temporaneo": "Il servizio AI non ha risposto in tempo (errore simulato).",
     "risposta": "La risposta dell'AI non è nel formato chiesto (errore simulato).",
@@ -296,6 +298,7 @@ class AIFinto(AIAdapter):
         *,
         non_prima_di: datetime,
         orari_occupati: Sequence[Mapping[str, Any]] = (),
+        mesi_per_orari: Sequence[str] = (),
         piano_precedente: Mapping[str, Any] | None = None,
         violazioni: Sequence[Mapping[str, Any]] | None = None,
     ) -> PianoAI:
@@ -304,6 +307,7 @@ class AIFinto(AIAdapter):
             "operazione": "pianifica_campagna",
             "riscrittura": piano_precedente is not None,
             "orari_occupati": [dict(uno) for uno in orari_occupati],
+            "mesi_per_orari": list(mesi_per_orari),
         }
         self.chiamate.append(chiamata)
         self._solleva("pianifica_campagna", "piano", chiamata)
@@ -401,10 +405,12 @@ class AIFinto(AIAdapter):
                     "numero": indice + 1,
                     "tema": tema,
                     "gruppo_id": gruppo.id if gruppo is not None else None,
+                    "informativa": False,
                     "scena": scena,
                     "post": post,
                 }
             )
+        _segna_le_informative(uscite, mesi_per_orari)
 
         if self._piani_non_validi > 0:
             self._piani_non_validi -= 1
@@ -458,6 +464,8 @@ class AIFinto(AIAdapter):
         }
         if post.immagine_ai:
             chiamata["immagine_ai"] = post.immagine_ai
+        if post.informativa:
+            chiamata["orari_e_chiusure"] = True
         # Nelle rigenerazioni si vede che cosa è arrivato all'AI (R-04).
         if versioni_rifiutate:
             chiamata["rifiutate"] = list(versioni_rifiutate)
@@ -520,6 +528,24 @@ class AIFinto(AIAdapter):
             modello=MODELLO,
             versione_prompt=VERSIONE_PROMPT,
         )
+
+
+def _segna_le_informative(
+    uscite: list[dict[str, Any]], mesi_per_orari: Sequence[str]
+) -> None:
+    """R-51: in ogni mese ammesso, l'ultima uscita con immagine AI su ogni canale
+    diventa quella su orari e chiusure (l'ultima, così di solito non è la prima)."""
+    for mese in dict.fromkeys(mesi_per_orari):
+        candidate = [
+            uscita
+            for uscita in uscite
+            if uscita["post"]
+            and uscita["post"][0]["data_ora"][:7] == mese
+            and all(uno["riempitivo"] == "immagine_ai" for uno in uscita["post"])
+        ]
+        if candidate:
+            candidate[-1]["informativa"] = True
+            candidate[-1]["tema"] = TEMA_DEGLI_ORARI
 
 
 @lru_cache

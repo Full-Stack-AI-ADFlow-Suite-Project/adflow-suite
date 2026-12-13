@@ -28,16 +28,16 @@ Ogni campo di `core/config.py` si imposta con una variabile di `backend/.env` (l
 | Modulo | Tabelle |
 |---|---|
 | accesso | `utente` (email unica, password_hash, ruolo artigiano / operatore / admin, attivo) · `sessione` (token_hash sha256, scade_il rinnovata) · `limite_login` (migrazione 009, solo `core/limite_login.py`) |
-| artigiani | `profilo_bottega` (1:1 con l'utente: i campi dei passi 1–9, frequenza, foto_policy, eventi in JSON) · `account_social` (unico per profilo e piattaforma; nell'MVP dice solo se un canale è collegato) |
+| artigiani | `profilo_bottega` (1:1 con l'utente: i campi dei passi 1–9, frequenza, foto_policy, eventi, `orari_settimana` e `festivita` in JSON; le vecchie note `orari` e `chiusure` restano per i profili scritti prima, senza uso, R-51) · `account_social` (unico per profilo e piattaforma; nell'MVP dice solo se un canale è collegato) |
 | campagne | `campagna` (periodo, stato, canali[], canali_tolti[], frequenza, obiettivo, profilo_snapshot) · `gruppo_foto` (campagna facoltativa: vuota = archivio) · `foto` (origine `caricata` / `creata_ai` / `cartolina`, analisi_ai JSON, pubblicata_su JSON per canale) · `decisione_campagna` (esito, motivo, nota, foto_segnate[], canale, post_id: la storia di approvazioni, respinte, interventi e richieste) |
-| contenuti | `piano` · `uscita` (tema, gruppo) · `post` (canale, data_ora, stato, riempitivo, da_rivedere, n_rigenerazioni_testo, intervento_in_corso) · `versione_post` (testo, hashtag, tipo_intervento, autore, errori_validazione) · `versione_post_foto` · `chiamata_ai` (costo, prompt, richiesta, risposta, esito, durata: 012 e 013) · `valutazione_ai` · `errore_generazione` |
+| contenuti | `piano` · `uscita` (tema, gruppo, informativa: l'uscita su orari e chiusure, R-51) · `post` (canale, data_ora, stato, riempitivo, da_rivedere, n_rigenerazioni_testo, intervento_in_corso) · `versione_post` (testo, hashtag, tipo_intervento, autore, errori_validazione) · `versione_post_foto` · `chiamata_ai` (costo, prompt, richiesta, risposta, esito, durata: 012 e 013) · `valutazione_ai` · `errore_generazione` |
 | revisione | `approvazione` (versione, utente, esito) |
 | pubblicazione | `pubblicazione` (tentativo, stato `in_corso` / `ok` / `errore`, id_esterno, chiamata_il: 014; un solo `ok` per post) |
 | notifiche | `notifica` (congelata: righe ed email al catcher locale) |
 
 Nulla si cancella: versioni, piani, decisioni ed errori restano. La versione corrente di un post è l'ultima; il piano corrente è l'ultimo. La richiesta all'artigiano (R-46) non ha tabella: si ricava dalle decisioni `integrazione*`. I valori ammessi di ogni campo stanno nel `domain.py` del modulo della tabella; la scheda per canale è `SCHEDE_CANALE` in `contenuti/domain.py` (valori in R-21).
 
-**Migrazioni**, una catena Alembic, ognuna con lo schema per esteso: 001–006 i moduli · 007 coda Procrastinate 3.10.0 · 008 riallineamento · 009 `limite_login` · 010 `foto.pubblicata_su` · 011 `notifica` · 012 `chiamata_ai` · 013 storico dell'AI · 014 `pubblicazione.chiamata_il`. La 015 del ritocco delle foto non è in `main` (`archivio/branch.md`).
+**Migrazioni**, una catena Alembic, ognuna con lo schema per esteso: 001–006 i moduli · 007 coda Procrastinate 3.10.0 · 008 riallineamento · 009 `limite_login` · 010 `foto.pubblicata_su` · 011 `notifica` · 012 `chiamata_ai` · 013 storico dell'AI · 014 `pubblicazione.chiamata_il` · 015 orari strutturati del profilo e `uscita.informativa` (R-51). Il ritocco delle foto aveva una sua 015, mai entrata in `main` (`archivio/branch.md`): se torna, va rinumerata.
 
 **Stati** (`campagne/domain.py`, `contenuti/domain.py`):
 - campagna: bozza → inviata → in_generazione → in_revisione → attiva → conclusa · inviata / in_generazione → generazione_fallita → inviata · in_revisione → respinta · prima dell'approvazione → scaduta · attiva ⇄ sospesa · attiva / sospesa → annullata. `piano_da_rivedere` resta solo per le righe vecchie.

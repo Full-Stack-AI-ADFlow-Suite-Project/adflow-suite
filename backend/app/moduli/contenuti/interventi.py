@@ -23,7 +23,6 @@ from .domain import (
     MODIFICA,
     RIGENERA,
     RIGENERA_IMMAGINE,
-    SCHEDE_CANALE,
     STATI_CHE_USANO_LA_FOTO,
     TIPI_INTERVENTO_IN_CORSO,
 )
@@ -34,6 +33,9 @@ from .generazione import (
     _foto_ai,
     _gruppo_dell_uscita,
     _snapshot,
+    blocco_degli_orari,
+    con_orari,
+    scheda_per_il_testo,
 )
 from .immagini_ai import (
     IMMAGINE_NON_CREATA,
@@ -741,8 +743,11 @@ def rigenera(
             if record.riempitivo == IMMAGINE_AI and foto
             else None
         ),
+        informativa=uscita.informativa,
     )
     dicitura = record.riempitivo == IMMAGINE_AI and bool(foto)
+    # R-51: come in generazione, il riquadro di orari e chiusure lo mette il codice.
+    orari = blocco_degli_orari(campagna, uscita, record)
     rifiutate = [v.testo for v in record.versioni if v.testo.strip()]
     snapshot = _snapshot(campagna)
     ai = ottieni_ai()
@@ -756,7 +761,7 @@ def rigenera(
                 snapshot,
                 _campagna_ai(campagna),
                 da_scrivere,
-                SCHEDE_CANALE[record.canale],
+                scheda_per_il_testo(record.canale, orari),
                 testo_precedente=precedente,
                 violazioni=errori,
                 versioni_rifiutate=rifiutate,
@@ -774,6 +779,7 @@ def rigenera(
             db, campagna.id, ai.ultimo_uso, post_id=record.id, tentativo=riscrittura
         )
         scritto_dall_ai = scritto.testo
+        scritto = replace(scritto, testo=con_orari(scritto.testo, orari))
         if dicitura:
             scritto = replace(scritto, testo=con_dicitura(scritto.testo))
         errori = valida_testo(scritto.testo, scritto.hashtag, record.canale, snapshot)

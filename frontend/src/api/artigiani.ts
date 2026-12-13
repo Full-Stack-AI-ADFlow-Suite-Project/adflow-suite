@@ -87,11 +87,129 @@ export interface DatiProfilo {
   cortesia: string | null;
   vincoli: string | null;
   frequenza: string | null;
-  orari: Record<string, Json> | Json[] | null;
   social_esistenti: Record<string, Json> | null;
   foto_policy: Record<string, Json> | null;
   eventi_ricorrenti: { nome: string; quando: string; tipo: string }[] | null;
-  chiusure: string | null;
+  /** R-51: per ogni giorno, chiuso (elenco vuoto) o al più due fasce. */
+  orari_settimana: OrariSettimana | null;
+  /** R-51: festività e ferie, ogni anno negli stessi giorni ("MM-GG"). */
+  festivita: Festivita[] | null;
+}
+export const GIORNI = [
+  "lun",
+  "mar",
+  "mer",
+  "gio",
+  "ven",
+  "sab",
+  "dom",
+] as const;
+export type Giorno = (typeof GIORNI)[number];
+export const NOMI_GIORNI: Record<Giorno, string> = {
+  lun: "lunedì",
+  mar: "martedì",
+  mer: "mercoledì",
+  gio: "giovedì",
+  ven: "venerdì",
+  sab: "sabato",
+  dom: "domenica",
+};
+export interface Fascia {
+  apre: string;
+  chiude: string;
+}
+export type OrariSettimana = Record<Giorno, Fascia[]>;
+export interface Festivita {
+  nome: string;
+  dal: string;
+  al: string | null;
+}
+export const MESI = [
+  "gennaio",
+  "febbraio",
+  "marzo",
+  "aprile",
+  "maggio",
+  "giugno",
+  "luglio",
+  "agosto",
+  "settembre",
+  "ottobre",
+  "novembre",
+  "dicembre",
+];
+/** La settimana proposta quando l'artigiano comincia a indicare gli orari. */
+export function settimanaTipo(): OrariSettimana {
+  const fasce = () => [
+    { apre: "09:00", chiude: "13:00" },
+    { apre: "15:30", chiude: "19:30" },
+  ];
+  return {
+    lun: fasce(),
+    mar: fasce(),
+    mer: fasce(),
+    gio: fasce(),
+    ven: fasce(),
+    sab: fasce(),
+    dom: [],
+  };
+}
+const minuti = (ora: string): number | null => {
+  const trovata = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(ora);
+  return trovata ? Number(trovata[1]) * 60 + Number(trovata[2]) : null;
+};
+const giornoDellAnno = (valore: string | null): boolean => {
+  const trovato = /^(\d{2})-(\d{2})$/.exec(valore ?? "");
+  if (!trovato) return false;
+  const [mese, giorno] = [Number(trovato[1]), Number(trovato[2])];
+  // Il 2024 è bisestile: il 29 febbraio è ammesso.
+  return (
+    mese >= 1 &&
+    mese <= 12 &&
+    giorno >= 1 &&
+    giorno <= new Date(2024, mese, 0).getDate()
+  );
+};
+/** Le righe degli orari, con i giorni di fila uguali su una riga (come il post). */
+export function righeOrari(o: OrariSettimana): string[] {
+  const fasce = (g: Giorno) =>
+    o[g].length
+      ? o[g]
+          .map(
+            (f) => `${f.apre.replace(/^0/, "")}–${f.chiude.replace(/^0/, "")}`,
+          )
+          .join(" e ")
+      : "chiuso";
+  const righe: string[] = [];
+  let gruppo: Giorno[] = [];
+  const chiudi = () => {
+    if (!gruppo.length) return;
+    const [primo, ultimo] = [gruppo[0], gruppo[gruppo.length - 1]];
+    const quando =
+      gruppo.length === 1
+        ? NOMI_GIORNI[primo]
+        : gruppo.length === 2
+          ? `${NOMI_GIORNI[primo]} e ${NOMI_GIORNI[ultimo]}`
+          : `da ${NOMI_GIORNI[primo]} a ${NOMI_GIORNI[ultimo]}`;
+    righe.push(`${quando}: ${fasce(primo)}`);
+    gruppo = [];
+  };
+  for (const g of GIORNI) {
+    if (gruppo.length && fasce(g) !== fasce(gruppo[0])) chiudi();
+    gruppo.push(g);
+  }
+  chiudi();
+  return righe;
+}
+/** "MM-GG" come "15 agosto". */
+export function giornoLeggibile(valore: string): string {
+  const [mese, giorno] = valore.split("-").map(Number);
+  return `${giorno === 1 ? "1°" : giorno} ${MESI[mese - 1] ?? ""}`.trim();
+}
+export function festivitaLeggibile(f: Festivita): string {
+  return f.al
+    ? `${f.nome}: dal ${giornoLeggibile(f.dal)} al ${giornoLeggibile(f.al)}`
+    : `${f.nome}: ${giornoLeggibile(f.dal)}`;
 }
 export interface ProfiloPubblico extends DatiProfilo {
   id: number;
@@ -248,6 +366,8 @@ export const PASSO_CAMPO: Record<string, number> = {
   obiettivo: 3,
   canali: 5,
   eventi_ricorrenti: 7,
+  orari_settimana: 7,
+  festivita: 7,
 };
 export const ETICHETTE: Record<string, string> = {
   nome: "Nome della bottega",
@@ -259,6 +379,8 @@ export const ETICHETTE: Record<string, string> = {
   canali: "Canali preferiti",
   anni_attivita: "Anni di attività",
   eventi_ricorrenti: "Eventi ricorrenti",
+  orari_settimana: "Orari di apertura",
+  festivita: "Festività e ferie",
 };
 export function profiloVuoto(): DatiProfilo {
   return {
@@ -282,11 +404,11 @@ export function profiloVuoto(): DatiProfilo {
     cortesia: null,
     vincoli: null,
     frequenza: null,
-    orari: null,
     social_esistenti: null,
     foto_policy: null,
     eventi_ricorrenti: null,
-    chiusure: null,
+    orari_settimana: null,
+    festivita: null,
   };
 }
 export function erroriProfilo(p: DatiProfilo): Record<string, string> {
@@ -317,6 +439,35 @@ export function erroriProfilo(p: DatiProfilo): Record<string, string> {
   )
     e.eventi_ricorrenti =
       "Per ogni evento indica nome, quando e tipo, oppure rimuovilo.";
+  const o = p.orari_settimana;
+  if (o) {
+    const giornoValido = (fasce: Fascia[]) => {
+      let fine = -1;
+      for (const f of fasce) {
+        const [apre, chiude] = [minuti(f.apre), minuti(f.chiude)];
+        if (apre === null || chiude === null || apre >= chiude || apre <= fine)
+          return false;
+        fine = chiude;
+      }
+      return fasce.length <= 2;
+    };
+    if (!GIORNI.every((g) => giornoValido(o[g] ?? [])))
+      e.orari_settimana =
+        "Controlla gli orari: ogni fascia apre prima di chiudere e la seconda viene dopo la prima.";
+    else if (GIORNI.every((g) => !o[g]?.length))
+      e.orari_settimana =
+        "Indica almeno un giorno di apertura, oppure togli gli orari.";
+  }
+  if (
+    p.festivita?.some(
+      (f) =>
+        !f.nome.trim() ||
+        !giornoDellAnno(f.dal) ||
+        (f.al !== null && !giornoDellAnno(f.al)),
+    )
+  )
+    e.festivita =
+      "Per ogni festività indica nome e giorno (e la fine, se dura più giorni), oppure rimuovila.";
   return e;
 }
 export function datiScrittura(p: DatiProfilo): DatiProfilo {

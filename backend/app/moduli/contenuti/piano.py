@@ -14,6 +14,7 @@ Il piano è il JSON come lo ha scritto l'AI (``piano.contenuto``):
      "contesto_visivo": {"attivita": "...", "mondo_visivo": "...",
                          "da_non_mostrare": "..."},
      "uscite": [{"numero": 1, "tema": "...", "gruppo_id": 3,
+                 "informativa": false,
                  "post": [{"canale": "facebook", "formato": "singola",
                            "foto": [12], "riempitivo": null,
                            "data_ora": "2030-01-07T10:00:00+01:00"}]}]}
@@ -23,6 +24,10 @@ il piano (R-28). Gli altri post hanno la loro foto, tra quelle preselezionate.
 La `scena` delle uscite con immagine AI e il `contesto_visivo` della
 campagna (ADR-125) non si controllano: mancanti o malformati, l'immagine parte
 dal tema e dal profilo e il piano resta valido.
+
+`informativa` segna l'uscita su orari e chiusure (R-51): solo nei mesi che chi
+chiama ammette, una per mese, e solo tra le uscite con immagine AI. Se manca
+vale falso.
 """
 
 from collections import Counter
@@ -49,6 +54,8 @@ DATA_NEL_PASSATO = "data_nel_passato"
 TROPPE_FOTO = "troppe_foto"
 USCITA_INCOMPLETA = "uscita_incompleta"
 USCITA_GIORNI_DIVERSI = "uscita_giorni_diversi"
+ORARI_MANCANTI = "orari_mancanti"
+ORARI_NON_AMMESSI = "orari_non_ammessi"
 REGOLE = (
     PIANO_MALFORMATO,
     POST_PER_CANALE,
@@ -60,7 +67,11 @@ REGOLE = (
     TROPPE_FOTO,
     USCITA_INCOMPLETA,
     USCITA_GIORNI_DIVERSI,
+    ORARI_MANCANTI,
+    ORARI_NON_AMMESSI,
 )
+# R-51: l'uscita su orari e chiusure c'è solo nelle campagne con almeno questi post.
+MIN_POST_PER_ORARI = 4
 
 
 class LimitiCanale(TypedDict):
@@ -260,6 +271,8 @@ def _difetti(contenuto: Any, gruppi_ammessi: set[int]) -> list[str]:
         numeri.add(numero)
         if not _testo(uscita.get("tema")):
             difetti.append(f"{dove}: manca il tema.")
+        if not isinstance(uscita.get("informativa", False), bool):
+            difetti.append(f"{dove}: `informativa` deve essere vero o falso.")
         gruppo_id = uscita.get("gruppo_id")
         if gruppo_id is not None and not (
             _intero(gruppo_id) and gruppo_id in gruppi_ammessi
@@ -318,6 +331,79 @@ def _violazioni_dell_uscita(
     return violazioni
 
 
+def mesi_del_periodo(inizio: date, fine: date) -> list[str]:
+    """I mesi del periodo come ``"AAAA-MM"``, in ordine."""
+    mesi: list[str] = []
+    anno, mese = inizio.year, inizio.month
+    while (anno, mese) <= (fine.year, fine.month):
+        mesi.append(f"{anno:04d}-{mese:02d}")
+        anno, mese = (anno + 1, 1) if mese == 12 else (anno, mese + 1)
+    return mesi
+
+
+def _mese_dell_uscita(uscita: Mapping[str, Any]) -> str:
+    """Il mese (Europe/Rome) del primo post dell'uscita, come ``"AAAA-MM"``."""
+    giorno = _data_ora(uscita["post"][0]["data_ora"]).astimezone(ROMA).date()
+    return f"{giorno.year:04d}-{giorno.month:02d}"
+
+
+def con_immagine_ai(uscita: Mapping[str, Any]) -> bool:
+    """Vero se ogni post dell'uscita ha l'immagine AI (R-28)."""
+    return all(uno.get("riempitivo") == "immagine_ai" for uno in uscita["post"])
+
+
+def _violazioni_degli_orari(
+    uscite: list[dict[str, Any]], mesi_per_orari: Iterable[str]
+) -> list[Violazione]:
+    """R-51: un'uscita su orari e chiusure in ogni mese ammesso che ha
+    un'uscita con immagine AI; nessuna altrove, e mai con foto vere."""
+    ammessi = list(dict.fromkeys(mesi_per_orari))
+    violazioni: list[Violazione] = []
+    per_mese: dict[str, list[int]] = {}
+    for uscita in uscite:
+        if uscita.get("informativa") is not True:
+            continue
+        numero, mese = uscita["numero"], _mese_dell_uscita(uscita)
+        if not con_immagine_ai(uscita):
+            messaggio = (
+                f"Uscita {numero}: l'uscita su orari e chiusure deve avere "
+                f"l'immagine AI su ogni canale, senza foto."
+            )
+            violazioni.append(_violazione(ORARI_NON_AMMESSI, None, messaggio))
+        if mese not in ammessi:
+            messaggio = (
+                f"Uscita {numero}: nel mese {mese} non ci va un'uscita su orari "
+                f"e chiusure (`informativa` deve essere falso)."
+            )
+            violazioni.append(_violazione(ORARI_NON_AMMESSI, None, messaggio))
+        per_mese.setdefault(mese, []).append(numero)
+    for mese, numeri in per_mese.items():
+        if len(numeri) > 1:
+            elenco = ", ".join(str(n) for n in numeri)
+            messaggio = (
+                f"Nel mese {mese} le uscite su orari e chiusure sono {len(numeri)} "
+                f"(uscite {elenco}): al massimo una al mese."
+            )
+            violazioni.append(_violazione(ORARI_NON_AMMESSI, None, messaggio))
+    for mese in ammessi:
+        if mese in per_mese:
+            continue
+        candidate = [
+            uscita["numero"]
+            for uscita in uscite
+            if _mese_dell_uscita(uscita) == mese and con_immagine_ai(uscita)
+        ]
+        if candidate:
+            elenco = ", ".join(str(n) for n in candidate)
+            messaggio = (
+                f"Nel mese {mese} serve un'uscita su orari e chiusure: segna "
+                f"`informativa` vero su una delle uscite con immagine AI "
+                f"(uscite {elenco})."
+            )
+            violazioni.append(_violazione(ORARI_MANCANTI, None, messaggio))
+    return violazioni
+
+
 def controlla_piano(
     contenuto: Any,
     *,
@@ -328,6 +414,7 @@ def controlla_piano(
     adesso: datetime,
     margine_minuti: int,
     archivio: Mapping[str, Iterable[Any]] | None = None,
+    mesi_per_orari: Iterable[str] = (),
 ) -> list[Violazione]:
     """Regole che il piano non rispetta; elenco vuoto se il piano è valido.
 
@@ -345,6 +432,9 @@ def controlla_piano(
         archivio: congelato (R-27): le foto d'archivio date a
             ``limiti_per_canale()``, se ce ne sono; un'uscita può avere il
             gruppo di una di queste.
+        mesi_per_orari: i mesi (``"AAAA-MM"``) in cui la campagna deve avere
+            un'uscita su orari e chiusure, se ha un'uscita con immagine AI
+            (R-51); vuoto se non ne deve avere nessuna.
     """
     gruppi = list(gruppi)
     gruppi_ammessi = {gruppo.id for gruppo in _caricate(gruppi)} | {
@@ -442,4 +532,5 @@ def controlla_piano(
             )
             violazioni.append(_violazione(TROPPE_FOTO, uno["canale"], messaggio))
 
+    violazioni += _violazioni_degli_orari(contenuto["uscite"], mesi_per_orari)
     return violazioni

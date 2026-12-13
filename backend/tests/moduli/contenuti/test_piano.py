@@ -875,3 +875,84 @@ def test_ca106_la_scena_non_e_una_regola_del_piano():
     # Con una scena malformata.
     contenuto["uscite"][4]["scena"] = {"soggetto": 42, "inquadratura": "boh"}
     assert _controlla(contenuto, limiti, gruppi) == []
+
+
+# --- R-51: l'uscita su orari e chiusure ----------------------------------------
+
+
+def _controlla_orari(contenuto, limiti, gruppi, mesi=("2030-01",)):
+    return controlla_piano(
+        contenuto,
+        limiti=limiti,
+        gruppi=gruppi,
+        inizio=INIZIO,
+        fine=FINE,
+        adesso=ADESSO,
+        margine_minuti=MARGINE,
+        mesi_per_orari=mesi,
+    )
+
+
+def _informativa(contenuto: dict, *numeri: int) -> dict:
+    for uscita in contenuto["uscite"]:
+        uscita["informativa"] = uscita["numero"] in numeri
+    return contenuto
+
+
+def test_r51_mesi_del_periodo():
+    assert piano.mesi_del_periodo(date(2030, 11, 20), date(2031, 2, 1)) == [
+        "2030-11",
+        "2030-12",
+        "2031-01",
+        "2031-02",
+    ]
+
+
+def test_r51_una_informativa_tra_le_uscite_con_immagine_ai_e_valida():
+    limiti, gruppi = _limiti(2)
+    contenuto = _informativa(_piano_valido(limiti), 4)
+    assert _controlla_orari(contenuto, limiti, gruppi) == []
+
+
+def test_r51_senza_mesi_ammessi_nessuna_uscita_e_informativa():
+    limiti, gruppi = _limiti(2)
+    assert _controlla_orari(_piano_valido(limiti), limiti, gruppi, mesi=()) == []
+    contenuto = _informativa(_piano_valido(limiti), 4)
+    violazioni = _controlla_orari(contenuto, limiti, gruppi, mesi=())
+    assert _regole(violazioni) == [piano.ORARI_NON_AMMESSI]
+
+
+def test_r51_manca_l_informativa_in_un_mese_con_immagini_ai():
+    limiti, gruppi = _limiti(2)
+    violazioni = _controlla_orari(_piano_valido(limiti), limiti, gruppi)
+    assert _regole(violazioni) == [piano.ORARI_MANCANTI]
+    assert "uscite 3, 4, 5, 6" in violazioni[0]["messaggio"]
+
+
+def test_r51_senza_immagini_ai_l_informativa_non_serve():
+    limiti, gruppi = _limiti(6)
+    assert _controlla_orari(_piano_valido(limiti), limiti, gruppi) == []
+
+
+def test_r51_l_informativa_non_puo_avere_foto_vere():
+    limiti, gruppi = _limiti(2)
+    contenuto = _informativa(_piano_valido(limiti), 1)
+    violazioni = _controlla_orari(contenuto, limiti, gruppi)
+    assert piano.ORARI_NON_AMMESSI in _regole(violazioni)
+
+
+def test_r51_al_massimo_una_informativa_al_mese():
+    limiti, gruppi = _limiti(2)
+    contenuto = _informativa(_piano_valido(limiti), 3, 5)
+    violazioni = _controlla_orari(contenuto, limiti, gruppi)
+    assert _regole(violazioni) == [piano.ORARI_NON_AMMESSI]
+    assert "al massimo una al mese" in violazioni[0]["messaggio"]
+
+
+def test_r51_informativa_non_booleana_e_un_piano_malformato():
+    limiti, gruppi = _limiti(2)
+    contenuto = _piano_valido(limiti)
+    contenuto["uscite"][3]["informativa"] = "sì"
+    assert _regole(_controlla_orari(contenuto, limiti, gruppi)) == [
+        piano.PIANO_MALFORMATO
+    ]
