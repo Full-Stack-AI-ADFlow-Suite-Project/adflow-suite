@@ -170,6 +170,18 @@ const giornoDellAnno = (valore: string | null): boolean => {
     giorno <= new Date(2024, mese, 0).getDate()
   );
 };
+/** Come nel backend (`artigiani/domain.py`): al più 20 voci, ognuna al più 60 giorni. */
+export const MAX_FESTIVITA = 20;
+export const MAX_GIORNI_FESTIVITA = 60;
+/** Quanti giorni dura un periodo: con la fine prima dell'inizio finisce l'anno dopo. */
+export function giorniDellaFestivita(dal: string, al: string): number {
+  // Su un anno di 366 giorni, come il backend.
+  const giorno = (valore: string) => {
+    const [mese, g] = valore.split("-").map(Number);
+    return (Date.UTC(2024, mese - 1, g) - Date.UTC(2024, 0, 1)) / 86_400_000;
+  };
+  return ((((giorno(al) - giorno(dal)) % 366) + 366) % 366) + 1;
+}
 /** Le righe degli orari, con i giorni di fila uguali su una riga (come il post). */
 export function righeOrari(o: OrariSettimana): string[] {
   const fasce = (g: Giorno) =>
@@ -457,6 +469,16 @@ export function erroriProfilo(p: DatiProfilo): Record<string, string> {
   )
     e.festivita =
       "Per ogni festività indica nome e giorno (e la fine, se dura più giorni), oppure rimuovila.";
+  else if ((p.festivita?.length ?? 0) > MAX_FESTIVITA)
+    e.festivita = `Al massimo ${MAX_FESTIVITA} festività: rimuovine qualcuna.`;
+  else if (
+    p.festivita?.some(
+      (f) =>
+        f.al !== null &&
+        giorniDellaFestivita(f.dal, f.al) > MAX_GIORNI_FESTIVITA,
+    )
+  )
+    e.festivita = `Un periodo di chiusura dura al più ${MAX_GIORNI_FESTIVITA} giorni: controlla l'inizio e la fine.`;
   return e;
 }
 export function datiScrittura(p: DatiProfilo): DatiProfilo {

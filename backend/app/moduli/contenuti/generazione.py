@@ -372,6 +372,7 @@ def mesi_per_orari(db: Session, campagna: Any, limiti: dict[str, Any]) -> list[s
             .where(
                 Post.campagna_id.in_(altre),
                 Uscita.informativa.is_(True),
+                Post.riempitivo == IMMAGINE_AI,
                 Post.stato.in_(STATI_IN_PROGRAMMA),
             )
         ):
@@ -730,8 +731,12 @@ def _testo_validato(
 
 
 def blocco_degli_orari(campagna: Any, uscita: Uscita, post: Post) -> str | None:
-    """Il riquadro di orari e chiusure del post, se è dell'uscita informativa."""
-    if not uscita.informativa:
+    """Il riquadro di orari e chiusure del post, se è un post informativo.
+
+    Lo è il post con immagine AI dell'uscita informativa: se l'operatore gli
+    dà una foto vera smette di esserlo, con una nuova immagine AI torna (R-51).
+    """
+    if not uscita.informativa or post.riempitivo != IMMAGINE_AI:
         return None
     giorno = post.data_ora.astimezone(ROMA).date()
     return artigiani.testo_degli_orari(_snapshot(campagna), giorno)

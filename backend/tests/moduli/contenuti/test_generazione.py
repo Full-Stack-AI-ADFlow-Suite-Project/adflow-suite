@@ -24,7 +24,7 @@ from app.moduli.artigiani import service as artigiani
 from app.moduli.artigiani.models import ProfiloBottega
 from app.moduli.campagne import service as campagne
 from app.moduli.contenuti import generazione, jobs
-from app.moduli.contenuti.models import ErroreGenerazione, Post
+from app.moduli.contenuti.models import ErroreGenerazione, Post, Uscita
 from app.moduli.contenuti.service import (
     piano_corrente,
     post_della_campagna,
@@ -1207,3 +1207,18 @@ def test_r51_un_mese_gia_coperto_da_un_altra_campagna_resta_fuori(db, ai):
     )
     limiti = {"facebook": {"post_chiesti": 6}}
     assert generazione.mesi_per_orari(db, seconda, limiti) == ["2030-02"]
+
+
+def test_r51_un_post_informativo_passato_a_una_foto_vera_non_copre_il_mese(db, ai):
+    prima = _campagna_con_orari(db)
+    _job(prima.id)
+    for post in post_della_campagna(db, prima.id):
+        if db.get(Uscita, post.uscita_id).informativa:
+            post.riempitivo = None
+    db.flush()
+    bottega = db.get(ProfiloBottega, prima.profilo_id)
+    seconda = _campagna_con_orari(
+        db, bottega=bottega, inizio=date(2030, 1, 21), fine=date(2030, 2, 17)
+    )
+    limiti = {"facebook": {"post_chiesti": 6}}
+    assert generazione.mesi_per_orari(db, seconda, limiti) == ["2030-01", "2030-02"]

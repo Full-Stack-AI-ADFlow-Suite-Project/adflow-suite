@@ -22,7 +22,7 @@ from app.moduli.accesso import service as accesso
 from .profilo_schemas import ProfiloPubblico, ProfiloScrittura
 
 # R-51: orari e chiusure della bottega, per il post che li comunica.
-from .orari import ha_orari, testo_degli_orari  # noqa: F401
+from .orari import ha_orari, senza_orari, testo_degli_orari  # noqa: F401
 
 
 def stato_canali(db: Session, utente_id: int) -> list[CanaleCollegato]:

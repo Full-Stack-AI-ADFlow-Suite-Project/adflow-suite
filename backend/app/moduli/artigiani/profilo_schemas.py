@@ -1,6 +1,6 @@
 """Dati del profilo: valori del dominio, nessun identificativo scrivibile."""
 from calendar import monthrange
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, JsonValue, ValidationInfo, field_validator
@@ -196,6 +196,14 @@ class ProfiloScrittura(DatiProfilo):
                 voce["al"] is not None and _giorno_dell_anno(voce["al"]) is None
             ):
                 raise ValueError("Festività non valida: data sbagliata.")
+            if voce["al"] is not None and (
+                giorni_della_festivita(voce["dal"], voce["al"])
+                > domain.MAX_GIORNI_FESTIVITA
+            ):
+                raise ValueError(
+                    f"Festività non valida: dura più di "
+                    f"{domain.MAX_GIORNI_FESTIVITA} giorni."
+                )
         return valore
 
 
@@ -227,6 +235,17 @@ def _giorno_dell_anno(valore: Any) -> tuple[int, int] | None:
     if not 1 <= giorno <= monthrange(2024, mese)[1]:
         return None
     return mese, giorno
+
+
+def giorni_della_festivita(dal: str, al: str) -> int:
+    """Quanti giorni dura un periodo ``dal``–``al`` (``"MM-GG"`` validi).
+
+    Si conta su un anno di 366 giorni; con ``al`` prima di ``dal`` il periodo
+    finisce l'anno dopo. Il frontend conta allo stesso modo.
+    """
+    inizio = date(2024, *_giorno_dell_anno(dal)).timetuple().tm_yday
+    fine = date(2024, *_giorno_dell_anno(al)).timetuple().tm_yday
+    return (fine - inizio) % 366 + 1
 
 
 class ProfiloPubblico(DatiProfilo):

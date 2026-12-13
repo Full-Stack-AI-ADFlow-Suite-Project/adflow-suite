@@ -12,7 +12,11 @@ from app.main import app
 from app.moduli.accesso import service as accesso
 from app.moduli.artigiani import service
 from app.moduli.artigiani.models import AccountSocial, ProfiloBottega
-from app.moduli.artigiani.profilo_schemas import ProfiloScrittura
+from app.moduli.artigiani import domain
+from app.moduli.artigiani.profilo_schemas import (
+    ProfiloScrittura,
+    giorni_della_festivita,
+)
 from tests.moduli.accesso.fabbrica import utente, PASSWORD_DI_PROVA
 from tests.moduli.artigiani.fabbrica import profilo
 from tests.moduli.campagne.fabbrica import campagna_inviata
@@ -154,6 +158,10 @@ def test_ca07_obbligatorio_mancante_non_crea(db, client, utente_di_prova, campo)
         ("festivita", [{"nome": "Privato", "dal": "13-01", "al": None}]),
         ("festivita", [{"nome": " ", "dal": "08-15", "al": None}]),
         ("festivita", [{"nome": "Privato", "dal": "08-15"}]),
+        # R-51: al più 20 voci, e un periodo dura al più 60 giorni.
+        ("festivita", [{"nome": "Privato", "dal": "08-15", "al": None}] * 21),
+        ("festivita", [{"nome": "Privato", "dal": "08-22", "al": "08-08"}]),
+        ("festivita", [{"nome": "Privato", "dal": "07-01", "al": "08-30"}]),
         ("id", 999),
         ("utente_id", 999),
         ("logo", "../../Privato"),
@@ -341,3 +349,11 @@ def test_r51_salvare_il_profilo_non_cancella_le_vecchie_note(
     assert record.orari == {"nota": "Mar-Sab 9-13"}
     assert record.chiusure == "Chiuso ad agosto"
     assert record.orari_settimana == _SETTIMANA
+
+
+def test_r51_durata_di_una_festivita():
+    """Un periodo con la fine prima dell'inizio finisce l'anno dopo."""
+    assert giorni_della_festivita("08-15", "08-15") == 1
+    assert giorni_della_festivita("12-24", "01-06") == 14
+    assert giorni_della_festivita("07-01", "08-29") == domain.MAX_GIORNI_FESTIVITA
+    assert giorni_della_festivita("08-22", "08-08") == 353

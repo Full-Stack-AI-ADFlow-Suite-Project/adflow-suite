@@ -29,6 +29,10 @@ _MESI = (
 )
 
 
+_ORARI = "I nostri orari:"
+_CHIUSURE = "Chiusure in arrivo:"
+
+
 def ha_orari(dati: Mapping[str, Any] | None) -> bool:
     """Vero se il profilo ha la tabella degli orari, con almeno un giorno aperto."""
     orari = (dati or {}).get("orari_settimana")
@@ -144,11 +148,37 @@ def testo_degli_orari(dati: Mapping[str, Any] | None, giorno: date) -> str | Non
     """
     if not ha_orari(dati):
         return None
-    righe = ["I nostri orari:"] + righe_degli_orari(dati["orari_settimana"])
+    righe = [_ORARI] + righe_degli_orari(dati["orari_settimana"])
     chiusure = festivita_nel_periodo(
         dati.get("festivita"), giorno, _fine_del_mese_dopo(giorno)
     )
     if chiusure:
-        righe += ["", "Chiusure in arrivo:"]
+        righe += ["", _CHIUSURE]
         righe += [f"{nome}: {_quando(dal, al)}" for dal, al, nome in chiusure]
     return "\n".join(righe)
+
+
+def senza_orari(testo: str) -> str:
+    """Il testo senza il riquadro di orari e chiusure (R-51).
+
+    Toglie l'ultimo paragrafo che comincia con «I nostri orari:» e, se lo
+    segue, quello che comincia con «Chiusure in arrivo:»; il resto non cambia.
+    Il riquadro si riconosce dalle intestazioni e non dal testo intero, che
+    dipende dal giorno del post. Senza riquadro il testo resta com'è.
+    """
+    paragrafi = testo.split("\n\n")
+    inizio = next(
+        (
+            i
+            for i in range(len(paragrafi) - 1, -1, -1)
+            if paragrafi[i].strip().startswith(_ORARI)
+        ),
+        None,
+    )
+    if inizio is None:
+        return testo
+    fine = inizio + 1
+    if fine < len(paragrafi) and paragrafi[fine].strip().startswith(_CHIUSURE):
+        fine += 1
+    resto = paragrafi[:inizio] + paragrafi[fine:]
+    return "\n\n".join(resto).rstrip()

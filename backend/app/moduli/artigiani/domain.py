@@ -55,6 +55,9 @@ MAX_FASCE_AL_GIORNO = 2
 # Festività e ferie (R-51): ogni anno negli stessi giorni, {"nome", "dal": "MM-GG",
 # "al": "MM-GG" | None}; un periodo che passa da dicembre a gennaio è ammesso.
 MAX_FESTIVITA = 20
+# Un periodo dura al più tanti giorni: «al» prima di «dal» vale l'anno dopo, e
+# senza un limite un errore (dal 22/08 al 08/08) diventerebbe quasi un anno.
+MAX_GIORNI_FESTIVITA = 60
 
 # Campi senza i quali il profilo non si salva.
 OBBLIGATORI = (

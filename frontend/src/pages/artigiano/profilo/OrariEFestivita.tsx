@@ -20,6 +20,7 @@ import {
 
 import {
   GIORNI,
+  MAX_FESTIVITA,
   MESI,
   NOMI_GIORNI,
   settimanaTipo,
@@ -294,19 +295,25 @@ export function OrariEFestivita({
           </Stack>
         </Paper>
       ))}
-      <Group>
-        <Button
-          variant="light"
-          onClick={() =>
-            cambia("festivita", [
-              ...festivita,
-              { nome: "", dal: "08-15", al: null },
-            ])
-          }
-        >
-          Aggiungi una festività o le ferie
-        </Button>
-      </Group>
+      {festivita.length < MAX_FESTIVITA ? (
+        <Group>
+          <Button
+            variant="light"
+            onClick={() =>
+              cambia("festivita", [
+                ...festivita,
+                { nome: "", dal: "08-15", al: null },
+              ])
+            }
+          >
+            Aggiungi una festività o le ferie
+          </Button>
+        </Group>
+      ) : (
+        <Text size="sm" c="dimmed">
+          Hai indicato {MAX_FESTIVITA} chiusure, il massimo.
+        </Text>
+      )}
     </Stack>
   );
 }

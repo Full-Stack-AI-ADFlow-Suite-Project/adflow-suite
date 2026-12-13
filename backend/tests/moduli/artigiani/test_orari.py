@@ -67,3 +67,23 @@ def test_un_periodo_a_cavallo_dell_anno_si_trova_anche_a_gennaio():
         dati, date(2031, 1, 3)
     )
     assert "Chiusure" not in service.testo_degli_orari(dati, date(2031, 3, 1))
+
+
+def test_senza_orari_toglie_il_riquadro_e_lascia_il_resto():
+    dati = {
+        "orari_settimana": ORARI,
+        "festivita": [{"nome": "Ferragosto", "dal": "08-15", "al": None}],
+    }
+    riquadro = service.testo_degli_orari(dati, date(2030, 7, 10))
+    assert "Chiusure in arrivo:" in riquadro
+    testo = f"Vi aspettiamo in bottega.\n\n{riquadro}\n\nImmagine creata con AI"
+    assert service.senza_orari(testo) == (
+        "Vi aspettiamo in bottega.\n\nImmagine creata con AI"
+    )
+    solo_orari = service.testo_degli_orari({"orari_settimana": ORARI}, date(2030, 3, 1))
+    assert service.senza_orari(f"Ciao.\n\n{solo_orari}") == "Ciao."
+
+
+def test_senza_orari_lascia_com_e_un_testo_senza_riquadro():
+    testo = "Vi aspettiamo in bottega.\n\nImmagine creata con AI"
+    assert service.senza_orari(testo) == testo

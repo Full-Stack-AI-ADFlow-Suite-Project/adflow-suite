@@ -233,6 +233,29 @@ def test_ca104_un_post_con_immagine_ai_cambia_con_una_foto_vera(db):
     assert post.riempitivo is None
 
 
+def test_r51_il_post_informativo_con_una_foto_vera_perde_il_riquadro(db):
+    """R-51: senza immagine AI il post non comunica più orari e chiusure."""
+    campagna, _, post = _scena(db)
+    uscita = db.get(Uscita, post.uscita_id)
+    uscita.gruppo_id = None
+    uscita.informativa = True
+    post.riempitivo = "immagine_ai"
+    riquadro = "I nostri orari:\nda lunedì a sabato: 9:00–13:00"
+    chiusure = "Chiusure in arrivo:\nPatrono: 29 gennaio"
+    post.versione_corrente.testo = (
+        f"Testo di prova\n\n{riquadro}\n\n{chiusure}\n\n{DICITURA_IMMAGINE_AI}"
+    )
+    db.flush()
+
+    possibili = foto_possibili(db, post.id, ADESSO)
+    nuova = cambia_foto(
+        db, post.id, possibili[0].foto.id, utente(db, "operatore").id, ADESSO
+    )
+
+    assert nuova.testo == "Testo di prova"
+    assert post.riempitivo is None
+
+
 def test_ca105_riscrivi_testo_accende_l_intervento_e_accoda_il_job(db, coda):
     """CA-105: cambio foto + riscrivi testo → `rigenera_totale` e `rigenera_post`."""
     _, foto, post = _scena(db)
