@@ -4,6 +4,12 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 
 ## Non rilasciato
 
+Niente, per ora.
+
+## 0.3.0 · 13 dicembre 2026 · Demo
+
+Le correzioni per la demo, dal 7 al 13 dicembre 2026, raccontate giorno per giorno in `docs/registro-demo-fix.md`: invito dell'artigiano per email (ADR-128), ritocchi nati provando la demo (ADR-129), costo delle immagini a token (ADR-130), orari e chiusure (R-51, ADR-131), profilo a 8 passi (ADR-132), costo dei testi di Sonnet, presentazione della demo e questionario per l'artigiano. Dopo questa versione il codice è fermo; resta da sistemare la presentazione della demo.
+
 ### Funzioni
 - Genera la sezione Non rilasciato del changelog dai commit.
 - Invita il nuovo artigiano per email con un link di attivazione.
@@ -40,6 +46,7 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 - Segna nel registro il ricalcolo del costo della campagna 2.
 - Aggiorna i costi per la demo con il conto di OpenRouter e segna il pitch come superato.
 - Completa la lista prima della PR e porta in roadmap le vecchie note degli orari.
+- Segna in AGENTS.md che il codice è fermo dopo la demo.
 
 ### Manutenzione
 - Togli l'ultimo ID di task da .env.example (ADR-127).
