@@ -4,7 +4,8 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 
 ## Non rilasciato
 
-Niente, per ora.
+### Documentazione
+- Correggi nel registro come demo-fix entra in main.
 
 ## 0.3.0 · 13 dicembre 2026 · Demo
 
