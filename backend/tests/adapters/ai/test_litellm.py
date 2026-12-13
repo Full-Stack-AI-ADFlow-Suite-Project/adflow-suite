@@ -338,6 +338,26 @@ def test_senza_il_prezzo_di_litellm_vale_quello_della_configurazione(
     assert ai.ultimo_uso.costo_usd == Decimal("7")
 
 
+def test_un_costo_zero_di_litellm_con_dei_token_vale_la_configurazione(
+    completion, ai, monkeypatch
+):
+    # Così LiteLLM risponde per un modello che non ha nel listino, come
+    # openrouter/anthropic/claude-sonnet-5.5: 0 e nessun errore.
+    monkeypatch.setattr(litellm, "completion_cost", lambda **_: 0.0)
+    completion.metti(
+        risposta({"testo": "Un vaso.", "hashtag": []}, token=(1_000_000, 500_000))
+    )
+    ai.genera_post(SNAPSHOT, CAMPAGNA, _post(), domain.SCHEDE_CANALE["instagram"])
+    assert ai.ultimo_uso.costo_usd == Decimal("7")
+
+
+def test_senza_token_un_costo_zero_di_litellm_resta_zero(completion, ai, monkeypatch):
+    monkeypatch.setattr(litellm, "completion_cost", lambda **_: 0.0)
+    completion.metti(risposta({"testo": "Un vaso.", "hashtag": []}, token=(0, 0)))
+    ai.genera_post(SNAPSHOT, CAMPAGNA, _post(), domain.SCHEDE_CANALE["instagram"])
+    assert ai.ultimo_uso.costo_usd == Decimal("0")
+
+
 def test_un_errore_cancella_l_uso_della_chiamata_di_prima(completion, ai):
     completion.metti(
         risposta({"testo": "Un vaso.", "hashtag": []}),

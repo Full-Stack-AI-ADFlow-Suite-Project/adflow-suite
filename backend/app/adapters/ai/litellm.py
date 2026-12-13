@@ -381,17 +381,25 @@ class AILiteLLM(AIAdapter):
             ) from None
 
     def _uso(self, tipo: str, modello: str, risposta: Any) -> UsoAI:
-        """Token e costo in dollari (R-44): prima LiteLLM, poi i prezzi di configurazione."""
+        """Token e costo in dollari (R-44): prima LiteLLM, poi i prezzi di configurazione.
+
+        LiteLLM, per un modello che non ha nel listino, a volte risponde 0 invece
+        di un errore (così per ``openrouter/anthropic/claude-sonnet-5.5``): con
+        dei token, un costo 0 vale come prezzo sconosciuto.
+        """
         uso = getattr(risposta, "usage", None)
         ingresso = getattr(uso, "prompt_tokens", None)
         uscita = getattr(uso, "completion_tokens", None)
         try:
             costo = Decimal(str(litellm.completion_cost(completion_response=risposta)))
         except Exception:  # noqa: BLE001 - modello di cui LiteLLM non sa il prezzo
+            costo = None
+        if not costo and (ingresso or uscita):
             costo = (
                 Decimal(ingresso or 0) * self._prezzo_ingresso
                 + Decimal(uscita or 0) * self._prezzo_uscita
             ) / Decimal(1_000_000)
+        costo = costo or Decimal(0)
         return UsoAI(
             tipo=tipo,
             provider=PROVIDER,

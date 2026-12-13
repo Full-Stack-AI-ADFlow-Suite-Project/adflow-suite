@@ -90,6 +90,7 @@ Una voce per giorno di lavoro, dalla più vecchia alla più recente, con:
 - Sullo stesso branch il profilo passa da 9 a 8 passi (ADR-132). «Quante foto puoi preparare al mese?» va in «Canali e frequenza»; «chi scatta» e «persone» non si chiedono più. Solo frontend e documenti; aggiornati anche pitch, proposta tecnica e il generatore della presentazione.
 - Corretti i rilievi della revisione indipendente di orari e chiusure (R-51, ADR-131). Al più 20 festività anche nel frontend, e ognuna di al più 60 giorni (una fine prima dell'inizio vale l'anno dopo: «dal 22/08 al 08/08» era quasi un anno). «Cambia foto» verso una foto vera toglie dal post informativo il riquadro degli orari, e il post non conta più nel mese; «Rigenera immagine» lo rimette. La modifica a mano dell'operatore resta com'è scritta, anche senza riquadro: scritto come limite. `architettura.md` §6 elenca `ha_orari`, `testo_degli_orari` e `senza_orari`.
 - Rigenerata `cliente/presentazione-demo.pptx` con `node genera.js`: profilo in otto passi e prompt `analisi_v4`, `piano_v6`, `post_v6`, `immagine_v4`. Controllate le 12 slide e le note sul testo estratto dal file, misurati con le metriche di Calibri i riquadri al limite; rotte, codici di errore, validatore e frasi dei prompt tornano con il codice. Poi orari e chiusure (R-51) nella slide del profilo: la pillola «Eventi ricorrenti» diventa «Eventi e chiusure», come il passo 7, e le note delle slide del profilo e della campagna dicono degli orari e del post del mese che li ricorda, con gli orari scritti dal codice.
+- Corretto il costo delle chiamate di testo e di analisi in `adapters/ai/litellm.py` (R-44): per `openrouter/anthropic/claude-sonnet-5.5`, che non ha nel listino, LiteLLM risponde 0 invece di un errore, e il costo restava 0. Ora un costo 0 con dei token vale come prezzo sconosciuto e si usano `AI_PREZZO_INGRESSO_MILIONE` e `AI_PREZZO_USCITA_MILIONE`. Nella campagna 3 del database locale le 30 chiamate di Sonnet ricalcolate una volta dai token con gli stessi prezzi: il costo AI della campagna passa da 0,2047 $ (solo le immagini) a 0,6587 $.
 - Chiuso l'aperto del 10/12 sulla presentazione: non è più la versione zero, riordinata il 12/12 e rigenerata oggi.
 
 **Prove**
@@ -97,10 +98,12 @@ Una voce per giorno di lavoro, dalla più vecchia alla più recente, con:
 - Frontend: `npm run lint` e `npm run build` senza errori.
 - Profilo a 8 passi: `npm run lint` e `npm run build` senza errori.
 - Rilievi della revisione: `uv run pytest`: 4153 passati, 44 saltati, 1 xfail, gli stessi 2 falliti di `test_litellm.py`. Test nuovi su durata e numero delle festività, `senza_orari`, cambio foto e rigenerazione dell'immagine sul post informativo, conteggio del mese. `uv run black --check .`, `npm run lint` e `npm run build` senza errori.
+- Costo di Sonnet: `uv run pytest tests/adapters/ai/test_litellm.py`: 105 passati, gli stessi 2 falliti; due test nuovi (costo 0 con token → prezzi della configurazione; senza token resta 0).
 
 **Aperto**
 - I profili già scritti hanno ancora le vecchie note `orari` e `chiusure`, che non si usano più: vanno riportate nei campi nuovi. Vale anche per il profilo della demo in un database creato prima del 13/12: il seed di `app/cli.py` ha gli orari nuovi, ma non tocca un profilo che esiste già.
 - Una generazione vera con il modello di testo: controllare che l'AI segni l'uscita giusta e che l'introduzione non scriva orari.
 - Dal 10/12: ognuno aggiorna il proprio `backend/.env` (modelli, i tre prezzi delle immagini `AI_PREZZO_IMMAGINE_*_MILIONE`, le variabili dell'invito); `prepara.py` copia `.env.example` solo se `.env` manca.
 - Dal 10/12: una generazione vera con Nano Banana 2.1 via OpenRouter, per controllare nello Storico AI i token e il costo di un'immagine (atteso circa 0,034–0,042 $).
-- Dal 10/12: ricontrollare i prezzi sulla pagina di OpenRouter.
+- Dal 10/12: ricontrollare i prezzi sulla pagina di OpenRouter, anche quelli di Sonnet 5.5 in `AI_PREZZO_INGRESSO_MILIONE` e `AI_PREZZO_USCITA_MILIONE` (2 e 10 $ per milione), che ora fanno il costo dei testi.
+- Le chiamate di Sonnet generate prima della correzione in altri database hanno costo 0: nel database locale ne resta una nella campagna 2 (0,0084 $ ricalcolati).
