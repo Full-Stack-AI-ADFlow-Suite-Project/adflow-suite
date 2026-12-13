@@ -35,7 +35,7 @@ Prima di fare commit, apri il file in PowerPoint e guarda ogni slide: testi che 
 
 ## Contenuti
 
-Rotte, codici di errore, regole del validatore e frasi dei prompt sono presi dal codice al 10/12/2026: se il codice cambia, vanno ricontrollati. I prezzi della slide delle prospettive sono indicativi di mercato, da verificare.
+Rotte, codici di errore, regole del validatore e frasi dei prompt sono presi dal codice al 13/12/2026: se il codice cambia, vanno ricontrollati. I prezzi della slide delle prospettive sono indicativi di mercato, da verificare.
 
 ## Librerie
 
