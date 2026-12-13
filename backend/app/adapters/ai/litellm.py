@@ -415,27 +415,31 @@ class AILiteLLM(AIAdapter):
         Con i prezzi a token del modello delle immagini in configurazione e i
         token nella risposta, il costo è token × prezzo: è il caso di
         OpenRouter, che fa pagare le immagini così. Altrimenti prima LiteLLM,
-        poi il prezzo fisso per immagine della configurazione.
+        poi il prezzo fisso per immagine della configurazione. Un costo 0 di
+        LiteLLM vale come prezzo sconosciuto, come in ``_uso``: un'immagine
+        creata non è mai gratis.
         """
         a_token = self._costo_immagine_a_token(getattr(risposta, "usage", None))
         if a_token is not None:
             return a_token
         try:
-            return Decimal(
+            costo = Decimal(
                 str(
                     litellm.completion_cost(completion_response=risposta, model=modello)
                 )
             )
         except Exception:  # noqa: BLE001 - modello di cui LiteLLM non sa il prezzo
             return self._prezzo_immagine
+        return costo or self._prezzo_immagine
 
     def _costo_immagine_a_token(self, uso: Any) -> Decimal | None:
         """Token × prezzo di un'immagine; ``None`` senza prezzi o senza token.
 
         I token in uscita hanno due prezzi: quelli dell'immagine e quelli del
-        testo e del ragionamento. Se la risposta non li separa (via OpenRouter
-        LiteLLM dà solo il totale), valgono tutti al prezzo dell'immagine: il
-        costo può risultare un po' più alto del vero, mai più basso.
+        testo e del ragionamento. Se la risposta non li separa, valgono tutti al
+        prezzo dell'immagine. Via OpenRouter la risposta porta solo i token
+        dell'immagine, senza quelli del testo: il costo risulta un po' più basso
+        del conto (roadmap, limiti noti).
         """
         (
             ingresso_milione,
