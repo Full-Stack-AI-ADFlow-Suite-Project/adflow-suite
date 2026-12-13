@@ -358,7 +358,7 @@ Terzo: è il server a dire quali azioni sono possibili in quel momento, non l'in
     T(s, lavori.map((t, j) => ({ text: t, options: { bullet: true, breakLine: j < lavori.length - 1 } })),
       { x: x1 + 0.35, y: y + 1.85, w: colW - 0.7, h: 1.55, fontSize: 14, paraSpaceAfter: 5 });
     T(s, "Prompt versionati, come il codice:", { x: x1 + 0.35, y: y + 3.55, w: colW - 0.7, h: 0.3, fontSize: 13, color: COL.muto });
-    const files = ["analisi_v4", "piano_v5", "post_v5", "immagine_v4"];
+    const files = ["analisi_v4", "piano_v6", "post_v6", "immagine_v4"];
     const fw = 1.24, fg = (colW - 0.7 - 4 * fw) / 3;
     files.forEach((f, i) => {
       const fx = x1 + 0.35 + i * (fw + fg);

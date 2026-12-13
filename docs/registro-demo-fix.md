@@ -97,4 +97,4 @@ Una voce per giorno di lavoro, dalla più vecchia alla più recente, con:
 **Aperto**
 - I profili già scritti hanno ancora le vecchie note `orari` e `chiusure`, che non si usano più: vanno riportate nei campi nuovi.
 - Una generazione vera con il modello di testo: controllare che l'AI segni l'uscita giusta e che l'introduzione non scriva orari.
-- `cliente/presentazione-demo.pptx` dice ancora «Nove passi»: il generatore è aggiornato, il file va rigenerato con `node genera.js` e riguardato slide per slide.
+- `cliente/presentazione-demo.pptx` dice ancora «Nove passi» e i prompt `piano_v5` e `post_v5`: il generatore è aggiornato, il file va rigenerato con `node genera.js` e riguardato slide per slide.
