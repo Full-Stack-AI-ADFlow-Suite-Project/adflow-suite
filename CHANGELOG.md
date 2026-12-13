@@ -31,6 +31,7 @@ Le versioni di AdFlow Suite, dalla più recente. Ogni versione è un tag git. La
 - Riordina la presentazione della demo sulla traccia dell'esercitazione.
 - Riscrivi il questionario per l'artigiano con più domande sui post e sul marketing.
 - Aggiorna alla v6 i prompt citati nel generatore della presentazione.
+- Rigenera la presentazione della demo a otto passi e prompt v6.
 
 ### Manutenzione
 - Togli l'ultimo ID di task da .env.example (ADR-127).
