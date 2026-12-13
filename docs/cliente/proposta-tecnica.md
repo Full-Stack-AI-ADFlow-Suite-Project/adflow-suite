@@ -26,7 +26,7 @@ Un artigiano sa fare il suo mestiere e lo sa raccontare a voce, ma raramente ha 
 
 | Attore | Chi è | Cosa fa nell'MVP |
 |---|---|---|
-| **Artigiano** | Il titolare o referente della bottega | Compila il profilo della bottega (9 passi); consulta **Le mie campagne** (In corso, In lavorazione con barra di avanzamento, Passate e calendario mensile); crea e invia campagne con foto nuove o scelte dall'**Archivio foto**; sceglie se ammettere immagini AI di rimpiazzo; risponde alle richieste di foto dell'operatore; vede il calendario settimanale e mensile dei post approvati |
+| **Artigiano** | Il titolare o referente della bottega | Compila il profilo della bottega (8 passi); consulta **Le mie campagne** (In corso, In lavorazione con barra di avanzamento, Passate e calendario mensile); crea e invia campagne con foto nuove o scelte dall'**Archivio foto**; sceglie se ammettere immagini AI di rimpiazzo; risponde alle richieste di foto dell'operatore; vede il calendario settimanale e mensile dei post approvati |
 | **Operatore** | Personale del consorzio | Gestisce la coda **In lavorazione** (Da approvare, In corso, Storico); apre **Vedi campagna** per rivedere piano, post affiancati per canale e anteprime di pubblicazione; modifica, rigenera (su un canale o su entrambi, scegliendo anche la foto di partenza), cambia foto, regola l'inquadratura (ritaglio o bordi sfocati), sposta o chiede fino a 3 foto all'artigiano; interviene anche dopo l'approvazione; crea i nuovi artigiani; consulta e valuta lo **Storico AI** |
 | **Admin** | Responsabile tecnico del consorzio | Crea gli operatori da riga di comando; nelle pagine vale come un operatore |
 | **Sistema** | Il worker in background | Genera le campagne con l'AI a tappe, applica le scadenze morbide, pubblica i post alla loro data |
@@ -42,7 +42,7 @@ Ogni requisito rimanda alle regole di dettaglio (R-xx) e ai criteri di accettazi
 |---|---|---|---|
 | RF-01 | Accesso con email e password; dopo l'accesso ognuno arriva alla sua pagina; la sessione scade dopo un periodo senza uso (7 giorni artigiano, 12 ore operatore) | R-29 | CA-01…03, CA-61…63 |
 | RF-02 | L'operatore crea un artigiano con email e nome; all'artigiano arriva per email il link per scegliere la password, valido 72 ore e una volta sola, e nessuno oltre a lui la conosce | R-37 | CA-79 |
-| RF-03 | Profilo della bottega in 9 passi, compilato una volta e confermato ai rientri; obbligatori segnalati | R-10 | CA-05…07 |
+| RF-03 | Profilo della bottega in 8 passi, compilato una volta e confermato ai rientri; obbligatori segnalati | R-10 | CA-05…07 |
 | RF-04 | Campagna in bozza: titolo, periodo (inizio ≥ oggi + 3 giorni, da 7 a 92 giorni), canali collegati, descrizione, scelta se lasciare creare immagini all'AI (`consenti_immagini_ai`); una sola bozza; periodi non sovrapposti | R-08, R-12, R-22, R-28 | CA-08…12, CA-48, CA-105 |
 | RF-05 | Foto a gruppi con descrizione, caricate o scelte dall'Archivio foto della bottega: controllo di tipo, peso (≤ 10 MB) e lato corto (≥ 480 px); avviso di formato fuori scala per Instagram | R-13, R-42, R-47, R-48 | CA-13, CA-91…93, CA-95, CA-109 |
 | RF-06 | Riepilogo con avvisi che non bloccano (foto poche, con il numero dei post che avranno un'immagine AI; oppure blocco all'invio se l'artigiano ha vietato le immagini AI e le foto non bastano; frequenza alta) | R-25, R-28 | CA-54, CA-105 |
@@ -78,7 +78,7 @@ Ogni requisito rimanda alle regole di dettaglio (R-xx) e ai criteri di accettazi
 
 ### 1.5 Casi d'uso
 
-**UC-01 · Primo accesso di una nuova bottega.** L'operatore crea l'artigiano con email e nome; all'artigiano arriva un'email con il link per scegliere la password. L'artigiano la sceglie, entra, compila i 9 passi del profilo e arriva alla pagina Le mie campagne. *Alternativa*: email già usata → l'operatore riceve un errore.
+**UC-01 · Primo accesso di una nuova bottega.** L'operatore crea l'artigiano con email e nome; all'artigiano arriva un'email con il link per scegliere la password. L'artigiano la sceglie, entra, compila gli 8 passi del profilo e arriva alla pagina Le mie campagne. *Alternativa*: email già usata → l'operatore riceve un errore.
 
 **UC-02 · Invio di una campagna.** L'artigiano conferma il profilo (Bentornato), sceglie titolo, periodo, canali e se consentire immagini AI di rimpiazzo, carica le foto a gruppi o le seleziona dal suo **Archivio foto**, legge il riepilogo con gli avvisi (per esempio quanti post per canale avranno un'immagine AI, o l'avviso di formato per foto molto larghe/alte), spunta la dichiarazione e invia. *Alternative*: inizio troppo vicino o durata fuori limite → rifiutato con il motivo; immagini AI disattivate e foto insufficienti → invio bloccato con indicazione delle foto mancanti; dichiarazione mancante o gruppo senza descrizione → invio rifiutato.
 
@@ -284,7 +284,7 @@ erDiagram
 | Tabella | Contenuto essenziale |
 |---|---|
 | `utente`, `sessione`, `limite_login` | Account con ruolo; sessioni con l'hash del token e la scadenza; contatori dei tentativi di accesso |
-| `profilo_bottega`, `account_social` | Profilo in 9 passi (identità, prodotti, pubblico, tono, vincoli, frequenza, foto, eventi); stato del collegamento per canale |
+| `profilo_bottega`, `account_social` | Profilo in 8 passi (identità, prodotti, pubblico, tono, vincoli, frequenza e foto, eventi e orari); stato del collegamento per canale |
 | `campagna` | Periodo, canali, stato, `tappa_corrente`, `consenti_immagini_ai`, frequenza e obiettivo, **fotografia del profilo** all'invio (con la dichiarazione), richiesta all'artigiano, date di invio e chiusura |
 | `gruppo_foto`, `foto` | Gruppi con descrizione e data indicativa; foto con file originale, dimensioni, `inquadratura` (`ritaglio` o `bordi`), analisi dell'AI (idonea, doppione, punteggio, motivo), origine (`caricata` o `creata_ai`) |
 | `piano`, `uscita`, `post` | Piano dell'AI con strategia ed esito del controllo; uscite (tema, gruppo); post per canale con data, stato, rimpiazzo `immagine_ai`, indicazione "da rivedere", cicli di rigenerazione |

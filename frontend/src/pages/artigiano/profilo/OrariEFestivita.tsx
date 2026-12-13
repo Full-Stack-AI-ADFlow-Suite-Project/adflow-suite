@@ -1,5 +1,5 @@
 /**
- * Passo 8 · orari di apertura e festività (R-51). Prendono il posto delle note
+ * Passo 7 «Eventi e chiusure» · orari di apertura e festività (R-51). Prendono il posto delle note
  * libere «orari» e «chiusure». Servono solo al post su orari e chiusure: il
  * sistema li riporta così come sono, al più una volta al mese, in un post con
  * immagine AI.

@@ -86,12 +86,15 @@ Una voce per giorno di lavoro, dalla più vecchia alla più recente, con:
 
 **Fatto**
 - Corretto in `frontend/src/api/http.ts` l'errore 401 di login e verifica della sessione: si legge il messaggio del server, non più sempre «Sessione scaduta.».
-- Sul branch `demo-fix-orari`, nato da `demo-fix`: orari e chiusure (R-51, ADR-131). Al passo 8 del profilo l'orario della settimana e le festività prendono il posto delle note libere; una volta al mese, in una campagna con almeno 4 post per canale, un'uscita con immagine AI li comunica, con gli orari scritti dal codice. Migrazione 015, prompt del piano e dei post v6.
+- Sul branch `demo-fix-orari`, nato da `demo-fix`: orari e chiusure (R-51, ADR-131). Al passo «Eventi e chiusure» del profilo l'orario della settimana e le festività prendono il posto delle note libere; una volta al mese, in una campagna con almeno 4 post per canale, un'uscita con immagine AI li comunica, con gli orari scritti dal codice. Migrazione 015, prompt del piano e dei post v6.
+- Sullo stesso branch il profilo passa da 9 a 8 passi (ADR-132). «Quante foto puoi preparare al mese?» va in «Canali e frequenza»; «chi scatta» e «persone» non si chiedono più. Solo frontend e documenti; aggiornati anche pitch, proposta tecnica e il generatore della presentazione.
 
 **Prove**
 - Backend: `uv run alembic upgrade head`; `uv run pytest`: 4144 passati, 44 saltati, 1 xfail, 2 falliti. I due falliti sono i test sul costo delle immagini in `test_litellm.py`: falliscono uguali sul commit di partenza con lo stesso `backend/.env`, perché il costo dipende dai prezzi scritti lì. Test nuovi su profilo, riquadro degli orari, controllo del piano e generazione con l'AI finta; `test_tabelle.py` prova anche la migrazione 015. `uv run black --check .` senza errori.
 - Frontend: `npm run lint` e `npm run build` senza errori.
+- Profilo a 8 passi: `npm run lint` e `npm run build` senza errori.
 
 **Aperto**
 - I profili già scritti hanno ancora le vecchie note `orari` e `chiusure`, che non si usano più: vanno riportate nei campi nuovi.
 - Una generazione vera con il modello di testo: controllare che l'AI segni l'uscita giusta e che l'introduzione non scriva orari.
+- `cliente/presentazione-demo.pptx` dice ancora «Nove passi»: il generatore è aggiornato, il file va rigenerato con `node genera.js` e riguardato slide per slide.

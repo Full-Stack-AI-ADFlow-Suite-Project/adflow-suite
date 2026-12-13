@@ -1,6 +1,6 @@
 /**
- * Il profilo della bottega in sola lettura, diviso come i passi 1–8 della
- * pagina Profilo dell'artigiano (R-38). Il passo 9 è il riepilogo del
+ * Il profilo della bottega in sola lettura, diviso come i passi 1–7 della
+ * pagina Profilo dell'artigiano (R-38). Il passo 8 è il riepilogo del
  * form e non ha campi. Etichette e scelte sono quelle di `api/artigiani.ts`.
  */
 import { Card, SimpleGrid, Stack, Text } from "@mantine/core";
@@ -66,14 +66,10 @@ function passi(p: ProfiloPubblico): Righe[] {
       ],
       ["Profili social", testo(social.profili)],
       ["Cosa funziona", testo(social.cosa_funziona)],
-    ],
-    [
       [
         "Fotografie al mese",
         scelta("quantita_mese", testo(foto.quantita_mese)),
       ],
-      ["Chi scatta", scelta("chi_scatta", testo(foto.chi_scatta))],
-      ["Persone", scelta("persone", testo(foto.persone))],
     ],
     [
       [

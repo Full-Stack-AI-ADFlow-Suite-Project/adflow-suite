@@ -326,16 +326,6 @@ export const SCELTE = {
     ["da12_a20", "Da 12 a 20"],
     ["oltre_20", "Più di 20"],
   ]),
-  chi_scatta: opzioni([
-    ["artigiano", "Io"],
-    ["fotografo", "Un fotografo"],
-    ["consorzio", "Il consorzio"],
-  ]),
-  persone: opzioni([
-    ["mai", "Mai"],
-    ["con_consenso", "Solo con il consenso"],
-    ["spesso", "Spesso"],
-  ]),
   tipo_evento: opzioni([
     ["fiera_mercatino", "Fiera o mercatino"],
     ["festivita", "Festività"],
@@ -352,7 +342,6 @@ export const PASSI = [
   "Clienti e obiettivo",
   "Come parlare",
   "Canali e frequenza",
-  "Le fotografie",
   "Eventi e chiusure",
   "Riepilogo",
 ];
@@ -365,9 +354,9 @@ export const PASSO_CAMPO: Record<string, number> = {
   clienti_ideali: 3,
   obiettivo: 3,
   canali: 5,
-  eventi_ricorrenti: 7,
-  orari_settimana: 7,
-  festivita: 7,
+  eventi_ricorrenti: 6,
+  orari_settimana: 6,
+  festivita: 6,
 };
 export const ETICHETTE: Record<string, string> = {
   nome: "Nome della bottega",

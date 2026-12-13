@@ -23,7 +23,7 @@ Le decisioni in vigore che spiegano il prodotto com'è, una frase ciascuna, con 
 ## Campagna e foto
 | ID | Decisione · perché |
 |---|---|
-| 47, 16 | Due pagine per l'artigiano, Profilo (passi 1–9) e Campagna (passi 10–12), con il Bentornato ai rientri: non si riscrive tutto ogni volta. |
+| 47, 16 | Due pagine per l'artigiano, Profilo (passi 1–8, ADR-132) e Campagna (passi 10–12), con il Bentornato ai rientri: non si riscrive tutto ogni volta. |
 | 35, 25, 119 | Inizio almeno 3 giorni dopo, durata fino a 3 mesi, una sola bozza; dall'ADR-119 campagne sovrapposte ammesse con un avviso. Tempo per generare e rivedere. |
 | 57, 58 | Canali dichiarati sulla campagna, solo se collegati; frequenza per canale ("3 a settimana" su due canali sono 6 post). |
 | 59, 74 | Foto a gruppi con una descrizione e una data facoltativa, che è un'indicazione per l'AI e non un vincolo. |
@@ -43,6 +43,7 @@ Le decisioni in vigore che spiegano il prodotto com'è, una frase ciascuna, con 
 | 129 | I testi dei post (prompt v5) prendono dalla descrizione della foto uno o due particolari e li raccontano come l'artigiano, fedeli alla descrizione del gruppo: un post, non una didascalia. |
 | 130 | Il costo di un'immagine AI è token × prezzo, con tre prezzi del modello delle immagini (ingresso, uscita testo, uscita immagine), come lo fa pagare OpenRouter; se la risposta non separa i token d'uscita, valgono tutti al prezzo dell'immagine. Il costo segue l'uso vero, e non risulta mai più basso del vero. |
 | 131 | Orari e chiusure (R-51): l'orario della settimana e le festività sono dati strutturati del profilo; un'uscita al mese per bottega li comunica, solo dove c'è già un'immagine AI e con almeno 4 post per canale. Gli orari li scrive il codice, non l'AI: non si inventano. |
+| 132 | Il profilo ha 8 passi: il passo «Le fotografie» è tolto. «Quante foto puoi preparare al mese?» passa in «Canali e frequenza», perché serve all'avviso `frequenza_alta` (R-25); «chi scatta» e «persone riconoscibili» non si chiedono più, perché nessuna parte del programma le usava. |
 
 ## Revisione e pubblicazione
 | ID | Decisione · perché |

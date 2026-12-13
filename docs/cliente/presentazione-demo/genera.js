@@ -216,7 +216,7 @@ E poi c'è una cosa che la traccia non chiede, ma che per noi è fondamentale: n
     }
     const x = 7.15, w = W - MX - x;
     const rows = [
-      ["LuStore", "Si compila una volta", [{ text: "Nove passi. Ai rientri solo una domanda: «Va bene così» o «Modifica»." }]],
+      ["LuStore", "Si compila una volta", [{ text: "Otto passi. Ai rientri solo una domanda: «Va bene così» o «Modifica»." }]],
       ["LuSparkles", "Il profilo guida l'AI", [{ text: "Storia, prodotti, tono, forma di cortesia e «cose da non dire» entrano in ogni richiesta all'AI." }]],
       ["LuCamera", "Una fotografia per campagna", [{ text: "All'invio la campagna salva il profilo: AI e operatore lavorano sugli stessi dati." }]],
     ];
@@ -232,7 +232,7 @@ E poi c'è una cosa che la traccia non chiede, ma che per noi è fondamentale: n
     s.addNotes(
 `Per rispondere a queste richieste abbiamo fatto alcune scelte. La prima è il profilo della bottega, che è il centro di tutto.
 
-L'artigiano lo compila una volta sola, in nove passi. Racconta la sua storia, i prodotti, i clienti che vuole raggiungere, il tono con cui parla, se dà del tu o del lei, le stagioni e gli eventi. E anche le cose da non dire mai. Quando torna, gli chiediamo solo: va bene così, o vuoi modificare?
+L'artigiano lo compila una volta sola, in otto passi. Racconta la sua storia, i prodotti, i clienti che vuole raggiungere, il tono con cui parla, se dà del tu o del lei, le stagioni e gli eventi. E anche le cose da non dire mai. Quando torna, gli chiediamo solo: va bene così, o vuoi modificare?
 
 Su questo profilo lavora l'intelligenza artificiale. La storia, i prodotti, il tono, il tu o il lei, e le cose da non dire entrano in ogni richiesta all'AI. L'artigiano non deve sapere niente di marketing: racconta la sua bottega, e basta. Di come lavora l'AI parliamo tra tre slide.
 

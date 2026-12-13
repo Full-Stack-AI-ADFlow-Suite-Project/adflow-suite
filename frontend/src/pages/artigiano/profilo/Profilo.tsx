@@ -41,7 +41,7 @@ import {
   type DatiProfilo,
 } from "../../../api/artigiani";
 import { OrariEFestivita } from "./OrariEFestivita";
-import { Passo7 } from "./passo7";
+import { FotoAlMese } from "./FotoAlMese";
 import { ScegliAbbonamento } from "./ScegliAbbonamento";
 import { StatoAccountSocial } from "./StatoAccountSocial";
 
@@ -51,8 +51,7 @@ const DESCRIZIONI_PASSI = [
   "Racconta cosa realizzi e cosa ti sta a cuore: guiderà i testi, gli hashtag e le foto.",
   "Racconta a chi ti rivolgi e cosa vuoi ottenere sui social: ci aiuta a parlare ai clienti giusti.",
   "Scegli come parlare ai tuoi clienti: i post seguiranno la voce della tua bottega.",
-  "Scegli dove pubblicare e quanti post preparare: queste preferenze guideranno le campagne.",
-  "Dicci quante foto puoi preparare e chi le scatta: ci aiuta a organizzare i post.",
+  "Scegli dove pubblicare, quanti post preparare e quante foto puoi fare: queste preferenze guideranno le campagne.",
   "Segnala fiere e ricorrenze, i tuoi orari e le chiusure: ci aiutano a proporre le date e a dire ai clienti quando trovarti.",
   "Controlla il profilo prima di salvarlo. Puoi tornare a ogni passo per correggerlo.",
 ];
@@ -240,7 +239,7 @@ export function Profilo() {
           /
         </Text>
         <Text size="sm" c="dimmed">
-          Profilo bottega (passi 1–9)
+          Profilo bottega (passi 1–8)
         </Text>
       </Group>
 
@@ -259,7 +258,7 @@ export function Profilo() {
         <Paper withBorder p={{ base: "md", sm: "xl" }} radius="md" mt="xs">
           <Group justify="space-between" align="center" mb="xs">
             <Badge color="verde" size="md">
-              Passo {passo + 1} di 9
+              Passo {passo + 1} di 8
             </Badge>
             <Text size="xs" c="dimmed">
               I campi con * sono obbligatori
@@ -267,11 +266,11 @@ export function Profilo() {
           </Group>
 
           <Progress
-            value={((passo + 1) / 9) * 100}
+            value={((passo + 1) / 8) * 100}
             color="verde"
             size="sm"
             mb="lg"
-            aria-label={`Passo ${passo + 1} di 9`}
+            aria-label={`Passo ${passo + 1} di 8`}
           />
 
           <Title order={2} mb="xs" ref={intestazione} tabIndex={-1}>
@@ -284,7 +283,7 @@ export function Profilo() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (passo === 8) void salva();
+              if (passo === 7) void salva();
               else setPasso((n) => n + 1);
             }}
             noValidate
@@ -439,6 +438,7 @@ export function Profilo() {
                       L'abbonamento è un impegno: i post che le foto non coprono
                       avranno un'immagine creata con l'AI.
                     </Text>
+                    <FotoAlMese dati={dati} cambia={cambia} />
                     <Checkbox.Group
                       label="Quali social usi già?"
                       value={
@@ -485,10 +485,6 @@ export function Profilo() {
                 )}
 
                 {passo === 6 && (
-                  <Passo7 dati={dati} cambia={cambia} scelte={SCELTE} />
-                )}
-
-                {passo === 7 && (
                   <>
                     <Title order={3}>Eventi ricorrenti</Title>
                     {errori.eventi_ricorrenti && (
@@ -558,7 +554,7 @@ export function Profilo() {
                   </>
                 )}
 
-                {passo === 8 && (
+                {passo === 7 && (
                   <>
                     <Text size="sm">
                       Controlla il profilo prima di salvarlo. Puoi tornare a
@@ -581,7 +577,7 @@ export function Profilo() {
                         </Stack>
                       </Alert>
                     )}
-                    {PASSI.slice(0, 8).map((label, i) => (
+                    {PASSI.slice(0, 7).map((label, i) => (
                       <Paper key={label} withBorder p="md" radius="sm">
                         <Group justify="space-between" mb="xs">
                           <Title order={3}>
@@ -621,7 +617,7 @@ export function Profilo() {
                     Indietro
                   </Button>
                   <Button type="submit" color="verde" loading={salvando}>
-                    {passo === 8 ? "Salva e vai alla campagna" : "Continua"}
+                    {passo === 7 ? "Salva e vai alla campagna" : "Continua"}
                   </Button>
                 </Group>
               </Stack>
@@ -703,10 +699,6 @@ function Riepilogo({ dati: p, passo }: { dati: DatiProfilo; passo: number }) {
             ? p.social_esistenti.cosa_funziona
             : null,
         ],
-      ];
-      break;
-    case 6:
-      righe = [
         [
           "Fotografie al mese",
           etichetta(
@@ -714,14 +706,9 @@ function Riepilogo({ dati: p, passo }: { dati: DatiProfilo; passo: number }) {
             String(p.foto_policy?.quantita_mese ?? ""),
           ),
         ],
-        [
-          "Chi scatta",
-          etichetta("chi_scatta", String(p.foto_policy?.chi_scatta ?? "")),
-        ],
-        ["Persone", etichetta("persone", String(p.foto_policy?.persone ?? ""))],
       ];
       break;
-    case 7:
+    case 6:
     default:
       righe = [
         [
